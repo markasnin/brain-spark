@@ -1261,20 +1261,20 @@ body:has(#practiceGuide[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){html,body{transition:none}}
 #minigameScreen .arcade-stage button[onclick*=".exit("]{color:var(--spark-muted)!important}
 
-/* Vibrant Summer: saturated accents on tinted surfaces. */
+/* Vibrant Summer surfaces and accents. */
 :root,body:is(.theme-boy,.theme-girl){
-  --candy-bright-ink:#201930;
-  --candy-copy-ink:#493d54;
-  --candy-field:color-mix(in srgb,var(--summer-accent) 7%,#fffcf7);
-  --summer-tile:color-mix(in srgb,var(--summer-accent) 11%,#fffcf7);
-  --summer-tile-hover:color-mix(in srgb,var(--summer-accent) 24%,#fffcf7);
-  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),var(--candy-field));
+  --candy-bright-ink:#f8f4ff;
+  --candy-copy-ink:#d3def2;
+  --candy-field:color-mix(in srgb,var(--summer-accent) 15%,#17243d);
+  --summer-tile:color-mix(in srgb,var(--summer-accent) 40%,#26304d);
+  --summer-tile-hover:color-mix(in srgb,var(--summer-accent) 52%,#303955);
+  --candy-light-hero:linear-gradient(110deg,color-mix(in srgb,var(--summer-accent) 55%,#243353),#523b75);
 }
 #bg,body:has(#home.on) #bg{
-  background:radial-gradient(ellipse at 82% 0%,var(--candy-orbit),transparent 62%),var(--spark-bg)
+  background:radial-gradient(ellipse at 82% 0%,color-mix(in srgb,var(--summer-accent) 53%,#24304d),transparent 68%),linear-gradient(145deg,#422c63,#222742 75%)
 }
 #home .cg-section{
-  background:var(--spark-panel);
+  background:color-mix(in srgb,var(--summer-accent) 16%,#23253d);
   border-color:var(--spark-line);
   box-shadow:0 4px 12px #0c10272b
 }
@@ -1291,7 +1291,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #home .cg-section .cg-description{color:var(--candy-copy-ink)}
 #home .cg-section .cg-picon{
   color:var(--candy-bright-ink);
-  background:color-mix(in srgb,var(--summer-icon,var(--summer-accent)) 29%,#fffcf7)
+  background:color-mix(in srgb,var(--summer-icon,var(--summer-accent)) 48%,#323758)
 }
 #home .cg-section:is([data-group="geometry"],[data-group="study"]){--summer-icon:var(--summer-blue)}
 #home .cg-section[data-group="minigames"]{--summer-icon:var(--summer-coral)}
@@ -1308,7 +1308,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #home .daily-description{color:var(--candy-copy-ink)}
 #home .daily-spark span{color:var(--candy-copy-ink)}
 #home .daily-icon{background:var(--candy-yellow)}
-#home #familyBanner button{background:var(--candy-primary);color:var(--candy-bright-ink);border-color:var(--candy-primary)}
+#home #familyBanner button{background:var(--candy-primary);color:var(--candy-on-primary);border-color:var(--candy-primary)}
 #home .pcard,#home .lb-card,#home .sidebar-links{
   background:linear-gradient(145deg,color-mix(in srgb,var(--candy-primary) 24%,var(--spark-panel)),var(--spark-panel));
   border-color:var(--candy-line)
@@ -1322,7 +1322,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .settings-heading,.skill-prompt,.study-banner p{color:var(--candy-bright-ink)}
 .settings-heading>span{background:#ffffff65}
 #settings-scr .set-section{
-  background:var(--spark-panel);
+  background:color-mix(in srgb,var(--summer-accent) 16%,#23253d);
   border-color:var(--spark-line)
 }
 #settings-scr .set-title{color:var(--spark-violet)}
@@ -1331,17 +1331,17 @@ body:has(#practiceGuide[open]){overflow:hidden}
   color:var(--candy-bright-ink);
   border-color:var(--candy-line)
 }
-:is(.set-inp,.auth-inp,.pgate-inp,.ans-inp,#familyAnswer)::placeholder{color:#695476}
+:is(.set-inp,.auth-inp,.pgate-inp,.ans-inp,#familyAnswer)::placeholder{color:#bfcee4}
 :is(#settings-scr,#auth-scr,#grade-select-scr) .reg-grade-card{
-  background:color-mix(in srgb,var(--candy-primary) 22%,white);
+  background:color-mix(in srgb,var(--candy-primary) 32%,#262940);
   border-color:var(--candy-primary);
   color:var(--candy-bright-ink)
 }
 :is(#settings-scr,#auth-scr,#grade-select-scr) .reg-grade-card :is(.rgc-name,.rgc-sub){color:var(--candy-bright-ink)}
 #setGradeGrid .reg-grade-card.selected,:is(#auth-scr,#grade-select-scr) .reg-grade-card.selected{
-  background:color-mix(in srgb,var(--candy-primary) 64%,white);
+  background:color-mix(in srgb,var(--candy-primary) 55%,#242237);
   border-color:var(--candy-bright-ink);
-  box-shadow:0 0 0 2px white
+  box-shadow:0 0 0 2px var(--candy-primary)
 }
 :is(#qCard,.exam-question) .qtxt{background:color-mix(in srgb,var(--candy-primary) 29%,var(--spark-panel))}
 .family-section,.arcade-stage:is(#fishingGameWrap,#dungeonWrap,#rocketWrap,#chefWrap,#builderWrap){
