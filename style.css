@@ -14,10 +14,10 @@
   --summer-accent:var(--summer-grape);
   --summer-companion:var(--summer-blue);
   --candy-on-primary:#201930;
-  --spark-bg:#1f1c2b;
-  --spark-panel:#2b2739;
-  --spark-panel-top:#342e45;
-  --spark-inset:#231f30;
+  --spark-bg:#211e37;
+  --spark-panel:#333050;
+  --spark-panel-top:#44385e;
+  --spark-inset:#272543;
   --spark-line:#665a76;
   --spark-text:#fffbff;
   --spark-muted:#ded5e9;
@@ -1278,14 +1278,19 @@ body:has(#practiceGuide[open]){overflow:hidden}
   border-color:var(--spark-line);
   box-shadow:0 4px 12px #0c10272b
 }
-#home .cg-section .cg-head{color:var(--spark-violet)}
+#home .cg-section{--topic-fill:#59427c}
+#home .cg-section[data-group="ops"],#home .cg-section[data-group="social"]{--topic-fill:#235a7c}
+#home .cg-section[data-group="geometry"],#home .cg-section[data-group="study"]{--topic-fill:#345c51}
+#home .cg-section[data-group="minigames"]{--topic-fill:#803e50}
+#home .cg-section[data-group="data"]{--topic-fill:#70532c}
+#home .cg-section .cg-head{color:var(--spark-muted)}
 #home .cg-section .cg-pill{
   color:var(--candy-bright-ink);
-  background:var(--summer-tile);
+  background:var(--topic-fill,var(--summer-tile));
   border-color:transparent
 }
 #home .cg-section .cg-pill:hover{
-  background:var(--summer-tile-hover);
+  background:color-mix(in srgb,var(--topic-fill,var(--summer-tile-hover)) 86%,var(--spark-muted));
   border-color:var(--candy-primary)
 }
 #home .cg-section .cg-description{color:var(--candy-copy-ink)}
