@@ -4,8 +4,8 @@
   "description": "משחק מתמטיקה לכיתות א-ו",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#07050f",
-  "theme_color": "#07050f",
+  "background_color": "#100b23",
+  "theme_color": "#100b23",
   "orientation": "portrait",
   "lang": "he",
   "icons": [

@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=52";
+import "./family.js?v=53";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -42,6 +42,7 @@ function clearAccount(){
   window.familyAccounts.reset();
   for(const key of ['_grade','_username','_displayName','_gender','_contactEmail'])window[key]='';
   window._termsAccepted=false;
+  window.applyGenderTheme?.();
   window._friends=[];
   for(const key of Object.keys(st))delete st[key];
   for(const key of Object.keys(cfg))delete cfg[key];
@@ -55,6 +56,7 @@ async function enterAccount(user) {
     window._fbUser = user;
     await fbLoad(user.uid);
     if(auth.currentUser?.uid!==user.uid)return;
+    window.applyGenderTheme?.(window._gender);
     try { await window.familyAccounts.init(user); } catch(e) { console.warn('Family profile unavailable',e.code); }
     if (auth.currentUser?.uid!==user.uid || window.familyAccounts.parentHomeOnly()) return;
     document.getElementById('auth-scr').classList.remove('on');

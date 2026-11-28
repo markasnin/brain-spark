@@ -20,13 +20,13 @@ window.RocketGame = (function () {
   const _pick = arr  => arr[Math.floor(Math.random()*arr.length)];
 
   const PLANETS = [
-    { name:'כוכב לכת אש',      emoji:'🔴', dist:1, reward:10, diff:'easy',   color:'#ff6b6b' },
-    { name:'כוכב הקרח',        emoji:'🔵', dist:2, reward:15, diff:'easy',   color:'#74c0fc' },
+    { name:'כוכב לכת אש',      emoji:'🔴', dist:1, reward:10, diff:'easy',   color:'#ff7898' },
+    { name:'כוכב הקרח',        emoji:'🔵', dist:2, reward:15, diff:'easy',   color:'#00bbf9' },
     { name:'ענן הגז',          emoji:'🟤', dist:3, reward:20, diff:'medium', color:'#d4a574' },
     { name:'הירח הכסוף',       emoji:'🌕', dist:4, reward:25, diff:'medium', color:'#dee2e6' },
     { name:'שבת הטבעות',       emoji:'🪐', dist:5, reward:35, diff:'medium', color:'#fab005' },
     { name:'ענקית הקרח הכחול', emoji:'🌀', dist:6, reward:45, diff:'hard',   color:'#4dabf7' },
-    { name:'כוכב הנוגה',       emoji:'⭐', dist:7, reward:60, diff:'hard',   color:'#ffd43b' },
+    { name:'כוכב הנוגה',       emoji:'⭐', dist:7, reward:60, diff:'hard',   color:'#fee440' },
     { name:'השמש הסגולה',      emoji:'🌟', dist:8, reward:80, diff:'hard',   color:'#cc5de8' },
   ];
 
@@ -94,10 +94,10 @@ window.RocketGame = (function () {
     ctx.translate(60, rocketY-10);
     // Body
     ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(10,12);ctx.lineTo(-10,12);ctx.closePath();
-    ctx.fillStyle='#a5d8ff';ctx.fill();
+    ctx.fillStyle='#a9eaff';ctx.fill();
     // Window
     ctx.beginPath();ctx.arc(0,0,4,0,2*Math.PI);
-    ctx.fillStyle='#74c0fc';ctx.fill();
+    ctx.fillStyle='#00bbf9';ctx.fill();
     // Flame
     ctx.beginPath();ctx.moveTo(-6,12);ctx.lineTo(0,20+(Math.random()*6));ctx.lineTo(6,12);ctx.closePath();
     ctx.fillStyle=st.fuel>3?'#ff9f43':'#ff6348';ctx.fill();
@@ -105,7 +105,7 @@ window.RocketGame = (function () {
 
     // Fuel bar
     ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(10,H-22,140,8);
-    ctx.fillStyle=st.fuel>5?'#69db7c':st.fuel>2?'#ffd43b':'#ff6b6b';
+    ctx.fillStyle=st.fuel>5?'#00f5d4':st.fuel>2?'#fee440':'#ff7898';
     ctx.fillRect(10,H-22,Math.max(0,140*(st.fuel/MAX_FUEL)),8);
     ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='8px Rubik,sans-serif';
     ctx.fillText('FUEL '+st.fuel+'/'+MAX_FUEL,12,H-6);
@@ -113,7 +113,7 @@ window.RocketGame = (function () {
     // HP dots (colored circles — no emoji)
     for(let i=0;i<MAX_HP;i++){
       ctx.beginPath();ctx.arc(W-14-i*16,H-10,5,0,2*Math.PI);
-      ctx.fillStyle=i<st.hp?'#ff6b6b':'#333';ctx.fill();
+      ctx.fillStyle=i<st.hp?'#ff7898':'#333';ctx.fill();
       ctx.strokeStyle=i<st.hp?'#ff4444':'#555';ctx.lineWidth=1;ctx.stroke();
     }
 
@@ -140,20 +140,20 @@ window.RocketGame = (function () {
 
   function renderCockpit(el) {
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#a5d8ff;text-align:center;margin-bottom:8px">🚀 מרוץ החלל</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#a9eaff;text-align:center;margin-bottom:8px">🚀 מרוץ החלל</div>
       ${arcadeHelpButton("🚀 מרוץ החלל\n\n• תדלק → פתור תרגיל קל לדלק\n• גש לכוכב → פתור תרגיל לכבוש\n• אסטרואידים פוגעים בפתאום — פתור מהר!\n• טעות = חיים פחות\n• הבס את הבוס הסופי לנצחון! 👾")}
       ${spaceCard(`<canvas id="rocketCanvas" width="400" height="220" style="width:100%;max-width:400px;height:auto;border-radius:12px;display:block;margin:0 auto"></canvas>`)}
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;text-align:center">
-        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">⛽</div><div style="color:#69db7c;font-size:.8rem;font-family:Rubik,sans-serif">${st.fuel}/${MAX_FUEL}</div></div>
-        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">❤️</div><div style="color:#ff6b6b;font-size:.8rem;font-family:Rubik,sans-serif">${st.hp}/${MAX_HP}</div></div>
-        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">⭐</div><div style="color:#ffd43b;font-size:.8rem;font-family:Rubik,sans-serif">${st.pts}</div></div>
+        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">⛽</div><div style="color:#00f5d4;font-size:.8rem;font-family:Rubik,sans-serif">${st.fuel}/${MAX_FUEL}</div></div>
+        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">❤️</div><div style="color:#ff7898;font-size:.8rem;font-family:Rubik,sans-serif">${st.hp}/${MAX_HP}</div></div>
+        <div style="background:rgba(255,255,255,.06);border-radius:10px;padding:8px"><div style="font-size:1.3rem">⭐</div><div style="color:#fee440;font-size:.8rem;font-family:Rubik,sans-serif">${st.pts}</div></div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-        <button onclick="window.RocketGame.fly('fuel')" style="padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #38bdf8;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">⛽ תדלק</button>
+        <button onclick="window.RocketGame.fly('fuel')" style="padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #00bbf9;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">⛽ תדלק</button>
         <button onclick="window.RocketGame.fly('planet')" style="padding:14px;background:linear-gradient(135deg,#4c1d95,#6d28d9);border:2px solid #a78bfa;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">🪐 גש לכוכב</button>
       </div>
       ${st.planetIdx>=PLANETS.length?`<button onclick="window.RocketGame.startBoss()" style="width:100%;padding:14px;background:linear-gradient(135deg,#7f1d1d,#991b1b);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">👾 קרב הבוס!</button>`:''}
-      <button onclick="window.RocketGame.exit()" style="width:100%;padding:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#6b7280;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">← עזוב חלל</button>
+      <button onclick="window.RocketGame.exit()" style="width:100%;padding:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">← עזוב חלל</button>
     `;
     setTimeout(initCanvas, 50);
   }
@@ -164,7 +164,7 @@ window.RocketGame = (function () {
       ${spaceCard(`
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
           <span style="color:#fff;font-family:'Rubik',sans-serif;font-size:1.15rem;font-weight:700;direction:${q.dir || 'inherit'}" class="minigame-prompt">${questionPrompt(q)}</span>
-          <span id="rqTimer" style="color:#ffd43b;font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:900">⏱ ${st.qTimeLeft}</span>
+          <span id="rqTimer" style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:900">⏱ ${st.qTimeLeft}</span>
         </div>
         <div style="display:flex;gap:8px">
           <input id="rktAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.RocketGame.submit()" autofocus
@@ -172,13 +172,13 @@ window.RocketGame = (function () {
           <button onclick="window.RocketGame.submit()" style="padding:12px 18px;background:${color};border:none;border-radius:12px;font-size:1.2rem;cursor:pointer;font-weight:900">✅</button>
         </div>
       `)}
-      <button onclick="window.RocketGame.skip()" style="width:100%;padding:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#6b7280;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.78rem;cursor:pointer;margin-top:4px">דלג (עלות: -1❤️)</button>`;
+      <button onclick="window.RocketGame.skip()" style="width:100%;padding:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.78rem;cursor:pointer;margin-top:4px">דלג (עלות: -1❤️)</button>`;
   }
 
   function renderQuestion(el){
     const q=st.activeQ, ctx=st.questionCtx;
     const titles={fuel:'⛽ תדלוק',planet:'🪐 קרב כוכב',asteroid:'☄️ אסטרואיד!',boss:'👾 הבוס תוקף!'};
-    const colors={fuel:'#38bdf8',planet:'#a78bfa',asteroid:'#ff6b6b',boss:'#ff8c42'};
+    const colors={fuel:'#00bbf9',planet:'#a78bfa',asteroid:'#ff7898',boss:'#f15bb5'};
     el.innerHTML = qCard(titles[ctx]||'❓', colors[ctx]||'#fff', q, '✅');
     setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
     startTimer();
@@ -189,16 +189,16 @@ window.RocketGame = (function () {
     el.innerHTML=`<div style="text-align:center;padding:20px">
       <div style="font-size:5rem;margin-bottom:8px">${pl.emoji}</div>
       <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:${pl.color};margin-bottom:4px">${pl.name}</div>
-      <div style="color:#69db7c;font-size:1rem;font-family:Rubik,sans-serif;margin-bottom:16px">+${pl.reward} נקודות! 🎉</div>
-      <button onclick="window.RocketGame.continueFlying()" style="width:100%;padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #38bdf8;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer">🚀 המשך לעוף!</button>
+      <div style="color:#00f5d4;font-size:1rem;font-family:Rubik,sans-serif;margin-bottom:16px">+${pl.reward} נקודות! 🎉</div>
+      <button onclick="window.RocketGame.continueFlying()" style="width:100%;padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #00bbf9;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer">🚀 המשך לעוף!</button>
     </div>`;
   }
 
   function renderAsteroid(el){
     el.innerHTML=`<div style="text-align:center;padding:16px">
       <div style="font-size:3.5rem;margin-bottom:8px">☄️</div>
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.4rem;color:#ff6b6b;margin-bottom:12px">אסטרואיד!!!</div>
-      ${qCard('☄️ התחמק!','#ff6b6b',st.activeQ,'🛡️')}
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.4rem;color:#ff7898;margin-bottom:12px">אסטרואיד!!!</div>
+      ${qCard('☄️ התחמק!','#ff7898',st.activeQ,'🛡️')}
     </div>`;
     setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
     startTimer();
@@ -207,15 +207,15 @@ window.RocketGame = (function () {
   function renderBoss(el){
     const bpct=Math.max(0,(st.bossHp/st.bossMaxHp)*100);
     el.innerHTML=`
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ff8c42;text-align:center;margin-bottom:8px">👾 ספינת הבוס!</div>
-      <div style="background:rgba(255,140,66,.1);border:2px solid #ff8c42;border-radius:14px;padding:12px;margin-bottom:10px;text-align:center">
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#f15bb5;text-align:center;margin-bottom:8px">👾 ספינת הבוס!</div>
+      <div style="background:rgba(255,140,66,.1);border:2px solid #f15bb5;border-radius:14px;padding:12px;margin-bottom:10px;text-align:center">
         <div style="font-size:3rem;margin-bottom:6px">👾</div>
         <div style="background:rgba(255,255,255,.1);border-radius:6px;height:12px;overflow:hidden;margin-bottom:4px">
-          <div style="width:${bpct}%;height:100%;background:#ff6b6b;border-radius:6px;transition:width .3s"></div>
+          <div style="width:${bpct}%;height:100%;background:#ff7898;border-radius:6px;transition:width .3s"></div>
         </div>
         <div style="font-size:.75rem;color:#adb5bd;font-family:Rubik,sans-serif">HP: ${st.bossHp}/${st.bossMaxHp}</div>
       </div>
-      ${qCard('⚔️ תקוף!','#ff8c42',st.activeQ,'💥')}`;
+      ${qCard('⚔️ תקוף!','#f15bb5',st.activeQ,'💥')}`;
     setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
     startTimer();
   }
@@ -223,10 +223,10 @@ window.RocketGame = (function () {
   function renderGameOver(el){
     el.innerHTML=`<div style="text-align:center;padding:20px">
       <div style="font-size:4rem;margin-bottom:12px">💥</div>
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff6b6b;margin-bottom:8px">הרקטה נהרסה!</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff7898;margin-bottom:8px">הרקטה נהרסה!</div>
       <div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">הגעת ל-${st.pts} נקודות ובקרת ${st.collected.length} כוכבים</div>
-      <button onclick="window.RocketGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #38bdf8;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">🔄 שחק שוב</button>
-      <button onclick="window.RocketGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#6b7280;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← יציאה</button>
+      <button onclick="window.RocketGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#0c4a6e,#0369a1);border:2px solid #00bbf9;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">🔄 שחק שוב</button>
+      <button onclick="window.RocketGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← יציאה</button>
     </div>`;
   }
 
@@ -234,7 +234,7 @@ window.RocketGame = (function () {
     // Show collected planets with ✏️ rename
     const planetsHtml = st.collected.length ? `
       <div style="background:rgba(165,216,255,.08);border:1px solid rgba(165,216,255,.2);border-radius:14px;padding:10px;margin-bottom:14px">
-        <div style="color:#a5d8ff;font-size:.72rem;font-family:Rubik,sans-serif;margin-bottom:8px;text-align:center">✏️ לחץ על כוכב לתת לו שם</div>
+        <div style="color:#a9eaff;font-size:.72rem;font-family:Rubik,sans-serif;margin-bottom:8px;text-align:center">✏️ לחץ על כוכב לתת לו שם</div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
           ${st.collected.map((pl,i)=>`
             <div onclick="window.RocketGame.renamePlanet(${i},this)" style="background:${pl.color}22;border:1.5px solid ${pl.color}55;border-radius:12px;padding:8px 12px;text-align:center;cursor:pointer;position:relative;min-width:64px;transition:transform .15s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
@@ -246,12 +246,12 @@ window.RocketGame = (function () {
       </div>` : '';
     el.innerHTML=`<div style="text-align:center;padding:20px">
       <div style="font-size:4rem;margin-bottom:8px">🌟</div>
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ffd43b;margin-bottom:8px">כיבשת את הגלקסיה!</div>
-      <div style="color:#69db7c;font-family:Rubik,sans-serif;font-size:1rem;margin-bottom:4px">${st.pts} נקודות 🌠</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#fee440;margin-bottom:8px">כיבשת את הגלקסיה!</div>
+      <div style="color:#00f5d4;font-family:Rubik,sans-serif;font-size:1rem;margin-bottom:4px">${st.pts} נקודות 🌠</div>
       <div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.85rem;margin-bottom:14px">הבקרת ${st.collected.length} כוכבים!</div>
       ${planetsHtml}
       <button onclick="window.RocketGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#4c1d95,#6d28d9);border:2px solid #a78bfa;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">🚀 עוף שוב!</button>
-      <button onclick="window.RocketGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#6b7280;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← חזרה לבית</button>
+      <button onclick="window.RocketGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← חזרה לבית</button>
     </div>`;
     if(window.spawnConf) window.spawnConf(60);
     if(window.addPts)    window.addPts(st.pts);

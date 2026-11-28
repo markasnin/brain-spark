@@ -13,7 +13,7 @@ window._showHelp = function(elOrMsg) {
   d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78)';
   const clean = decodeTranslationEntities(msg).replace(/\\n/g,'\n');
   d.innerHTML = '<div class="game-help-panel">'
-    + '<div style="font-family:Fredoka,sans-serif;font-size:1.4rem;color:#ffd43b;margin-bottom:10px;text-align:center">💡 איך משחקים?</div>'
+    + '<div style="font-family:Fredoka,sans-serif;font-size:1.4rem;color:#fee440;margin-bottom:10px;text-align:center">💡 איך משחקים?</div>'
     + '<div style="color:#e2e8f0;font-size:.93rem;line-height:1.8;white-space:pre-line" class="game-help-copy"></div>'
     + '<button onclick="document.getElementById(\'_hp\').remove()" class="game-help-dismiss">הבנתי! ✅</button>'
     + '</div>';
@@ -25,36 +25,36 @@ window._showHelp = function(elOrMsg) {
 const arcadeGames = [
     {
       id:'fishing', name:'דיג מתמטי', emoji:'🎣',
-      color:'#74c0fc',
+      color:'#00bbf9',
       desc:'הטל חכה, פתור תרגיל, תפוס דגים נדירים!',
 
     },
     {
       id:'dungeon', name:'מבוך המתמטיקה', emoji:'⚔️',
-      color:'#ff8c42',
+      color:'#f15bb5',
       desc:'לחם במפלצות, פתח ארגזי אוצר, צבור זהב!',
 
     },
     {
       id:'rocket', name:'מרוץ החלל', emoji:'🚀',
-      color:'#a5d8ff',
+      color:'#a9eaff',
       desc:'עוף לכוכבות, התחמק מאסטרואידים, נצח בוס!',
 
     },
     {
       id:'chef', name:'מאפיית המתמטיקה', emoji:'🍪',
-      color:'#ffa94d',
+      color:'#fee440',
       desc:'נהל מאפייה — פתור תרגיל, אפה, הגש ללקוחות!',
 
     },
     {
       id:'builder', name:'בנאי העיר', emoji:'🏗️',
-      color:'#69db7c',
+      color:'#00f5d4',
       desc:'פתור תרגילים, אסוף חומרים, בנה עיר שלמה!',
 
     },
-    {id:'trail',name:'שביל המספרים',emoji:'🧭',color:'#7ce7be',desc:'בחרו תשובות והתקדמו לאורך השביל עד האוצר.'},
-    {id:'vault',name:'כספת המספרים',emoji:'🔐',color:'#c5a1ff',desc:'פתרו ארבעה תרגילים כדי לפצח את הקוד ולפתוח את הכספת.'},
+    {id:'trail',name:'שביל המספרים',emoji:'🧭',color:'#00f5d4',desc:'בחרו תשובות והתקדמו לאורך השביל עד האוצר.'},
+    {id:'vault',name:'כספת המספרים',emoji:'🔐',color:'#dfbfff',desc:'פתרו ארבעה תרגילים כדי לפצח את הקוד ולפתוח את הכספת.'},
   ];
 
 
