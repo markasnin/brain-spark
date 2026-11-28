@@ -1278,11 +1278,11 @@ body:has(#practiceGuide[open]){overflow:hidden}
   border-color:var(--spark-line);
   box-shadow:0 4px 12px #0c10272b
 }
-#home .cg-section{--topic-fill:#794ab2;--tile-ink:#fffaff}
-#home .cg-section[data-group="ops"],#home .cg-section[data-group="social"]{--topic-fill:#319bd8;--tile-ink:#111b30}
-#home .cg-section[data-group="geometry"],#home .cg-section[data-group="study"]{--topic-fill:#83bc35;--tile-ink:#18260c}
-#home .cg-section[data-group="minigames"]{--topic-fill:#ff6469;--tile-ink:#321323}
-#home .cg-section[data-group="data"]{--topic-fill:#efb935;--tile-ink:#302009}
+#home .cg-section{--topic-fill:#ac9fc8;--tile-ink:#202438}
+#home .cg-section[data-group="ops"],#home .cg-section[data-group="social"]{--topic-fill:#91b1cf;--tile-ink:#111b30}
+#home .cg-section[data-group="geometry"],#home .cg-section[data-group="study"]{--topic-fill:#95b9af;--tile-ink:#18260c}
+#home .cg-section[data-group="minigames"]{--topic-fill:#cc9faa;--tile-ink:#321323}
+#home .cg-section[data-group="data"]{--topic-fill:#c8af93;--tile-ink:#302009}
 #home .cg-section .cg-head{color:var(--spark-muted)}
 #home .cg-section .cg-pill{
   color:var(--tile-ink);
@@ -1296,7 +1296,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #home .cg-section .cg-description{color:var(--tile-ink)}
 #home .cg-section .cg-picon{
   color:var(--candy-bright-ink);
-  background:color-mix(in srgb,var(--summer-icon,var(--summer-accent)) 48%,#323758)
+  background:color-mix(in srgb,var(--topic-fill) 72%,#323758)
 }
 #home .cg-section:is([data-group="geometry"],[data-group="study"]){--summer-icon:var(--summer-blue)}
 #home .cg-section[data-group="minigames"]{--summer-icon:var(--summer-coral)}
