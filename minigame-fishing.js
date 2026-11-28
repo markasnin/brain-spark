@@ -19,24 +19,24 @@ window.FishingGame = (function () {
   }
 
   const FISH = [
-    { id:'goldfish',   name:'דג זהב',     emoji:'🐠', rarity:'common',    color:'#fee440', pts:5,  diff:'easy'   },
-    { id:'bluefish',   name:'דג כחול',    emoji:'🐟', rarity:'common',    color:'#00bbf9', pts:5,  diff:'easy'   },
-    { id:'clownfish',  name:'דג ליצן',    emoji:'🐡', rarity:'common',    color:'#f15bb5', pts:8,  diff:'easy'   },
-    { id:'turtle',     name:'צב ים',      emoji:'🐢', rarity:'uncommon',  color:'#00f5d4', pts:15, diff:'medium' },
+    { id:'goldfish',   name:'דג זהב',     emoji:'🐠', rarity:'common',    color:'#ffca3a', pts:5,  diff:'easy'   },
+    { id:'bluefish',   name:'דג כחול',    emoji:'🐟', rarity:'common',    color:'#1982c4', pts:5,  diff:'easy'   },
+    { id:'clownfish',  name:'דג ליצן',    emoji:'🐡', rarity:'common',    color:'#ff595e', pts:8,  diff:'easy'   },
+    { id:'turtle',     name:'צב ים',      emoji:'🐢', rarity:'uncommon',  color:'#8ac926', pts:15, diff:'medium' },
     { id:'squid',      name:'דיונון',     emoji:'🦑', rarity:'uncommon',  color:'#cc5de8', pts:15, diff:'medium' },
     { id:'crab',       name:'סרטן',       emoji:'🦀', rarity:'uncommon',  color:'#fa5252', pts:18, diff:'medium' },
     { id:'dolphin',    name:'דולפין',     emoji:'🐬', rarity:'rare',      color:'#4dabf7', pts:30, diff:'hard'   },
-    { id:'shark',      name:'כריש',       emoji:'🦈', rarity:'rare',      color:'#00bbf9', pts:35, diff:'hard'   },
+    { id:'shark',      name:'כריש',       emoji:'🦈', rarity:'rare',      color:'#1982c4', pts:35, diff:'hard'   },
     { id:'octopus',    name:'תמנון',      emoji:'🐙', rarity:'rare',      color:'#f783ac', pts:35, diff:'hard'   },
-    { id:'whale',      name:'לווייתן',    emoji:'🐳', rarity:'legendary', color:'#a9eaff', pts:60, diff:'hard'   },
+    { id:'whale',      name:'לווייתן',    emoji:'🐳', rarity:'legendary', color:'#aed4eb', pts:60, diff:'hard'   },
     { id:'narwhal',    name:'נרוואל',     emoji:'🦄', rarity:'legendary', color:'#e5dbff', pts:60, diff:'hard'   },
-    { id:'mermaid',    name:'בת ים',      emoji:'🧜', rarity:'legendary', color:'#fee440', pts:80, diff:'hard'   },
+    { id:'mermaid',    name:'בת ים',      emoji:'🧜', rarity:'legendary', color:'#ffca3a', pts:80, diff:'hard'   },
     { id:'boot',       name:'מגף ישן',   emoji:'👢', rarity:'trash',     color:'#868e96', pts:0,  diff:'easy'   },
     { id:'can',        name:'פחית',       emoji:'🥫', rarity:'trash',     color:'#adb5bd', pts:0,  diff:'easy'   },
   ];
 
   const RARITY_WEIGHTS = { common:45, uncommon:30, rare:15, legendary:5, trash:5 };
-  const RARITY_COLORS  = { common:'#00f5d4', uncommon:'#74b9ff', rare:'#a29bfe', legendary:'#fee440', trash:'#636e72' };
+  const RARITY_COLORS  = { common:'#8ac926', uncommon:'#74b9ff', rare:'#a29bfe', legendary:'#ffca3a', trash:'#636e72' };
   const RARITY_NAMES   = { common:'נפוץ', uncommon:'לא נפוץ', rare:'נדיר', legendary:'אגדי', trash:'זבל' };
 
   let state = {
@@ -74,11 +74,11 @@ window.FishingGame = (function () {
     if (state.phase === 'aquarium') { renderAquarium(el); return; }
     const aquaCount = state.aquarium.length;
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#00bbf9;text-align:center;margin-bottom:6px">🎣 דיג מתמטי</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#1982c4;text-align:center;margin-bottom:6px">🎣 דיג מתמטי</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px">
-        <span style="color:#fee440;font-size:.85rem;font-weight:700">🎣 הטלות: ${state.casts}</span>
-        <span style="color:#00f5d4;font-size:.85rem;font-weight:700">🐟 תפסת: ${aquaCount}</span>
-        <span style="color:#a9eaff;font-size:.85rem;font-weight:700">⭐ ${state.totalPts}</span>
+        <span style="color:#ffca3a;font-size:.85rem;font-weight:700">🎣 הטלות: ${state.casts}</span>
+        <span style="color:#8ac926;font-size:.85rem;font-weight:700">🐟 תפסת: ${aquaCount}</span>
+        <span style="color:#aed4eb;font-size:.85rem;font-weight:700">⭐ ${state.totalPts}</span>
       </div>
       <div id="fishOcean" style="position:relative;height:220px;background:linear-gradient(180deg,#0d3b6e,#1e6091,#1a5276);border-radius:16px;overflow:hidden;margin-bottom:10px;border:1px solid #1e6091">
         ${renderOceanBg()}
@@ -87,7 +87,7 @@ window.FishingGame = (function () {
         <div id="fishCatch" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:3rem;opacity:0;transition:opacity .4s">🐟</div>
       </div>
       ${state.phase === 'question' ? renderQuestion() : renderCastBtn()}
-      ${aquaCount > 0 ? `<button onclick="window.FishingGame.showAquarium()" style="width:100%;margin-top:8px;padding:10px;background:linear-gradient(135deg,#1e6091,#0d3b6e);border:1px solid #00bbf944;color:#00bbf9;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer">🐠 האקווריום שלי — ${aquaCount} דגים 🎣</button>` : ''}
+      ${aquaCount > 0 ? `<button onclick="window.FishingGame.showAquarium()" style="width:100%;margin-top:8px;padding:10px;background:linear-gradient(135deg,#1e6091,#0d3b6e);border:1px solid #1982c444;color:#1982c4;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer">🐠 האקווריום שלי — ${aquaCount} דגים 🎣</button>` : ''}
       <button onclick="window.FishingGame.exit()" style="width:100%;margin-top:6px;padding:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#adb5bd;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">← חזרה לבית</button>
     `;
     if (state.phase === 'casting') animateCast();
@@ -110,7 +110,7 @@ window.FishingGame = (function () {
   }
 
   function renderCastBtn() {
-    return arcadeHelpButton('🎣 דיג מתמטי\n\n• לחץ \'זרוק חכה!\' כדי להטיל\n• כשדג נתפס — פתור תרגיל\n• נכון → תתפוס את הדג \n• טעות → הדג בורח\n• דגים נדירים = תרגילים קשים\n• לחץ ✏️ על דג באקווריום לשנות שם!') + `<button id="castBtn" onclick="window.FishingGame.cast()" style="width:100%;padding:16px;background:linear-gradient(135deg,#0d3b6e,#1e6091);border:2px solid #00bbf9;color:#fff;border-radius:16px;font-family:'Fredoka',sans-serif;font-size:1.3rem;cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 20px #00bbf944">
+    return arcadeHelpButton('🎣 דיג מתמטי\n\n• לחץ \'זרוק חכה!\' כדי להטיל\n• כשדג נתפס — פתור תרגיל\n• נכון → תתפוס את הדג \n• טעות → הדג בורח\n• דגים נדירים = תרגילים קשים\n• לחץ ✏️ על דג באקווריום לשנות שם!') + `<button id="castBtn" onclick="window.FishingGame.cast()" style="width:100%;padding:16px;background:linear-gradient(135deg,#0d3b6e,#1e6091);border:2px solid #1982c4;color:#fff;border-radius:16px;font-family:'Fredoka',sans-serif;font-size:1.3rem;cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 20px #1982c444">
       🎣 זרוק חכה!
     </button>`;
   }
@@ -126,7 +126,7 @@ window.FishingGame = (function () {
     state.fishTimer=setInterval(()=>{
       state.fishTimerLeft--;
       const el=document.getElementById('fishTimer');
-      const color=state.fishTimerLeft<=10?'#ff7898':state.fishTimerLeft<=20?'#fee440':'#00bbf9';
+      const color=state.fishTimerLeft<=10?'#ff9397':state.fishTimerLeft<=20?'#ffca3a':'#1982c4';
       if(el){el.textContent='⏱ '+_fFmt(state.fishTimerLeft);el.style.color=color;}
       if(state.fishTimerLeft<=0){
         clearFishTimer();
@@ -147,7 +147,7 @@ window.FishingGame = (function () {
         <div style="font-size:.78rem;color:${RARITY_COLORS[f.rarity]};font-weight:700;margin-bottom:8px">${RARITY_NAMES[f.rarity]} • +${f.pts} נק'</div>
         <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 12px;margin-bottom:10px">
           <span style="font-family:'Rubik',sans-serif;font-size:1rem;color:#fff;font-weight:700;direction:${q.dir || 'inherit'}" class="minigame-prompt">${questionPrompt(q)}</span>
-          <span id="fishTimer" style="color:#00bbf9;font-family:'Fredoka',sans-serif;font-size:1.1rem;font-weight:900;white-space:nowrap;margin-right:8px">⏱ ${_fFmt(secs)}</span>
+          <span id="fishTimer" style="color:#1982c4;font-family:'Fredoka',sans-serif;font-size:1.1rem;font-weight:900;white-space:nowrap;margin-right:8px">⏱ ${_fFmt(secs)}</span>
         </div>
         <div style="display:flex;gap:8px">
           <input id="fishAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.FishingGame.submitAns()"
@@ -162,7 +162,7 @@ window.FishingGame = (function () {
   function renderAquarium(el) {
     const aqua = state.aquarium;
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#00bbf9;text-align:center;margin-bottom:4px">🐠 האקווריום שלי 🌊</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#1982c4;text-align:center;margin-bottom:4px">🐠 האקווריום שלי 🌊</div>
       <div style="color:#adb5bd;font-size:.75rem;font-family:Rubik,sans-serif;text-align:center;margin-bottom:8px">לחץ על ✏️ כדי לתת שם לדג שלך!</div>
       <div style="background:linear-gradient(180deg,#0d3b6e,#1a5276);border-radius:16px;padding:10px;min-height:180px;border:1px solid #1e6091;margin-bottom:10px">
         ${aqua.length === 0 ? '<div style="color:#adb5bd;text-align:center;padding:40px 0;font-family:Rubik,sans-serif">אין דגים עדיין! לך לדוג! 🎣</div>' :
@@ -180,7 +180,7 @@ window.FishingGame = (function () {
         }
       </div>
       <div style="display:flex;gap:8px">
-        <button onclick="window.FishingGame.backToFishing()" style="flex:1;padding:11px;background:linear-gradient(135deg,#0d3b6e,#1e6091);border:2px solid #00bbf9;color:#00bbf9;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer">🎣 המשך לדוג</button>
+        <button onclick="window.FishingGame.backToFishing()" style="flex:1;padding:11px;background:linear-gradient(135deg,#0d3b6e,#1e6091);border:2px solid #1982c4;color:#1982c4;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer">🎣 המשך לדוג</button>
         <button onclick="window.FishingGame.exit()" style="padding:11px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#adb5bd;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;cursor:pointer">← חזרה</button>
       </div>`;
   }

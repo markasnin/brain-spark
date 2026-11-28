@@ -24,15 +24,15 @@ window.DungeonGame = (function () {
 
 
   const MONSTERS = [
-    {id:'slime', name:'סלייים',    emoji:'🟢',hp:2,gold:5, xp:3, diff:'easy',  color:'#00f5d4'},
+    {id:'slime', name:'סלייים',    emoji:'🟢',hp:2,gold:5, xp:3, diff:'easy',  color:'#8ac926'},
     {id:'bat',   name:'עטלף',      emoji:'🦇',hp:2,gold:6, xp:4, diff:'easy',  color:'#a9b8c3'},
     {id:'rat',   name:'עכברוש',    emoji:'🐀',hp:3,gold:8, xp:5, diff:'easy',  color:'#adb5bd'},
-    {id:'goblin',name:'גובלין',    emoji:'👺',hp:3,gold:12,xp:8, diff:'medium',color:'#00f5d4'},
+    {id:'goblin',name:'גובלין',    emoji:'👺',hp:3,gold:12,xp:8, diff:'medium',color:'#8ac926'},
     {id:'zombie',name:'זומבי',     emoji:'&#x1F9DF;',hp:4,gold:14,xp:10,diff:'medium',color:'#8eb994'},
     {id:'witch', name:'מכשפה',     emoji:'&#x1F9D9;',hp:4,gold:16,xp:12,diff:'medium',color:'#cc5de8'},
-    {id:'knight',name:'אביר רע',   emoji:'&#x1F5E1;',hp:5,gold:22,xp:18,diff:'hard',  color:'#00bbf9'},
-    {id:'dragon',name:'דרקון',     emoji:'🐲',hp:6,gold:35,xp:28,diff:'hard',  color:'#f15bb5'},
-    {id:'boss',  name:'הבוס הגדול',emoji:'👹',hp:8,gold:60,xp:50,diff:'hard',  color:'#ff7898'},
+    {id:'knight',name:'אביר רע',   emoji:'&#x1F5E1;',hp:5,gold:22,xp:18,diff:'hard',  color:'#1982c4'},
+    {id:'dragon',name:'דרקון',     emoji:'🐲',hp:6,gold:35,xp:28,diff:'hard',  color:'#ff595e'},
+    {id:'boss',  name:'הבוס הגדול',emoji:'👹',hp:8,gold:60,xp:50,diff:'hard',  color:'#ff9397'},
   ];
 
   const ROOMS=['חדר הכניסה','המסדרון האפל','פינת האחים','חדר הכבוד','מגדל המכשף','כלא הדרקון','האולם הסודי','חדר האוצר'];
@@ -44,16 +44,16 @@ window.DungeonGame = (function () {
   function hpBar(cur,max,col){const p=Math.max(0,Math.min(100,(cur/max)*100));return `<div style="background:rgba(255,255,255,.1);border-radius:6px;height:10px;overflow:hidden"><div style="width:${p}%;height:100%;background:${col};border-radius:6px;transition:width .3s"></div></div>`;}
   function heroStatus(){
     const hpDots = Array.from({length:HERO_MAX_HP},(_,i)=>
-      `<span style="color:${i<st.heroHp?'#ff7898':'#444'};font-size:.9rem">&#9829;</span>`
+      `<span style="color:${i<st.heroHp?'#ff9397':'#444'};font-size:.9rem">&#9829;</span>`
     ).join('');
     return `<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin-bottom:8px">
       <div style="font-size:1.8rem">&#x1F9D9;</div>
       <div style="flex:1">
         <div style="display:flex;justify-content:space-between;margin-bottom:4px">
           <span style="color:#fff;font-family:'Fredoka',sans-serif;font-size:.95rem">&#x1F9D9; Lv.${st.heroLv}</span>
-          <span style="color:#fee440;font-size:.8rem">&#x1FA99; ${st.gold} | &#x2728; ${st.xp}</span>
+          <span style="color:#ffca3a;font-size:.8rem">&#x1FA99; ${st.gold} | &#x2728; ${st.xp}</span>
         </div>
-        ${hpBar(st.heroHp,HERO_MAX_HP,'#ff7898')}
+        ${hpBar(st.heroHp,HERO_MAX_HP,'#ff9397')}
         <div style="font-size:.72rem;color:#adb5bd;margin-top:3px">HP: ${hpDots} ${st.heroHp}/${HERO_MAX_HP}</div>
       </div>
     </div>`;}
@@ -71,7 +71,7 @@ window.DungeonGame = (function () {
   function renderMap(el){
     const bgColor=ROOM_BG[st.room%ROOM_BG.length],roomName=ROOMS[st.room%ROOMS.length],isLast=st.room>=7;
     el.innerHTML=`
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#fee440;text-align:center;margin-bottom:6px">&#x2694;&#xFE0F; מבוך המתמטיקה</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ffca3a;text-align:center;margin-bottom:6px">&#x2694;&#xFE0F; מבוך המתמטיקה</div>
       ${arcadeHelpButton("&#x2694;&#xFE0F; מבוך המתמטיקה\n\n• בחר: קרב מפלצת או חיפוש אוצר\n• קרב: פתור תרגיל לפני שהזמן נגמר\n• נכון → פוגע במפלצת | שגוי → אתה נפגע\n• נגמר הזמן → אתה נפגע אוטומטית\n• אוצר: פתור תרגיל להשיג זהב\n• 8 חדרים להשלים — בהצלחה!")}
       ${heroStatus()}
       <div style="background:${bgColor};border-radius:16px;padding:16px;text-align:center;margin-bottom:10px;border:1px solid rgba(255,255,255,.1)">
@@ -79,7 +79,7 @@ window.DungeonGame = (function () {
         <div style="font-family:'Fredoka',sans-serif;font-size:1.1rem;color:#fff;margin-bottom:4px">${roomName}</div>
         <div style="color:#adb5bd;font-size:.78rem">חדר ${st.room+1} מתוך 8</div>
         <div style="display:flex;gap:6px;justify-content:center;margin-top:10px">
-          ${[0,1,2,3,4,5,6,7].map(i=>`<div style="width:10px;height:10px;border-radius:50%;background:${i<=st.room?'#fee440':'rgba(255,255,255,.15)'}"></div>`).join('')}
+          ${[0,1,2,3,4,5,6,7].map(i=>`<div style="width:10px;height:10px;border-radius:50%;background:${i<=st.room?'#ffca3a':'rgba(255,255,255,.15)'}"></div>`).join('')}
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
@@ -95,9 +95,9 @@ window.DungeonGame = (function () {
   function renderFight(el){
     const m=st.monster, q=st.activeQ;
     const totalSecs=_diffSecs(m.diff), pct=Math.max(0,st.qTimeLeft/totalSecs*100);
-    const timeColor=st.qTimeLeft<=10?'#ff7898':st.qTimeLeft<=20?'#fee440':'#00f5d4';
+    const timeColor=st.qTimeLeft<=10?'#ff9397':st.qTimeLeft<=20?'#ffca3a':'#8ac926';
     el.innerHTML=`
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ff7898;text-align:center;margin-bottom:6px">&#x2694;&#xFE0F; קרב!</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ff9397;text-align:center;margin-bottom:6px">&#x2694;&#xFE0F; קרב!</div>
       ${heroStatus()}
       <div style="background:linear-gradient(135deg,${m.color}22,rgba(0,0,0,.3));border:2px solid ${m.color}55;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px">
         <div style="font-size:3.5rem;margin-bottom:4px">${m.emoji}</div>
@@ -127,7 +127,7 @@ window.DungeonGame = (function () {
 
   function renderTreasure(el){
     el.innerHTML=`
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#fee440;text-align:center;margin-bottom:6px">💰 חיפוש אוצר!</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ffca3a;text-align:center;margin-bottom:6px">💰 חיפוש אוצר!</div>
       ${heroStatus()}
       <div style="background:linear-gradient(135deg,#713f12,#92400e);border:2px solid #fbbf24;border-radius:16px;padding:20px;text-align:center;margin-bottom:10px">
         <div style="font-size:3rem;margin-bottom:8px">&#x1F381;</div>
@@ -142,8 +142,8 @@ window.DungeonGame = (function () {
     setTimeout(()=>{const i=document.getElementById('treasAns');if(i)i.focus();},100);
   }
 
-  function renderGameOver(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F480;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff7898;margin-bottom:8px">נפלת בקרב!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">הגעת עד חדר ${st.room+1} עם ${st.gold} &#x1FA99;</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#991b1b,#7f1d1d);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; נסה שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← עזוב</button></div>`;}
-  function renderVictory(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F3C6;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#fee440;margin-bottom:8px">ניצחת את המבוך!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:4px">זהב: &#x1FA99; ${st.gold} | XP: &#x2728; ${st.xp}</div><div style="color:#00f5d4;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">כל הכבוד!</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#713f12,#92400e);border:2px solid #fbbf24;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; שחק שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← חזרה לבית</button></div>`;if(window.spawnConf)window.spawnConf(50);if(window.addPts)window.addPts(st.gold);if(window.showPtsPop)window.showPtsPop(st.gold);}
+  function renderGameOver(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F480;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff9397;margin-bottom:8px">נפלת בקרב!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">הגעת עד חדר ${st.room+1} עם ${st.gold} &#x1FA99;</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#991b1b,#7f1d1d);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; נסה שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← עזוב</button></div>`;}
+  function renderVictory(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F3C6;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ffca3a;margin-bottom:8px">ניצחת את המבוך!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:4px">זהב: &#x1FA99; ${st.gold} | XP: &#x2728; ${st.xp}</div><div style="color:#8ac926;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">כל הכבוד!</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#713f12,#92400e);border:2px solid #fbbf24;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; שחק שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← חזרה לבית</button></div>`;if(window.spawnConf)window.spawnConf(50);if(window.addPts)window.addPts(st.gold);if(window.showPtsPop)window.showPtsPop(st.gold);}
 
   // ── Timer — easy=40s, medium=60s, hard=90s ──
   function _diffSecs(d){return d==='hard'?90:d==='medium'?60:40;}
@@ -158,7 +158,7 @@ window.DungeonGame = (function () {
       st.qTimeLeft--;
       const timerEl=document.getElementById('qTimer');
       const barEl=document.getElementById('qTimerBar');
-      const color=st.qTimeLeft<=10?'#ff7898':st.qTimeLeft<=20?'#fee440':'#00f5d4';
+      const color=st.qTimeLeft<=10?'#ff9397':st.qTimeLeft<=20?'#ffca3a':'#8ac926';
       if(timerEl){timerEl.textContent='⏱ '+_fmtTime(st.qTimeLeft);timerEl.style.color=color;}
       if(barEl){barEl.style.width=Math.max(0,st.qTimeLeft/total*100)+'%';barEl.style.background=color;}
       if(st.qTimeLeft<=0){clearTimer();heroHit();}

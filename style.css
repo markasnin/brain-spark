@@ -1,44 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik:wght@400;500;700;900&display=swap');
 :root {
-  --candy-purple:#a4adff;
-  --candy-pink:#f3a8c9;
-  --candy-yellow:#f4cd81;
-  --candy-blue:#93c3ff;
-  --candy-mint:#86d6b3;
-  --candy-danger:#f799a8;
-  --candy-primary:var(--candy-purple);
-  --candy-secondary:#b6aaf3;
-  --candy-on-primary:#151a2d;
-  --candy-orbit:#292d50;
-  --candy-sky:#292d42;
-  --spark-bg:#141827;
-  --spark-panel:#20263a;
-  --spark-panel-top:#282f46;
-  --spark-inset:#181e30;
-  --spark-line:#4b5672;
-  --spark-text:#f8f9ff;
-  --spark-muted:#c2cbe0;
-  --spark-violet:#c6ceff;
-  --spark-mint:var(--candy-mint);
-  --spark-gold:var(--candy-yellow);
-  --spark-ink:#151a2d;
+  --summer-coral:#ff595e;
+  --summer-gold:#ffca3a;
+  --summer-green:#8ac926;
+  --summer-blue:#1982c4;
+  --summer-grape:#6a4c93;
+  --candy-purple:var(--summer-grape);
+  --candy-pink:var(--summer-coral);
+  --candy-yellow:var(--summer-gold);
+  --candy-blue:var(--summer-blue);
+  --candy-mint:var(--summer-green);
+  --candy-danger:#ff9397;
+  --summer-accent:var(--summer-grape);
+  --summer-companion:var(--summer-blue);
+  --candy-on-primary:#201930;
+  --spark-bg:#1f1c2b;
+  --spark-panel:#2b2739;
+  --spark-panel-top:#342e45;
+  --spark-inset:#231f30;
+  --spark-line:#665a76;
+  --spark-text:#fffbff;
+  --spark-muted:#ded5e9;
+  --spark-mint:var(--summer-green);
+  --spark-gold:var(--summer-gold);
+  --spark-ink:#201930;
   --spark-radius:20px;
 }
 body.theme-boy {
-  --candy-primary:var(--candy-blue);
-  --candy-secondary:#a4adff;
-  --candy-orbit:#263852;
-  --candy-sky:#252c47;
-  --spark-violet:#c4deff;
+  --summer-accent:var(--summer-blue);
+  --summer-companion:var(--summer-grape);
 }
 body.theme-girl {
-  --candy-primary:var(--candy-pink);
-  --candy-secondary:#c9b3f5;
-  --candy-orbit:#3e2d48;
-  --candy-sky:#302944;
-  --spark-violet:#ffd1e5;
+  --summer-accent:var(--summer-coral);
+  --summer-companion:var(--summer-grape);
 }
 :root,body:is(.theme-boy,.theme-girl){
+  --candy-primary:color-mix(in srgb,var(--summer-accent) 64%,white);
+  --candy-secondary:color-mix(in srgb,var(--summer-companion) 58%,white);
+  --candy-orbit:color-mix(in srgb,var(--summer-accent) 24%,var(--spark-bg));
+  --candy-sky:color-mix(in srgb,var(--summer-companion) 15%,var(--spark-bg));
+  --spark-violet:color-mix(in srgb,var(--summer-accent) 33%,white);
   --bg:var(--spark-bg);
   --card:var(--spark-panel);
   --card2:var(--spark-inset);
@@ -1260,12 +1261,14 @@ body:has(#practiceGuide[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){html,body{transition:none}}
 #minigameScreen .arcade-stage button[onclick*=".exit("]{color:var(--spark-muted)!important}
 
-/* Coordinated surfaces and a single interactive accent per profile. */
+/* Vibrant Summer: saturated accents on tinted surfaces. */
 :root,body:is(.theme-boy,.theme-girl){
-  --candy-bright-ink:#151a2d;
-  --candy-copy-ink:#39415b;
-  --candy-field:color-mix(in srgb,var(--candy-primary) 9%,white);
-  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),color-mix(in srgb,var(--candy-secondary) 43%,white));
+  --candy-bright-ink:#201930;
+  --candy-copy-ink:#493d54;
+  --candy-field:color-mix(in srgb,var(--summer-accent) 7%,#fffcf7);
+  --summer-tile:color-mix(in srgb,var(--summer-accent) 11%,#fffcf7);
+  --summer-tile-hover:color-mix(in srgb,var(--summer-accent) 24%,#fffcf7);
+  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),var(--candy-field));
 }
 #bg,body:has(#home.on) #bg{
   background:radial-gradient(ellipse at 82% 0%,var(--candy-orbit),transparent 62%),var(--spark-bg)
@@ -1278,18 +1281,21 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #home .cg-section .cg-head{color:var(--spark-violet)}
 #home .cg-section .cg-pill{
   color:var(--candy-bright-ink);
-  background:var(--candy-field);
-  border-color:color-mix(in srgb,var(--candy-primary) 48%,white)
+  background:var(--summer-tile);
+  border-color:transparent
 }
 #home .cg-section .cg-pill:hover{
-  background:color-mix(in srgb,var(--candy-primary) 24%,white);
+  background:var(--summer-tile-hover);
   border-color:var(--candy-primary)
 }
 #home .cg-section .cg-description{color:var(--candy-copy-ink)}
 #home .cg-section .cg-picon{
   color:var(--candy-bright-ink);
-  background:color-mix(in srgb,var(--candy-primary) 40%,white)
+  background:color-mix(in srgb,var(--summer-icon,var(--summer-accent)) 29%,#fffcf7)
 }
+#home .cg-section:is([data-group="geometry"],[data-group="study"]){--summer-icon:var(--summer-blue)}
+#home .cg-section[data-group="minigames"]{--summer-icon:var(--summer-coral)}
+#home .cg-section[data-group="data"]{--summer-icon:var(--summer-grape)}
 #home .cg-pill.cg-locked{opacity:.78}
 #home .cg-pill:focus-visible{outline-color:var(--candy-primary)}
 #home .daily-banner{

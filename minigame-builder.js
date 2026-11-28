@@ -26,13 +26,13 @@ window.BuilderGame = (function () {
 
   const BUILDINGS = [
     {name:'\u05d1\u05e7\u05ea\u05d4',        emoji:'&#x1F6D6;', cost:5,  reward:8,  color:'#c47b2b', diff:'easy',   w:1,h:1},
-    {name:'\u05d1\u05d9\u05ea',         emoji:'&#x1F3E0;', cost:10, reward:15, color:'#00bbf9', diff:'easy',   w:1,h:2},
-    {name:'\u05d7\u05e0\u05d5\u05ea',        emoji:'&#x1F3EA;', cost:15, reward:22, color:'#00f5d4', diff:'medium', w:2,h:2},
-    {name:'\u05de\u05d2\u05d3\u05dc',        emoji:'&#x1F3E2;', cost:25, reward:38, color:'#f15bb5', diff:'medium', w:1,h:4},
+    {name:'\u05d1\u05d9\u05ea',         emoji:'&#x1F3E0;', cost:10, reward:15, color:'#1982c4', diff:'easy',   w:1,h:2},
+    {name:'\u05d7\u05e0\u05d5\u05ea',        emoji:'&#x1F3EA;', cost:15, reward:22, color:'#8ac926', diff:'medium', w:2,h:2},
+    {name:'\u05de\u05d2\u05d3\u05dc',        emoji:'&#x1F3E2;', cost:25, reward:38, color:'#ff595e', diff:'medium', w:1,h:4},
     {name:'\u05de\u05e4\u05e2\u05dc',        emoji:'&#x1F3ED;', cost:30, reward:45, color:'#adb5bd', diff:'hard',   w:3,h:2},
-    {name:'\u05de\u05d2\u05d3\u05dc \u05d6\u05d4\u05d1', emoji:'&#x1F3C6;', cost:50, reward:80, color:'#fee440', diff:'hard', w:2,h:5},
-    {name:'\u05e4\u05d0\u05e8\u05e7',        emoji:'&#x1F333;', cost:8,  reward:12, color:'#00f5d4', diff:'easy',   w:2,h:1},
-    {name:'\u05d1\u05d9\u05ea \u05d7\u05d5\u05dc\u05d9\u05dd', emoji:'&#x1F3E5;', cost:35, reward:55, color:'#ff7898', diff:'hard', w:2,h:3},
+    {name:'\u05de\u05d2\u05d3\u05dc \u05d6\u05d4\u05d1', emoji:'&#x1F3C6;', cost:50, reward:80, color:'#ffca3a', diff:'hard', w:2,h:5},
+    {name:'\u05e4\u05d0\u05e8\u05e7',        emoji:'&#x1F333;', cost:8,  reward:12, color:'#8ac926', diff:'easy',   w:2,h:1},
+    {name:'\u05d1\u05d9\u05ea \u05d7\u05d5\u05dc\u05d9\u05dd', emoji:'&#x1F3E5;', cost:35, reward:55, color:'#ff9397', diff:'hard', w:2,h:3},
   ];
 
   const GRID_W = 8, GRID_H = 5;
@@ -55,22 +55,22 @@ window.BuilderGame = (function () {
 
   function renderCity(el) {
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#00f5d4;text-align:center;margin-bottom:4px">&#x1F3D7;&#xFE0F; \u05d1\u05e0\u05d4 \u05d0\u05ea \u05d4\u05e2\u05d9\u05e8 \u05e9\u05dc\u05da!</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#8ac926;text-align:center;margin-bottom:4px">&#x1F3D7;&#xFE0F; \u05d1\u05e0\u05d4 \u05d0\u05ea \u05d4\u05e2\u05d9\u05e8 \u05e9\u05dc\u05da!</div>
       ${arcadeHelpButton('בחרו מבנה ופתרו תרגילים כדי לאסוף חומרי בנייה. יש לכם 15 תורות.')}
       <div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin-bottom:8px">
-        <span style="color:#00f5d4;font-family:'Fredoka',sans-serif">&#x1F9F1; ${st.resources} \u05d7\u05d5\u05de\u05e8\u05d9\u05dd</span>
-        <span style="color:#fee440;font-family:'Fredoka',sans-serif">&#x2B50; ${st.score}</span>
-        <span style="color:#00bbf9;font-family:'Fredoka',sans-serif">&#x1F465; ${st.population}</span>
-        <span style="color:#f15bb5;font-family:'Fredoka',sans-serif">&#x1F3AF; ${st.turn}/${st.maxTurns}</span>
+        <span style="color:#8ac926;font-family:'Fredoka',sans-serif">&#x1F9F1; ${st.resources} \u05d7\u05d5\u05de\u05e8\u05d9\u05dd</span>
+        <span style="color:#ffca3a;font-family:'Fredoka',sans-serif">&#x2B50; ${st.score}</span>
+        <span style="color:#1982c4;font-family:'Fredoka',sans-serif">&#x1F465; ${st.population}</span>
+        <span style="color:#ff595e;font-family:'Fredoka',sans-serif">&#x1F3AF; ${st.turn}/${st.maxTurns}</span>
       </div>
       <div style="position:relative;background:linear-gradient(180deg,#1a3a1a,#0d2a0d);border-radius:16px;border:1px solid #2d4a2d;overflow:hidden;margin-bottom:10px">
         ${renderCityCanvas()}
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-        <button onclick="window.BuilderGame.startBuild()" style="padding:13px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border:2px solid #00f5d4;color:#00f5d4;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">
+        <button onclick="window.BuilderGame.startBuild()" style="padding:13px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border:2px solid #8ac926;color:#8ac926;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">
           &#x1F3D7;&#xFE0F; \u05d1\u05e0\u05d4 \u05de\u05d1\u05e0\u05d4
         </button>
-        <button onclick="window.BuilderGame.collectResources()" style="padding:13px;background:linear-gradient(135deg,#3a2a00,#5a4200);border:2px solid #fee440;color:#fee440;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">
+        <button onclick="window.BuilderGame.collectResources()" style="padding:13px;background:linear-gradient(135deg,#3a2a00,#5a4200);border:2px solid #ffca3a;color:#ffca3a;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1rem;cursor:pointer">
           &#x1F9F1; \u05d0\u05e1\u05d5\u05e3 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd
         </button>
       </div>
@@ -103,7 +103,7 @@ window.BuilderGame = (function () {
 
   function renderBuild(el) {
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#00f5d4;text-align:center;margin-bottom:8px">&#x1F3D7;&#xFE0F; \u05d1\u05d7\u05e8 \u05de\u05d1\u05e0\u05d4 \u05dc\u05d1\u05e0\u05d5\u05ea</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#8ac926;text-align:center;margin-bottom:8px">&#x1F3D7;&#xFE0F; \u05d1\u05d7\u05e8 \u05de\u05d1\u05e0\u05d4 \u05dc\u05d1\u05e0\u05d5\u05ea</div>
       <div style="color:#adb5bd;font-size:.8rem;font-family:Rubik,sans-serif;text-align:center;margin-bottom:10px">&#x1F9F1; \u05d7\u05d5\u05de\u05e8\u05d9\u05dd \u05d6\u05de\u05d9\u05e0\u05d9\u05dd: ${st.resources}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:340px;overflow-y:auto;margin-bottom:10px">
         ${BUILDINGS.map((b,i) => `
@@ -121,17 +121,17 @@ window.BuilderGame = (function () {
   function renderQuestion(el) {
     const q = st.activeQ, ctx = st.qContext, isBuild = ctx === 'build', b = st.selectedBuilding;
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:${isBuild?'#00f5d4':'#fee440'};text-align:center;margin-bottom:8px">
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:${isBuild?'#8ac926':'#ffca3a'};text-align:center;margin-bottom:8px">
         ${isBuild ? '&#x1F3D7;&#xFE0F; \u05d1\u05e0\u05d4 \u05d0\u05ea \u05d4'+b.name : '&#x1F9F1; \u05d0\u05e1\u05d5\u05e3 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!'}
       </div>
-      <div style="background:${isBuild?b.color+'22':'rgba(255,211,42,.1)'};border:2px solid ${isBuild?b.color+'66':'#fee44066'};border-radius:18px;padding:18px;text-align:center;margin-bottom:12px">
+      <div style="background:${isBuild?b.color+'22':'rgba(255,211,42,.1)'};border:2px solid ${isBuild?b.color+'66':'#ffca3a66'};border-radius:18px;padding:18px;text-align:center;margin-bottom:12px">
         <div style="font-size:3rem;margin-bottom:8px">${isBuild ? b.emoji : '&#x1F9F1;'}</div>
         ${isBuild ? `<div style="color:#adb5bd;font-size:.85rem;font-family:Rubik,sans-serif;margin-bottom:10px">\u05e2\u05dc\u05d5\u05ea: ${b.cost}&#x1F9F1; | \u05ea\u05e8\u05d5\u05d5\u05d9\u05d7: ${b.reward}&#x2B50;</div>` : `<div style="color:#adb5bd;font-size:.85rem;font-family:Rubik,sans-serif;margin-bottom:10px">\u05e4\u05ea\u05d5\u05e8 \u05e0\u05db\u05d5\u05df &#x2192; +\u05d7\u05d5\u05de\u05e8\u05d9\u05dd!</div>`}
         <div style="color:#fff;font-family:'Rubik',sans-serif;font-size:1.4rem;font-weight:900;direction:${q.dir || 'inherit'};margin-bottom:14px" class="minigame-prompt">${questionPrompt(q)}</div>
         <div style="display:flex;gap:8px">
           <input id="bldAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.BuilderGame.submit()" autofocus
-            style="flex:1;padding:13px;background:rgba(255,255,255,.12);border:2px solid ${isBuild?b.color+'88':'#fee44088'};color:#fff;border-radius:12px;font-size:1.3rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
-          <button onclick="window.BuilderGame.submit()" style="padding:13px 22px;background:${isBuild?b.color:'#fee440'};border:none;border-radius:12px;font-size:1.4rem;cursor:pointer;font-weight:900">${isBuild?'&#x1F3D7;&#xFE0F;':'&#x2714;'}</button>
+            style="flex:1;padding:13px;background:rgba(255,255,255,.12);border:2px solid ${isBuild?b.color+'88':'#ffca3a88'};color:#fff;border-radius:12px;font-size:1.3rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
+          <button onclick="window.BuilderGame.submit()" style="padding:13px 22px;background:${isBuild?b.color:'#ffca3a'};border:none;border-radius:12px;font-size:1.4rem;cursor:pointer;font-weight:900">${isBuild?'&#x1F3D7;&#xFE0F;':'&#x2714;'}</button>
         </div>
       </div>
       <button onclick="window.BuilderGame.cancelQ()" style="width:100%;padding:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">&#x2190; \u05d1\u05d9\u05d8\u05d5\u05dc</button>
@@ -144,10 +144,10 @@ window.BuilderGame = (function () {
     el.innerHTML = `
       <div style="text-align:center;padding:20px">
         <div style="font-size:4rem;margin-bottom:10px">&#x1F306;</div>
-        <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#00f5d4;margin-bottom:8px">\u05d1\u05e0\u05d9\u05ea \u05e2\u05d9\u05e8!</div>
-        <div style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:1.3rem;margin-bottom:6px">${rating}</div>
+        <div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#8ac926;margin-bottom:8px">\u05d1\u05e0\u05d9\u05ea \u05e2\u05d9\u05e8!</div>
+        <div style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:1.3rem;margin-bottom:6px">${rating}</div>
         <div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">\u05e0\u05d9\u05e7\u05d5\u05d3: ${st.score} | \u05ea\u05d5\u05e9\u05d1\u05d9\u05dd: ${st.population}</div>
-        <button onclick="window.BuilderGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border:2px solid #00f5d4;color:#00f5d4;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; \u05d1\u05e0\u05d4 \u05e9\u05d5\u05d1</button>
+        <button onclick="window.BuilderGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border:2px solid #8ac926;color:#8ac926;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; \u05d1\u05e0\u05d4 \u05e9\u05d5\u05d1</button>
         <button onclick="window.BuilderGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x2190; \u05d7\u05d6\u05e8\u05d4 \u05dc\u05d1\u05d9\u05ea</button>
       </div>`;
     if(window.addPts) window.addPts(st.score);
@@ -170,7 +170,7 @@ window.BuilderGame = (function () {
   function submit() {
     const inp = document.getElementById('bldAns'); if (!inp) return;
     const ua = numericAnswer(inp.value);
-    if (isNaN(ua)) { inp.style.borderColor='#ff7898'; setTimeout(()=>inp.style.borderColor='',500); return; }
+    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor='',500); return; }
     const q = st.activeQ;
     if (ua === q.answer) {
       st.streak++;
@@ -187,7 +187,7 @@ window.BuilderGame = (function () {
       if (st.turn >= st.maxTurns) { st.phase = 'win'; render(); return; }
       st.phase = 'city';
     } else {
-      st.streak = 0; inp.value = ''; inp.style.borderColor = '#ff7898';
+      st.streak = 0; inp.value = ''; inp.style.borderColor = '#ff9397';
       setTimeout(()=>{ inp.style.borderColor=''; inp.focus(); },500);
       window.showToast && window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05d0\u05d1\u05d3\u05d5 2 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
       st.resources = Math.max(0, st.resources - 2); return;

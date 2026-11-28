@@ -26,7 +26,7 @@ window.ChefGame = (function () {
 
   const RECIPES = [
     {name:'\u05e2\u05d5\u05d2\u05d9\u05d5\u05ea \u05e9\u05d5\u05e7\u05d5\u05dc\u05d3', emoji:'&#x1F36A;', color:'#c47b2b', base:5,  diff:'easy'},
-    {name:'\u05e2\u05d5\u05d2\u05ea \u05ea\u05d5\u05ea',     emoji:'&#x1F370;', color:'#ff7898', base:8,  diff:'easy'},
+    {name:'\u05e2\u05d5\u05d2\u05ea \u05ea\u05d5\u05ea',     emoji:'&#x1F370;', color:'#ff9397', base:8,  diff:'easy'},
     {name:'\u05e7\u05d0\u05e4\u05e7\u05d9\u05d9\u05e7',      emoji:'&#x1F9C1;', color:'#ff9ff3', base:10, diff:'medium'},
     {name:'\u05de\u05d0\u05e4\u05d4 \u05de\u05e7\u05e8\u05d5\u05df', emoji:'&#x1F36C;', color:'#cc5de8', base:12, diff:'medium'},
     {name:'\u05e2\u05d5\u05d2\u05ea \u05e9\u05d5\u05e7\u05d5\u05dc\u05d3', emoji:'&#x1F382;', color:'#854d0e', base:15, diff:'hard'},
@@ -34,11 +34,11 @@ window.ChefGame = (function () {
   ];
 
   const CUSTOMERS = [
-    {name:'\u05d9\u05dc\u05d3 \u05e7\u05d8\u05df',    emoji:'&#x1F466;', patience:18, tip:2,  color:'#00bbf9'},
+    {name:'\u05d9\u05dc\u05d3 \u05e7\u05d8\u05df',    emoji:'&#x1F466;', patience:18, tip:2,  color:'#1982c4'},
     {name:'\u05d0\u05de\u05d0',          emoji:'&#x1F469;', patience:15, tip:5,  color:'#f783ac'},
-    {name:'\u05de\u05d5\u05e8\u05d4',         emoji:'&#x1F469;&#x200D;&#x1F3EB;', patience:12, tip:8,  color:'#00f5d4'},
-    {name:'\u05d1\u05d5\u05e1',         emoji:'&#x1F454;', patience:8,  tip:15, color:'#fee440'},
-    {name:'\u05e9\u05e3 \u05de\u05e4\u05d5\u05e8\u05e1\u05dd', emoji:'&#x1F468;&#x200D;&#x1F373;', patience:6,  tip:25, color:'#f15bb5'},
+    {name:'\u05de\u05d5\u05e8\u05d4',         emoji:'&#x1F469;&#x200D;&#x1F3EB;', patience:12, tip:8,  color:'#8ac926'},
+    {name:'\u05d1\u05d5\u05e1',         emoji:'&#x1F454;', patience:8,  tip:15, color:'#ffca3a'},
+    {name:'\u05e9\u05e3 \u05de\u05e4\u05d5\u05e8\u05e1\u05dd', emoji:'&#x1F468;&#x200D;&#x1F373;', patience:6,  tip:25, color:'#ff595e'},
   ];
 
   const MAX_COINS = 999, OVEN_SLOTS = 3;
@@ -62,34 +62,34 @@ window.ChefGame = (function () {
   function renderBakery(el) {
     const qLen = st.customers.length;
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#fee440;text-align:center;margin-bottom:4px">&#x1F36A; \u05d4\u05de\u05d0\u05e4\u05d9\u05d9\u05d4 \u05e9\u05dc \u05d4\u05de\u05ea\u05de\u05d8\u05d9\u05e7\u05d4</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#ffca3a;text-align:center;margin-bottom:4px">&#x1F36A; \u05d4\u05de\u05d0\u05e4\u05d9\u05d9\u05d4 \u05e9\u05dc \u05d4\u05de\u05ea\u05de\u05d8\u05d9\u05e7\u05d4</div>
       ${arcadeHelpButton('לחצו על לקוח לקבלת הזמנה ופתרו תרגיל כדי לאפות. שרתו 10 לקוחות לפני שייגמר זמן ההמתנה שלהם.')}
       <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 14px;margin-bottom:10px">
-        <span style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:1rem">&#x1FA99; ${st.coins}</span>
-        <span style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:1rem">\u05d9\u05d5\u05dd ${st.day}</span>
-        <span style="color:#00f5d4;font-family:'Fredoka',sans-serif;font-size:.9rem">&#x2714; ${st.served} | &#x274C; ${st.failed}</span>
+        <span style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:1rem">&#x1FA99; ${st.coins}</span>
+        <span style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:1rem">\u05d9\u05d5\u05dd ${st.day}</span>
+        <span style="color:#8ac926;font-family:'Fredoka',sans-serif;font-size:.9rem">&#x2714; ${st.served} | &#x274C; ${st.failed}</span>
       </div>
       <div style="background:linear-gradient(180deg,#3d1a00,#5d2d00);border-radius:18px;padding:12px;margin-bottom:10px;border:2px solid #c47b2b44;min-height:160px">
-        <div style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:.95rem;margin-bottom:8px;text-align:center">&#x1F3EA; \u05ea\u05d5\u05e8 \u05dc\u05e7\u05d5\u05d7\u05d5\u05ea (${qLen}/3 \u05de\u05e7\u05e1\u05d9\u05de\u05d5\u05dd)</div>
+        <div style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:.95rem;margin-bottom:8px;text-align:center">&#x1F3EA; \u05ea\u05d5\u05e8 \u05dc\u05e7\u05d5\u05d7\u05d5\u05ea (${qLen}/3 \u05de\u05e7\u05e1\u05d9\u05de\u05d5\u05dd)</div>
         ${qLen === 0
           ? '<div style="text-align:center;padding:20px;color:#8b5e3c;font-family:Rubik,sans-serif;font-size:.85rem">&#x23F3; \u05de\u05d7\u05db\u05d9\u05dd \u05dc\u05dc\u05e7\u05d5\u05d7\u05d5\u05ea...</div>'
           : st.customers.map(c => renderCustomer(c)).join('')}
       </div>
       <div style="text-align:center;color:#8b5e3c;font-size:.75rem;font-family:Rubik,sans-serif">\u05dc\u05d7\u05e5 \u05e2\u05dc \u05dc\u05e7\u05d5\u05d7 \u05db\u05d3\u05d9 \u05dc\u05e7\u05d7\u05ea \u05d4\u05d6\u05de\u05e0\u05d4!</div>
-      <button onclick="window.ChefGame.endDay()" style="width:100%;padding:10px;background:rgba(255,169,77,.1);border:1px solid #fee44055;color:#fee440;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer;margin-top:8px">&#x1F319; \u05e1\u05d9\u05d9\u05dd \u05d9\u05d5\u05dd</button>
+      <button onclick="window.ChefGame.endDay()" style="width:100%;padding:10px;background:rgba(255,169,77,.1);border:1px solid #ffca3a55;color:#ffca3a;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer;margin-top:8px">&#x1F319; \u05e1\u05d9\u05d9\u05dd \u05d9\u05d5\u05dd</button>
       <button onclick="window.ChefGame.exit()" style="width:100%;padding:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.78rem;cursor:pointer;margin-top:4px">&#x2190; \u05d7\u05d6\u05e8\u05d4 \u05dc\u05d1\u05d9\u05ea</button>
     `;
   }
 
   function renderCustomer(c) {
     const pct = Math.max(0, (c.patienceLeft / c.patienceMax) * 100);
-    const barColor = pct > 60 ? '#00f5d4' : pct > 30 ? '#fee440' : '#ff7898';
+    const barColor = pct > 60 ? '#8ac926' : pct > 30 ? '#ffca3a' : '#ff9397';
     return `<div onclick="window.ChefGame.takeOrder(${c.id})" style="background:${c.color}18;border:1.5px solid ${c.color}44;border-radius:14px;padding:10px;margin-bottom:7px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:transform .12s" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform=''">
       <div style="font-size:2.2rem">${c.emoji}</div>
       <div style="flex:1">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
           <span style="color:${c.color};font-family:'Fredoka',sans-serif;font-size:.95rem">${c.name}</span>
-          <span style="color:#fee440;font-size:.8rem">+${c.tip}&#x1FA99;</span>
+          <span style="color:#ffca3a;font-size:.8rem">+${c.tip}&#x1FA99;</span>
         </div>
         <div style="color:#e2e8f0;font-size:.82rem;font-family:Rubik,sans-serif;margin-bottom:4px"><span aria-hidden="true">${c.recipe.emoji}</span> <bdi>${c.amount}</bdi> <span>${c.recipe.name}</span></div>
         <div style="background:rgba(255,255,255,.1);border-radius:4px;height:6px"><div style="width:${pct}%;height:100%;background:${barColor};border-radius:4px;transition:width .5s"></div></div>
@@ -100,14 +100,14 @@ window.ChefGame = (function () {
   function renderQuestion(el) {
     const c = st.activeOrder, q = st.activeQ;
     el.innerHTML = `
-      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#fee440;text-align:center;margin-bottom:8px">&#x1F468;&#x200D;&#x1F373; \u05d0\u05ea\u05d4 \u05d0\u05d5\u05e4\u05d4!</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#ffca3a;text-align:center;margin-bottom:8px">&#x1F468;&#x200D;&#x1F373; \u05d0\u05ea\u05d4 \u05d0\u05d5\u05e4\u05d4!</div>
       <div style="background:linear-gradient(135deg,${c.color}22,rgba(255,255,255,.04));border:2px solid ${c.color}66;border-radius:18px;padding:18px;text-align:center;margin-bottom:10px">
         <div style="font-size:3rem;margin-bottom:6px">${c.emoji}</div>
         <div style="font-family:'Fredoka',sans-serif;font-size:1rem;color:${c.color};margin-bottom:2px">${c.name} \u05de\u05d6\u05de\u05d9\u05df:</div>
         <div style="font-size:2rem;margin-bottom:6px">${c.recipe.emoji}</div>
         <div style="color:#fff;font-family:'Rubik',sans-serif;font-size:.95rem;margin-bottom:14px">${c.amount} \u05d9\u05d7\u05d9\u05d3\u05d5\u05ea \u05e9\u05dc ${c.recipe.name}</div>
         <div style="background:rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:4px">
-          <div style="color:#fee440;font-family:'Fredoka',sans-serif;font-size:.9rem;margin-bottom:8px">&#x1F9EE; \u05e4\u05ea\u05d5\u05e8 \u05d0\u05ea \u05d4\u05ea\u05e8\u05d2\u05d9\u05dc:</div>
+          <div style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:.9rem;margin-bottom:8px">&#x1F9EE; \u05e4\u05ea\u05d5\u05e8 \u05d0\u05ea \u05d4\u05ea\u05e8\u05d2\u05d9\u05dc:</div>
           <div style="color:#fff;font-family:'Rubik',sans-serif;font-size:1.4rem;font-weight:900;direction:${q.dir || 'inherit'};margin-bottom:12px" class="minigame-prompt">${questionPrompt(q)}</div>
           <div style="display:flex;gap:8px">
             <input id="chefAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.ChefGame.submit()" autofocus
@@ -117,8 +117,8 @@ window.ChefGame = (function () {
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button onclick="window.ChefGame.cancelOrder()" style="padding:10px;background:rgba(255,107,107,.15);border:1px solid #ff789866;color:#ff7898;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x274C; \u05d1\u05d9\u05d8\u05d5\u05dc (-1&#x1FA99;)</button>
-        <button onclick="window.ChefGame.hint()" style="padding:10px;background:rgba(255,211,42,.1);border:1px solid #fee44055;color:#fee440;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x1F4A1; \u05e8\u05de\u05d6 (-2&#x1FA99;)</button>
+        <button onclick="window.ChefGame.cancelOrder()" style="padding:10px;background:rgba(255,107,107,.15);border:1px solid #ff939766;color:#ff9397;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x274C; \u05d1\u05d9\u05d8\u05d5\u05dc (-1&#x1FA99;)</button>
+        <button onclick="window.ChefGame.hint()" style="padding:10px;background:rgba(255,211,42,.1);border:1px solid #ffca3a55;color:#ffca3a;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x1F4A1; \u05e8\u05de\u05d6 (-2&#x1FA99;)</button>
       </div>
     `;
     setTimeout(()=>{const i=document.getElementById('chefAns');if(i)i.focus();},80);
@@ -129,16 +129,16 @@ window.ChefGame = (function () {
     el.innerHTML = `
       <div style="text-align:center;padding:16px">
         <div style="font-size:3.5rem;margin-bottom:8px">${st.failed>st.served?'&#x1F613;':'&#x1F389;'}</div>
-        <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#fee440;margin-bottom:10px">\u05e1\u05d5\u05e3 \u05d9\u05d5\u05dd ${st.day}!</div>
+        <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#ffca3a;margin-bottom:10px">\u05e1\u05d5\u05e3 \u05d9\u05d5\u05dd ${st.day}!</div>
         <div style="background:rgba(255,255,255,.06);border-radius:14px;padding:14px;margin-bottom:14px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">
-            <div><div style="font-size:1.8rem;color:#00f5d4;font-weight:900">${st.served}</div><div style="color:#adb5bd;font-size:.8rem;font-family:Rubik,sans-serif">\u05d4\u05d5\u05d2\u05e9\u05d5</div></div>
-            <div><div style="font-size:1.8rem;color:#ff7898;font-weight:900">${st.failed}</div><div style="color:#adb5bd;font-size:.8rem;font-family:Rubik,sans-serif">\u05e0\u05db\u05e9\u05dc\u05d5</div></div>
+            <div><div style="font-size:1.8rem;color:#8ac926;font-weight:900">${st.served}</div><div style="color:#adb5bd;font-size:.8rem;font-family:Rubik,sans-serif">\u05d4\u05d5\u05d2\u05e9\u05d5</div></div>
+            <div><div style="font-size:1.8rem;color:#ff9397;font-weight:900">${st.failed}</div><div style="color:#adb5bd;font-size:.8rem;font-family:Rubik,sans-serif">\u05e0\u05db\u05e9\u05dc\u05d5</div></div>
           </div>
-          ${bonus>0?`<div style="margin-top:10px;color:#fee440;font-family:'Fredoka',sans-serif;font-size:1rem">&#x1F3C5; \u05d1\u05d5\u05e0\u05d5\u05e1 \u05d9\u05d5\u05dd: +${bonus}&#x1FA99;</div>`:''}
-          <div style="margin-top:6px;color:#00f5d4;font-family:'Fredoka',sans-serif;font-size:1.1rem">\u05e1\u05d4"כ: ${st.coins}&#x1FA99;</div>
+          ${bonus>0?`<div style="margin-top:10px;color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:1rem">&#x1F3C5; \u05d1\u05d5\u05e0\u05d5\u05e1 \u05d9\u05d5\u05dd: +${bonus}&#x1FA99;</div>`:''}
+          <div style="margin-top:6px;color:#8ac926;font-family:'Fredoka',sans-serif;font-size:1.1rem">\u05e1\u05d4"כ: ${st.coins}&#x1FA99;</div>
         </div>
-        <button onclick="window.ChefGame.nextDay()" style="width:100%;padding:14px;background:linear-gradient(135deg,#7c3500,#c47b2b);border:2px solid #fee440;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x2600;&#xFE0F; \u05d9\u05d5\u05dd ${st.day+1} &#x2190;</button>
+        <button onclick="window.ChefGame.nextDay()" style="width:100%;padding:14px;background:linear-gradient(135deg,#7c3500,#c47b2b);border:2px solid #ffca3a;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x2600;&#xFE0F; \u05d9\u05d5\u05dd ${st.day+1} &#x2190;</button>
         <button onclick="window.ChefGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x2190; \u05e6\u05d0 \u05de\u05d4\u05de\u05d0\u05e4\u05d9\u05d9\u05d4</button>
       </div>`;
     if(window.addPts) window.addPts(st.coins + bonus);
@@ -192,7 +192,7 @@ window.ChefGame = (function () {
   function submit() {
     const inp = document.getElementById('chefAns'); if (!inp) return;
     const ua = numericAnswer(inp.value), c = st.activeOrder;
-    if (isNaN(ua)) { inp.style.borderColor='#ff7898'; setTimeout(()=>inp.style.borderColor=c.color+'88',500); return; }
+    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor=c.color+'88',500); return; }
     if (ua === st.activeQ.answer) {
       st.customers = st.customers.filter(x=>x.id!==c.id);
       const earn = c.tip + Math.ceil(c.patienceLeft / 3);
@@ -202,7 +202,7 @@ window.ChefGame = (function () {
       if(st.served >= 10) { endDay(); return; }
       st.phase = 'bakery';
     } else {
-      inp.value = ''; inp.style.borderColor = '#ff7898';
+      inp.value = ''; inp.style.borderColor = '#ff9397';
       setTimeout(()=>{ inp.style.borderColor = c.color+'88'; if(inp)inp.focus(); }, 500);
       if(window.showToast) window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05e0\u05e1\u05d4 \u05e9\u05d5\u05d1!');
       return;
