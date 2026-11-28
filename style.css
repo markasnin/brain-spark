@@ -1278,11 +1278,11 @@ body:has(#practiceGuide[open]){overflow:hidden}
   border-color:var(--spark-line);
   box-shadow:0 4px 12px #0c10272b
 }
-#home .cg-section{--topic-fill:#59427c}
-#home .cg-section[data-group="ops"],#home .cg-section[data-group="social"]{--topic-fill:#235a7c}
-#home .cg-section[data-group="geometry"],#home .cg-section[data-group="study"]{--topic-fill:#345c51}
-#home .cg-section[data-group="minigames"]{--topic-fill:#803e50}
-#home .cg-section[data-group="data"]{--topic-fill:#70532c}
+#home .cg-section{--topic-fill:#69419c}
+#home .cg-section[data-group="ops"],#home .cg-section[data-group="social"]{--topic-fill:#12679a}
+#home .cg-section[data-group="geometry"],#home .cg-section[data-group="study"]{--topic-fill:#21694c}
+#home .cg-section[data-group="minigames"]{--topic-fill:#a03751}
+#home .cg-section[data-group="data"]{--topic-fill:#83581a}
 #home .cg-section .cg-head{color:var(--spark-muted)}
 #home .cg-section .cg-pill{
   color:var(--candy-bright-ink);
