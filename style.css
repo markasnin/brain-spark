@@ -1,55 +1,42 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Rubik:wght@400;500;700;900&display=swap');
 :root {
-  --candy-purple:#9b5de5;
-  --candy-pink:#f15bb5;
-  --candy-yellow:#fee440;
-  --candy-blue:#00bbf9;
-  --candy-mint:#00f5d4;
-  --candy-danger:#ff7898;
+  --candy-purple:#a4adff;
+  --candy-pink:#f3a8c9;
+  --candy-yellow:#f4cd81;
+  --candy-blue:#93c3ff;
+  --candy-mint:#86d6b3;
+  --candy-danger:#f799a8;
   --candy-primary:var(--candy-purple);
-  --candy-secondary:var(--candy-blue);
-  --candy-heading-accent:var(--candy-blue);
-  --candy-on-primary:#100b23;
-  --candy-orbit:#4a2376;
-  --candy-sky:#103b56;
-  --spark-bg:#100b23;
-  --spark-panel:#211739;
-  --spark-panel-top:#30204a;
-  --spark-inset:#19112d;
-  --spark-line:#755598;
-  --spark-text:#fff8ff;
-  --spark-muted:#ddd1f3;
-  --spark-violet:#dfbfff;
+  --candy-secondary:#b6aaf3;
+  --candy-on-primary:#151a2d;
+  --candy-orbit:#292d50;
+  --candy-sky:#292d42;
+  --spark-bg:#141827;
+  --spark-panel:#20263a;
+  --spark-panel-top:#282f46;
+  --spark-inset:#181e30;
+  --spark-line:#4b5672;
+  --spark-text:#f8f9ff;
+  --spark-muted:#c2cbe0;
+  --spark-violet:#c6ceff;
   --spark-mint:var(--candy-mint);
   --spark-gold:var(--candy-yellow);
-  --spark-ink:#100b23;
+  --spark-ink:#151a2d;
   --spark-radius:20px;
 }
 body.theme-boy {
   --candy-primary:var(--candy-blue);
-  --candy-secondary:var(--candy-mint);
-  --candy-heading-accent:var(--candy-blue);
-  --candy-orbit:#073e66;
-  --candy-sky:#16486e;
-  --spark-bg:#08172b;
-  --spark-panel:#102743;
-  --spark-panel-top:#153555;
-  --spark-inset:#0b1e36;
-  --spark-line:#477594;
-  --spark-violet:#a9eaff;
+  --candy-secondary:#a4adff;
+  --candy-orbit:#263852;
+  --candy-sky:#252c47;
+  --spark-violet:#c4deff;
 }
 body.theme-girl {
   --candy-primary:var(--candy-pink);
-  --candy-secondary:var(--candy-purple);
-  --candy-heading-accent:var(--candy-pink);
-  --candy-orbit:#672454;
-  --candy-sky:#4a2877;
-  --spark-bg:#220d27;
-  --spark-panel:#391932;
-  --spark-panel-top:#502245;
-  --spark-inset:#2c112a;
-  --spark-line:#975b89;
-  --spark-violet:#ffc5e9;
+  --candy-secondary:#c9b3f5;
+  --candy-orbit:#3e2d48;
+  --candy-sky:#302944;
+  --spark-violet:#ffd1e5;
 }
 :root,body:is(.theme-boy,.theme-girl){
   --bg:var(--spark-bg);
@@ -877,16 +864,16 @@ button.app-brand:hover { text-decoration:underline; text-decoration-color:var(--
   text-align:start; color:var(--spark-text); font-family:Rubik,sans-serif;
   transition:transform .18s,border-color .18s;
 }
-#minigameScreen .minigame-menu-card:hover { transform:translateY(-3px); border-color:var(--arcade-accent); }
+#minigameScreen .minigame-menu-card:hover { transform:translateY(-3px); border-color:var(--candy-primary); }
 .arcade-art {
   display:grid; place-items:center; overflow:hidden; min-height:108px; border-radius:13px;
-  background:radial-gradient(circle at 50% 100%,var(--arcade-accent),transparent 86%),var(--spark-inset);
+  background:radial-gradient(circle at 50% 100%,var(--candy-soft),transparent 86%),var(--spark-inset);
   border:1px solid #ffffff2d;
 }
 .arcade-art > span { font-size:clamp(2.8rem,5vw,4rem); filter:drop-shadow(0 6px 7px #181027a8); }
-.arcade-title { font:700 1.26rem Fredoka,Rubik,sans-serif; color:var(--arcade-accent); padding-inline:3px; }
+.arcade-title { font:700 1.26rem Fredoka,Rubik,sans-serif; color:var(--spark-violet); padding-inline:3px; }
 .arcade-description { font-size:.9rem; line-height:1.55; color:var(--spark-muted); padding-inline:3px; }
-.arcade-play { justify-self:start; color:var(--spark-ink); padding:6px 13px; border-radius:10px; background:var(--arcade-accent); font:700 .9rem Rubik,sans-serif; }
+.arcade-play { justify-self:start; color:var(--spark-ink); padding:6px 13px; border-radius:10px; background:var(--candy-primary); font:700 .9rem Rubik,sans-serif; }
 html[dir="rtl"] .arcade-play > span { display:inline-block; transform:scaleX(-1); }
 .arcade-stage { width:min(100%,780px); min-width:0; margin-inline:auto; padding:clamp(2px,1.2vw,12px); font-family:Rubik,sans-serif; }
 #minigameScreen .arcade-stage button { min-height:42px; }
@@ -1248,7 +1235,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #home .cg-section{--topic-tint:var(--spark-violet);--topic-icon:var(--candy-soft)}
 #home .cg-section[data-group="data"]{--topic-tint:var(--candy-yellow)}
 #home .cg-section[data-group="minigames"]{--topic-tint:var(--candy-pink)}
-#home .cg-section:is([data-group="ops"],[data-group="social"]){--topic-tint:var(--candy-heading-accent)}
+#home .cg-section:is([data-group="ops"],[data-group="social"]){--topic-tint:var(--spark-violet)}
 #home .cg-section[data-group="geometry"]{--topic-tint:var(--candy-mint)}
 #home .cg-section[data-group="study"]{--topic-tint:var(--candy-mint);--topic-icon:var(--candy-soft)}
 #home .daily-banner{border-color:var(--candy-primary)}
@@ -1273,63 +1260,54 @@ body:has(#practiceGuide[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){html,body{transition:none}}
 #minigameScreen .arcade-stage button[onclick*=".exit("]{color:var(--spark-muted)!important}
 
-/* Bright Candy Pop surfaces with dark, legible labels. */
-:root{
-  --candy-bright-ink:#1a1030;
-  --candy-copy-ink:#402c54;
-  --candy-field:#fff7ff;
-  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),color-mix(in srgb,var(--candy-secondary) 45%,white));
-}
-body.theme-boy{--candy-field:#e4f8ff}
-body.theme-girl{--candy-field:#ffeaf7}
-body:is(.theme-boy,.theme-girl){
-  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),var(--candy-field));
+/* Coordinated surfaces and a single interactive accent per profile. */
+:root,body:is(.theme-boy,.theme-girl){
+  --candy-bright-ink:#151a2d;
+  --candy-copy-ink:#39415b;
+  --candy-field:color-mix(in srgb,var(--candy-primary) 9%,white);
+  --candy-light-hero:linear-gradient(110deg,var(--candy-primary),color-mix(in srgb,var(--candy-secondary) 43%,white));
 }
 #bg,body:has(#home.on) #bg{
-  background:radial-gradient(ellipse at 9% 5%,color-mix(in srgb,var(--candy-primary) 36%,var(--spark-bg)),transparent 58%),
-             radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--candy-secondary) 29%,var(--spark-bg)),transparent 53%),var(--spark-bg)
+  background:radial-gradient(ellipse at 82% 0%,var(--candy-orbit),transparent 62%),var(--spark-bg)
 }
 #home .cg-section{
-  --tile-color:var(--candy-purple);
-  background:linear-gradient(115deg,color-mix(in srgb,var(--tile-color) 30%,var(--spark-panel)),var(--spark-panel) 86%);
-  border-color:color-mix(in srgb,var(--tile-color) 72%,var(--spark-line));
-  border-inline-start:4px solid var(--tile-color)
+  background:var(--spark-panel);
+  border-color:var(--spark-line);
+  box-shadow:0 4px 12px #0c10272b
 }
-#home .cg-section[data-group="ops"]{--tile-color:var(--candy-heading-accent)}
-#home .cg-section[data-group="geometry"]{--tile-color:var(--candy-mint)}
-#home .cg-section[data-group="data"]{--tile-color:var(--candy-yellow)}
-#home .cg-section[data-group="minigames"]{--tile-color:var(--candy-pink)}
-#home .cg-section[data-group="social"]{--tile-color:var(--candy-blue)}
-#home .cg-section[data-group="exam"]{--tile-color:var(--candy-pink)}
-#home .cg-section[data-group="study"]{--tile-color:var(--candy-mint)}
-#home .cg-section .cg-head{color:color-mix(in srgb,var(--tile-color) 68%,white)}
+#home .cg-section .cg-head{color:var(--spark-violet)}
 #home .cg-section .cg-pill{
   color:var(--candy-bright-ink);
-  background:color-mix(in srgb,var(--tile-color) 23%,white);
-  border-color:color-mix(in srgb,var(--tile-color) 55%,white);
-  box-shadow:0 3px 0 #170b3255
+  background:var(--candy-field);
+  border-color:color-mix(in srgb,var(--candy-primary) 48%,white)
 }
-#home .cg-section .cg-pill:hover{background:color-mix(in srgb,var(--tile-color) 37%,white);border-color:var(--tile-color)}
+#home .cg-section .cg-pill:hover{
+  background:color-mix(in srgb,var(--candy-primary) 24%,white);
+  border-color:var(--candy-primary)
+}
 #home .cg-section .cg-description{color:var(--candy-copy-ink)}
-#home .cg-section .cg-picon{color:var(--candy-bright-ink);background:var(--tile-color)}
-#home .cg-pill.cg-locked{opacity:.78}
-#home .cg-pill:focus-visible{outline-color:var(--candy-yellow)}
-#home .daily-banner{
-  background:linear-gradient(110deg,var(--candy-yellow),color-mix(in srgb,var(--candy-primary) 26%,white));
-  border-color:var(--candy-yellow);color:var(--candy-bright-ink)
+#home .cg-section .cg-picon{
+  color:var(--candy-bright-ink);
+  background:color-mix(in srgb,var(--candy-primary) 40%,white)
 }
-#home .daily-banner.done{background:color-mix(in srgb,var(--candy-mint) 24%,white);opacity:1}
+#home .cg-pill.cg-locked{opacity:.78}
+#home .cg-pill:focus-visible{outline-color:var(--candy-primary)}
+#home .daily-banner{
+  background:var(--candy-light-hero);
+  border-color:var(--candy-primary);
+  color:var(--candy-bright-ink)
+}
+#home .daily-banner.done{background:var(--candy-field);opacity:1}
 #home .daily-banner :is(.daily-title,.daily-spark){color:var(--candy-bright-ink)}
 #home .daily-description{color:var(--candy-copy-ink)}
-#home .daily-spark span:first-child{color:#6338a1}
-#home .daily-spark span:last-child{color:#445d82}
+#home .daily-spark span{color:var(--candy-copy-ink)}
 #home .daily-icon{background:var(--candy-yellow)}
 #home #familyBanner button{background:var(--candy-primary);color:var(--candy-bright-ink);border-color:var(--candy-primary)}
 #home .pcard,#home .lb-card,#home .sidebar-links{
   background:linear-gradient(145deg,color-mix(in srgb,var(--candy-primary) 24%,var(--spark-panel)),var(--spark-panel));
   border-color:var(--candy-line)
 }
-#home .xp-inner{background:linear-gradient(90deg,var(--candy-primary),var(--candy-mint),var(--candy-yellow))}
+#home .xp-inner{background:linear-gradient(90deg,var(--candy-primary),var(--candy-secondary))}
 :is(.settings-header,.skill-header,.family-heading,.study-banner,.practice-guide-header){
   background:var(--candy-light-hero);
   border-color:var(--candy-primary);
@@ -1338,16 +1316,10 @@ body:is(.theme-boy,.theme-girl){
 .settings-heading,.skill-prompt,.study-banner p{color:var(--candy-bright-ink)}
 .settings-heading>span{background:#ffffff65}
 #settings-scr .set-section{
-  --settings-accent:var(--candy-primary);
-  background:linear-gradient(145deg,color-mix(in srgb,var(--settings-accent) 21%,var(--spark-panel)),var(--spark-panel) 76%);
-  border-color:color-mix(in srgb,var(--settings-accent) 58%,var(--spark-line));
-  border-block-start:3px solid var(--settings-accent)
+  background:var(--spark-panel);
+  border-color:var(--spark-line)
 }
-#settings-scr .set-section:has(#newPass,#setHintTime){--settings-accent:var(--candy-blue)}
-#settings-scr .set-section:has(#setGradeGrid){--settings-accent:var(--candy-mint)}
-#settings-scr .set-section:has(#setPtsEasy,#setStreakBonus3){--settings-accent:var(--candy-yellow)}
-#settings-scr .settings-management{--settings-accent:var(--candy-danger)}
-#settings-scr .set-title{color:color-mix(in srgb,var(--settings-accent) 64%,white)}
+#settings-scr .set-title{color:var(--spark-violet)}
 :is(#settings-scr,#auth-scr,#q-scr,#exam-scr,#familyScreen) :is(.set-inp,.auth-inp,.auth-sel,.pgate-inp,.ans-inp,#familyAnswer,.family-link-form input){
   background:var(--candy-field);
   color:var(--candy-bright-ink);
@@ -1355,18 +1327,13 @@ body:is(.theme-boy,.theme-girl){
 }
 :is(.set-inp,.auth-inp,.pgate-inp,.ans-inp,#familyAnswer)::placeholder{color:#695476}
 :is(#settings-scr,#auth-scr,#grade-select-scr) .reg-grade-card{
-  background:color-mix(in srgb,var(--grade-tint,var(--candy-purple)) 22%,white);
-  border-color:var(--grade-tint,var(--candy-purple));
+  background:color-mix(in srgb,var(--candy-primary) 22%,white);
+  border-color:var(--candy-primary);
   color:var(--candy-bright-ink)
 }
-.reg-grade-card.rg1{--grade-tint:var(--candy-mint)}
-.reg-grade-card.rg2{--grade-tint:var(--candy-yellow)}
-.reg-grade-card.rg3,.reg-grade-card.rg7{--grade-tint:var(--candy-blue)}
-.reg-grade-card.rg5{--grade-tint:var(--candy-pink)}
-.reg-grade-card.rg6{--grade-tint:var(--candy-danger)}
 :is(#settings-scr,#auth-scr,#grade-select-scr) .reg-grade-card :is(.rgc-name,.rgc-sub){color:var(--candy-bright-ink)}
 #setGradeGrid .reg-grade-card.selected,:is(#auth-scr,#grade-select-scr) .reg-grade-card.selected{
-  background:color-mix(in srgb,var(--grade-tint,var(--candy-purple)) 64%,white);
+  background:color-mix(in srgb,var(--candy-primary) 64%,white);
   border-color:var(--candy-bright-ink);
   box-shadow:0 0 0 2px white
 }
