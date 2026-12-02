@@ -520,24 +520,37 @@ function arithmeticPictureData(q) {
   return {first:readOperand(math[1]),second:readOperand(math[3])};
 }
 
-function pictureQuantity(symbol, count, label = '', cap = 12) {
-  const icons = count > cap
-    ? `<span class="picture-count" aria-hidden="true">${symbol} <b>${count.toLocaleString()}</b></span>`
-    : `<span class="picture-items" aria-hidden="true">${count===0?'0':symbol.repeat(count)}</span>`;
-  return `<div class="picture-quantity" dir="auto" aria-label="${count}">${icons}${label ? `<small>${label}</small>` : ''}</div>`;
+function pictureQuantity(symbol, count, label = '', squares = false) {
+  const items = squares
+    ? '<span class="ten-frames">' + Array.from({length:Math.ceil(count/10)},(_,i)=>
+        '<span class="ten-frame">' + Array.from({length:10},(_,cell)=>
+          '<i'+(10*i+cell<count?' class="filled"':'')+'></i>').join('')+'</span>').join('')+'</span>'
+    : '<span class="picture-items">'+symbol.repeat(count)+'</span>';
+  return `<div class="picture-quantity" dir="auto" aria-label="${count}">${count ? items : '0'}${label ? `<small>${label}</small>` : ''}</div>`;
 }
 
 function mountArithmeticPicture(container,q,picture) {
   const {first,second,extra,knownGroupSize} = picture;
+  if (![first,second].every(n=>Number.isInteger(n) && n>=0) ||
+      Math.max(first,second)>99 || (q.cat==='mul' && (first>6 || second>8)) ||
+      (q.cat==='div' && (first>32 || second>8 || second===0))) {
+    container.hidden=true;
+    return;
+  }
+  if (['add','sub'].includes(q.cat) && Math.max(first,second)>12) {
+    const sign=q.cat==='add'?'+':'−';
+    container.innerHTML=`<div class="picture-row" dir="ltr">${pictureQuantity('',first,'',true)}<span class="picture-symbol">${sign}</span>${pictureQuantity('',second,'',true)}</div>`;
+    return;
+  }
   if (q.cat === 'add') {
-    container.innerHTML = `<div class="picture-row" role="group" aria-label="שתי קבוצות תפוחים">
+    container.innerHTML = `<div class="picture-row" dir="ltr" role="group" aria-label="שתי קבוצות תפוחים">
       ${pictureQuantity('🍎',first)}<span class="picture-symbol">+</span>${pictureQuantity('🍏',second)}
     </div>`;
   } else if (q.cat === 'sub') {
     if (first <= 24) {
       const apples = Array.from({length:first}, (_,i) =>
         `<button type="button" class="picture-apple" aria-label="🍎 ${i+1}" aria-pressed="false">🍎</button>`).join('');
-      container.innerHTML = `<div class="picture-row"><div class="picture-apple-grid" dir="ltr">${apples}</div>
+      container.innerHTML = `<div class="picture-row" dir="ltr"><div class="picture-apple-grid" dir="ltr">${apples}</div>
         <span class="picture-symbol">−</span>${pictureQuantity('🍎',second,'קחו')}</div>
         <p class="visual-feedback">הקישו על תפוחים כדי להסיר אותם</p>`;
       for (const button of container.querySelectorAll('.picture-apple')) {
@@ -546,13 +559,13 @@ function mountArithmeticPicture(container,q,picture) {
         });
       }
     } else {
-      container.innerHTML = `<div class="picture-row">${pictureQuantity('🍎',first)}<span class="picture-symbol">−</span>${pictureQuantity('🍎',second,'קחו')}</div>`;
+      container.innerHTML = `<div class="picture-row" dir="ltr">${pictureQuantity('🍎',first)}<span class="picture-symbol">−</span>${pictureQuantity('🍎',second,'קחו')}</div>`;
     }
   } else if (q.cat === 'mul') {
     const groups = first <= 6 && second <= 8
       ? Array.from({length:first},()=>pictureQuantity('⭐',second)).join('')
       : pictureQuantity('🧺',first,'קבוצות',0) + '<span class="picture-symbol">×</span>' + pictureQuantity('⭐',second,'בכל קבוצה',0);
-    container.innerHTML = `<div class="picture-row" role="group" aria-label="קבוצות שוות של כוכבים">${groups}</div>`;
+    container.innerHTML = `<div class="picture-row" dir="ltr" role="group" aria-label="קבוצות שוות של כוכבים">${groups}</div>`;
   } else if (q.cat === 'div') {
     mountPizzaSharing(container,first,second,extra,knownGroupSize);
   }
@@ -563,12 +576,12 @@ function mountPizzaSharing(container,total,divisor,extra,knownGroupSize) {
     ? `<div class="picture-equation" dir="ltr">${fractionMarkup(total,divisor)}${extra ? ' + '+extra : ''} = ?</div>`
     : '';
   if (knownGroupSize || total>32 || divisor>8) {
-    container.innerHTML = formula + `<div class="picture-row">${pictureQuantity('🍕',total,'פרוסות לחלוקה',8)}
+    container.innerHTML = formula + `<div class="picture-row" dir="ltr">${pictureQuantity('🍕',total,'פרוסות לחלוקה',total>12)}
       <span class="picture-symbol">÷</span>${pictureQuantity(knownGroupSize?'🍕':'🍽️',divisor,knownGroupSize?'בכל קבוצה':'קבוצות',0)}</div>`;
     return;
   }
   container.innerHTML = formula + `<p class="visual-feedback">חלקו את פרוסות הפיצה שווה בשווה</p>
-    <div class="picture-row"><div class="picture-quantity"><b class="pizza-remaining"></b><span class="pizza-pile" aria-hidden="true"></span><small>פרוסות לחלוקה</small></div></div>
+    <div class="picture-row" dir="ltr"><div class="picture-quantity"><b class="pizza-remaining"></b><span class="pizza-pile" aria-hidden="true"></span><small>פרוסות לחלוקה</small></div></div>
     <div class="pizza-trays">${Array.from({length:divisor}, (_,i)=>
       `<button type="button" class="pizza-tray" aria-label="🍽️ ${i+1}"><span aria-hidden="true">🍽️</span> <b>0</b><span class="pizza-pile" aria-hidden="true"></span></button>`).join('')}</div>
     <button type="button" class="shape-explore pizza-reset">אפס את החלוקה</button>`;

@@ -1388,3 +1388,8 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .tour-bubble p {margin:.5rem 0 1rem;line-height:1.55}
 .tour-bubble footer {display:flex;justify-content:space-between;gap:.5rem}
 .tour-next {background:#a4cbbd;color:#182c2d;border:1px solid transparent}
+
+.ten-frames {display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:10rem;direction:ltr}
+.ten-frame {display:grid;grid-template-columns:repeat(5,7px);gap:1px;padding:2px;border:1px solid #8995af;border-radius:3px}
+.ten-frame i {height:7px;background:#586078}
+.ten-frame i.filled {background:#b6d9d3}
