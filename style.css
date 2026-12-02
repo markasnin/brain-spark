@@ -1426,3 +1426,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .skill-picker .practice-choice {padding-block:1.15rem}
 #qCard .qtxt,.exam-question .qtxt {margin-block-end:var(--section-gap)}
 @media(min-width:900px){.home-layout {column-gap:clamp(1.5rem,2.5vw,2.5rem)}}
+
+.lb-profile-link {background:transparent;border:0;padding:.25em 0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
+.lb-profile-link:hover {text-decoration:underline}
+.lb-profile-link:focus-visible {outline:2px solid currentColor;outline-offset:2px;border-radius:3px}

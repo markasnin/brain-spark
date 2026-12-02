@@ -275,7 +275,7 @@ async function loadMiniLeaderboard() {
       const snap = await gdoc(docFn(dbInst,'users',uid));
       if (snap.exists()) {
         const d = snap.data();
-        results.push({ name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
+        results.push({ profile:d, name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
       }
     }
     sortLeaderboard(results);
@@ -286,10 +286,22 @@ async function loadMiniLeaderboard() {
       const glowColor  = r.glowColor  || special?.glowColor  || '#00d362';
       const badgeColor = r.badgeColor || special?.badgeColor || special?.color || '#00d362';
       const nameHtml   = special
-        ? `<span style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 16px ${glowColor}99;">${r.name}${isMe?' 👤':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.65rem;padding:1px 6px;">${special.badge}</span>`
-        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'};">${r.name}${isMe?' 👤':''}</span>`;
+        ? `<span style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 16px ${glowColor}99;"><span class="lb-name"></span>${isMe?' 👤':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.65rem;padding:1px 6px;">${special.badge}</span>`
+        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'};"><span class="lb-name"></span>${isMe?' 👤':''}</span>`;
       return `<div class="lb-row" style="padding:7px 8px;${isMe?'background:rgba(255,211,42,.08);border-radius:10px;':''}"><div class="lb-rank" style="font-size:1rem">${medals[i]||`#${i+1}`}</div><div style="flex:1;font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${nameHtml}</div><div style="font-weight:900;color:var(--a3);font-size:.9rem">${special?.scoreDisplay?special.scoreDisplay(r.score):r.score.toLocaleString()}</div></div>`;
     }).join('') || '<div style="color:var(--txt2);font-size:.85rem;text-align:center">הוסף חברים לראות לוח!</div>';
+    el.querySelectorAll('.lb-row').forEach((row,index)=>{
+      const friend=results[index];
+      const name=row.querySelector('.lb-name');
+      name.textContent=friend.name || friend.username;
+      if(friend.uid===myUid)return;
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='lb-profile-link';
+      name.replaceWith(button);
+      button.append(name);
+      button.onclick=()=>openFriendProfile(friend.profile,friend.uid);
+    });
   } catch(e) { el.innerHTML='<div style="color:var(--txt2);font-size:.85rem">—</div>'; }
 }
 
