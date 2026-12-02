@@ -138,7 +138,49 @@ function worksheetProblem(grade,cat,diff,key){
   const a=rnd(2,9), b=rnd(2,8);
   const scale='אבגדהו'.indexOf(grade);
   let instruction='calculate', math='', answer, visual, fraction, values=[];
-  switch(key){
+  // Alternate worksheet layouts within the same skill and difficulty.
+  const alternate = rnd(0,1) === 1;
+  const extendedSkills=['board100','table','distribute','power','decimalSeq','percentTable'];
+  switch(alternate && extendedSkills.includes(key) ? key + ':alternate' : key){
+    // Hundred-chart windows, multiplication tables and percentage tables.
+    case 'board100:alternate': {
+      const start = 10*rnd(0,7) + rnd(1,8), blank = rnd(0,8);
+      answer = start + 10*Math.floor(blank/3) + blank%3;
+      visual = worksheetGrid(3,3,(r,c)=>3*r+c===blank?'▲':start+10*r+c,'');
+      instruction='missing';break;
+    }
+    case 'table:alternate': {
+      const row=rnd(1,9), col=rnd(1,9), blank=rnd(0,2);
+      answer=(row+Math.floor(blank/2))*(col+blank%2);
+      visual=worksheetGrid(3,3,(r,c)=>{
+        if(!r)return c?col+c-1:'×';
+        if(!c)return row+r-1;
+        return 2*(r-1)+c-1===blank?'▲':(row+r-1)*(col+c-1);
+      },'');
+      instruction='missing';break;
+    }
+    case 'distribute:alternate': {
+      const first=rnd(2,6), second=rnd(1,10-first);
+      answer=a*second;
+      math=`${a} × ${first+second} = ${a} × ${first} + ▲`;
+      instruction='missing';break;
+    }
+    case 'power:alternate': {
+      const exponent=rnd(2,6);
+      math=Array(exponent).fill(a).join(' × ')+' = '+a+'^▲';
+      answer=exponent;instruction='missing';break;
+    }
+    case 'decimalSeq:alternate': {
+      const start=rnd(50,150), step=pick([-7,-4,-3,2,6]), blank=rnd(1,3);
+      math=Array.from({length:5},(_,i)=>i===blank?'▲':((start+i*step)/100).toFixed(2)).join(', ');
+      answer=(start+blank*step)/100;instruction='missing';break;
+    }
+    case 'percentTable:alternate': {
+      const total=20*rnd(2,30), percent=5*rnd(1,19);
+      visual=worksheetGrid(3,2,(r,c)=>[['100%','50%',percent+'%'],[total,total/2,'▲']][r][c],'');
+      answer=total*percent/100;instruction=key;break;
+    }
+
     case 'pictureStory': {
       const x=rnd(1,5),y=rnd(1,5);
       const basket=(n,offset)=>outline(`M${offset} 125q48 46 96 0Z`)+Array.from({length:n},(_,i)=>dimension(offset+21+(i%3)*24,116-Math.floor(i/3)*23,'🍎')).join('');
