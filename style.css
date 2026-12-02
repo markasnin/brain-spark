@@ -1409,3 +1409,20 @@ body:has(#practiceGuide[open]){overflow:hidden}
   box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 #15192dc9
 }
 .study-example .study-question,.study-example .study-question :is(.math-token,.math-fraction){color:#193955}
+
+/* Scale spacing with the viewport while leaving room for translated labels. */
+:root {
+  --section-gap:clamp(1rem,1.5vw,1.5rem);
+  --item-gap:clamp(.65rem,1vw,.95rem);
+}
+#mainGrid,.home-sidebar,#hcr,.settings-grid,.study-layout,.arcade-grid {gap:var(--section-gap)}
+#home .cg-section {padding:clamp(.9rem,1.45vw,1.35rem)}
+#home .cg-head {margin-block-end:var(--item-gap)}
+#home .cg-row {gap:var(--item-gap);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+#home .cg-pill {min-height:3.75rem;padding:.65rem .85rem;gap:.7rem}
+#home .cg-copy {display:grid;gap:.2rem}
+#home .daily-banner {margin-block-end:var(--section-gap)}
+.skill-picker .practice-choices,.study-examples {gap:var(--item-gap)}
+.skill-picker .practice-choice {padding-block:1.15rem}
+#qCard .qtxt,.exam-question .qtxt {margin-block-end:var(--section-gap)}
+@media(min-width:900px){.home-layout {column-gap:clamp(1.5rem,2.5vw,2.5rem)}}
