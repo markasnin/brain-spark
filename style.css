@@ -1374,3 +1374,6 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .skill-picker .skill-mixed {background:#344953;border-color:#739091;color:#ecf5f2}
 #home .cg-pill:focus-visible,.skill-picker button:focus-visible {outline:3px solid #c9dfec;outline-offset:3px}
 @media(max-width:640px){.skill-picker .practice-choices{grid-template-columns:1fr}.skill-picker .practice-choice{min-height:4.8rem}}
+
+#desktopGuideSlot:empty {display:none}
+#desktopGuideSlot .cg-row {grid-template-columns:minmax(0,1fr)}

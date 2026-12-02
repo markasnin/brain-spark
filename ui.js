@@ -163,7 +163,18 @@ function _catOnclick(cat) {
   return `openCat('${cat.id}')`;
 }
 
+const desktopGuideLayout = window.matchMedia('(min-width:900px)');
+function placeHomeGuide() {
+  const section = document.querySelector('#home .cg-section[data-group="study"]');
+  if (section) {
+    const target = document.getElementById(desktopGuideLayout.matches ? 'desktopGuideSlot' : 'mainGrid');
+    target.appendChild(section);
+  }
+}
+desktopGuideLayout.addEventListener('change', placeHomeGuide);
+
 function buildGrid() {
+  document.getElementById('desktopGuideSlot').replaceChildren();
   const gc       = window.GRADE_CONFIG;
   const available= gc ? gc.availableCategories : ['add','sub','mul','word'];
   const grid     = document.getElementById('mainGrid');
@@ -206,6 +217,7 @@ function buildGrid() {
     grid.appendChild(section);
   });
 
+  placeHomeGuide();
   Object.entries(LOCKED_TOPICS).forEach(([catId, topicKey]) => {
     lockCat(catId + 'Btn', !st.learnedTopics.includes(topicKey));
   });
