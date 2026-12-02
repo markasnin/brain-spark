@@ -23,7 +23,7 @@ for(const [alias,key] of Object.entries({
   'ס"מ²':'cm²','ס"מ³':'cm³',"מ'":'m','מ״ל':'ml','ק״ג':'kg'
 })) unitLookup.set(alias.replaceAll('״','"'),unitLookup.get(key));
 const unitTokens=[...unitLookup.keys()].sort((a,b)=>b.length-a.length).join('|');
-const unitPattern=new RegExp('(?<![\\p{L}])('+unitTokens.replaceAll('"','["״“”]')+')(?![\\p{L}²³])','giu');
+const unitPattern=new RegExp('(?<![\\p{L}])(?:'+unitTokens.replaceAll('"','["״“”]')+')(?![\\p{L}²³])','giu');
 
 function localizeMeasurementUnits(text,language) {
   const index=['en','he','ru','ar','fr','uk'].indexOf(language);
