@@ -168,7 +168,14 @@ function buildPracticeChoices(choices) {
     const label = document.createElement('span');
     label.textContent = choice.label || 'מסלול';
     title.append(label);
-    if (choice.limit || !choice.label) title.append(' ' + (choice.limit || index + 1));
+    if (choice.limit) {
+      const limit = document.createElement('bdi');
+      limit.className = 'choice-limit';
+      limit.textContent = choice.limit;
+      title.append(' ', limit);
+    } else if (!choice.label) {
+      title.append(' ' + (index + 1));
+    }
     const arrow = document.createElement('span');
     arrow.className = 'choice-arrow';
     arrow.setAttribute('aria-hidden', 'true');

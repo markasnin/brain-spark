@@ -1355,3 +1355,22 @@ body:has(#practiceGuide[open]){overflow:hidden}
 }
 
 #home .cg-section .cg-pname{color:var(--tile-ink)}
+
+/* Keep the skill name and range prominent, with the sample directly beneath. */
+.skill-picker {width:min(100%,57rem);margin-inline:auto}
+.skill-picker .skill-header {align-items:center;padding:1rem clamp(1rem,3vw,1.6rem);border-color:#696684}
+.skill-picker .practice-choices {grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.skill-picker .practice-choice {
+  position:relative;display:grid;align-content:center;gap:.35rem;min-height:5.4rem;
+  padding:1rem;padding-inline-end:3.3rem;border:1px solid #595a79;
+  border-inline-start:4px solid #aca0c8;background:#30334e;color:#f5f1fa;
+}
+.skill-picker .practice-choice:hover,.skill-picker .practice-choice:focus-visible {background:#3b405e;border-color:#acb8d7}
+.skill-picker .choice-heading strong {font-size:1.12rem}
+.choice-limit {display:inline-block;padding:.06em .5em;border-radius:.42em;background:#aca0c8;color:#202438;font-variant-numeric:tabular-nums}
+.skill-picker .choice-arrow {position:absolute;inset-inline-end:.85rem;top:50%;transform:translateY(-50%);width:1.8rem;background:#434b65;color:#d3e4ef}
+.skill-picker .choice-example {padding:0;background:transparent;color:#d3d5e6;text-align:start;font-size:.91rem}
+.skill-picker .choice-preview {margin-block-start:.35rem;border-radius:.6rem;background:#252a43;padding:.45rem}
+.skill-picker .skill-mixed {background:#344953;border-color:#739091;color:#ecf5f2}
+#home .cg-pill:focus-visible,.skill-picker button:focus-visible {outline:3px solid #c9dfec;outline-offset:3px}
+@media(max-width:640px){.skill-picker .practice-choices{grid-template-columns:1fr}.skill-picker .practice-choice{min-height:4.8rem}}
