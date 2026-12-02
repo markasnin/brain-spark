@@ -216,6 +216,7 @@ function buildGrid() {
 
     section.appendChild(row);
     grid.appendChild(section);
+    localizeSubtree(section);
   });
 
   placeHomeGuide();

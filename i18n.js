@@ -1,5 +1,6 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+כללים ודוגמאות פתורות|Rules and worked examples|Правила и примеры с решениями|قواعد وأمثلة محلولة|Règles et exemples corrigés|Правила й приклади з розв’язаннями
 סגירה|Close|Закрыть|إغلاق|Fermer|Закрити
 שפה|Language|Язык|اللغة
 ברוכים הבאים ל-Brain Spark|Welcome to BrainSpark|Добро пожаловать в BrainSpark|مرحبًا بك في BrainSpark
