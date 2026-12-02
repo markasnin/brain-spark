@@ -18,7 +18,7 @@ function cleanUsername(val) {
 function show(id) {
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
-  if (id === 'home') { updateHome(); window.dashboardTour(false); }
+  if (id === 'home') updateHome();
   if (qs.hintInterval)  { clearInterval(qs.hintInterval);  qs.hintInterval  = null; }
   if (qs.examTimer)     { clearInterval(qs.examTimer);     qs.examTimer     = null; }
 }
@@ -137,6 +137,7 @@ function updateHome() {
 
   buildRecommendation();
   buildGrid();
+  window.dashboardTour(false);
   loadMiniLeaderboard();
 
   const dn = document.getElementById('newDisplayName'); if (dn) dn.placeholder = playerDisplayName;
