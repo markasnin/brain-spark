@@ -487,6 +487,7 @@ function setAppLanguage(language) {
     node.hidden = node.dataset.language !== activeLanguage;
   });
   if (document.body) localizeSubtree(document.body);
+  document.dispatchEvent(new Event('brainspark-language-change'));
 }
 
 try { setAppLanguage(localStorage.getItem('brainspark-language')); } catch { setAppLanguage('he'); }

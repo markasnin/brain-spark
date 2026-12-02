@@ -39,6 +39,7 @@
       button=document.createElement('button');button.type='button';button.className='tour-replay';
       host.append(button);
     }
+    button.dataset.noTranslate='';
     button.textContent='ⓘ '+words()[0];
     const key='brainspark.tour.v1.'+(window._fbUser?.uid||'guest')+(parent?'.parent':'.child');
     function start(){
@@ -62,6 +63,14 @@
     button.onclick=start;
     try{if(!localStorage.getItem(key))requestAnimationFrame(start);}catch{}
   }
+  document.addEventListener('brainspark-language-change',()=>{
+    document.querySelectorAll('.tour-replay').forEach(button=>{button.textContent='ⓘ '+words()[0];});
+    if(dialog?.open){
+      dialog.setAttribute('aria-label',words()[0]);
+      dialog.querySelector('.tour-skip').textContent=words()[1];
+      display();
+    }
+  });
   window.dashboardTour=setup;
   addEventListener('resize',position);
   addEventListener('scroll',position,true);
