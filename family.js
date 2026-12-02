@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=64';
+import qrcode from './qrcode.js?v=65';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -272,7 +272,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=64');
+   await import('./jsQR.js?v=65');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -350,7 +350,7 @@ function render(){
    const remove=action(label('remove'),async()=>{if(confirm(interfaceText(label('remove'))+'?'))await deleteDoc(linkRef(l.id));});
    remove.classList.add('family-secondary');card.append(remove);people.append(card);
  }
- if(role==='parent'){root.append(parentInvite(),people);return;}
+ if(role==='parent'){root.append(parentInvite(),people);window.dashboardTour(true);return;}
  const reports=element('section');reports.className='family-section';
  const invite=childInvite();
  root.append(...(inviteFromUrl()?[invite,reports]:[reports,invite]));

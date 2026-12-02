@@ -1,4 +1,4 @@
-const RELEASE = '64';
+const RELEASE = '65';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -24,6 +24,7 @@ const ASSETS = [
   'game.js',
   'lessons.js',
   'ui.js',
+  'tour.js',
   'firebase.js',
   'family.js',
   'qrcode.js',

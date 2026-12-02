@@ -1,0 +1,68 @@
+/* First-visit dashboard tours. Each row follows the same step order. */
+(() => {
+  const copy = {
+    en: ['Quick tour','Skip','Next','Done','Pick a topic here to practise maths.','Play a game and use your maths skills.','Open Settings here.','Forgot a rule? Find examples in the Study Guide.','Grades 2–7 also have a multiplication table here.','Show your child this QR code or share the code. Approve their request here.','Choose a linked child here to assign practice at their grade level.','Open the child’s assignment to see progress and review their answers.'],
+    he: ['סיור קצר','דילוג','הבא','סיום','כאן בוחרים נושא ומתרגלים חשבון.','כאן משחקים ולומדים חשבון תוך כדי משחק.','כאן פותחים את ההגדרות.','שכחתם כלל? במדריך הלימוד יש הסברים ודוגמאות.','בכיתות ב׳–ז׳ יש כאן גם לוח כפל.','הציגו לילד את קוד ה־QR או שתפו את הקוד. כאן מאשרים את הבקשה שלו.','כאן בוחרים ילד מקושר ושולחים לו תרגול שמתאים לכיתה שלו.','פתחו את המשימה של הילד כדי לראות את ההתקדמות ואת התשובות שלו.'],
+    ar: ['جولة سريعة','تخطّي','التالي','إنهاء','اختر موضوعًا هنا وتدرّب على الرياضيات.','العب هنا واستخدم مهاراتك في الحساب.','افتح الإعدادات من هنا.','نسيت قاعدة؟ ستجد أمثلة في دليل التعلّم.','للصفوف من الثاني إلى السابع جدول ضرب هنا أيضًا.','اعرض رمز QR لطفلك أو شارك الرمز معه. وافق على طلبه هنا.','اختر طفلك المرتبط هنا وأرسل له تمارين تناسب صفّه.','افتح مهمة طفلك لترى تقدّمه وتراجع إجاباته.'],
+    ru: ['Краткий обзор','Пропустить','Далее','Готово','Выбери тему и решай задачи.','Здесь можно поиграть и потренироваться в счёте.','Здесь открываются настройки.','Забыл правило? В справочнике есть примеры.','Для 2–7 классов здесь есть и таблица умножения.','Покажите ребёнку QR-код или передайте код. Здесь можно принять запрос.','Выберите ребёнка и задайте упражнения для его класса.','Откройте задание ребёнка, чтобы посмотреть его успехи и ответы.'],
+    fr: ['Visite guidée','Passer','Suivant','Terminer','Choisis un sujet pour t’entraîner en maths.','Ici, tu peux faire des maths en jouant.','Ouvre les réglages ici.','Tu as oublié une règle ? Le guide te montre des exemples.','De la 2ᵉ à la 7ᵉ année, tu y trouveras aussi la table de multiplication.','Montrez le QR code à votre enfant ou partagez le code. Acceptez sa demande ici.','Choisissez un enfant associé et donnez-lui des exercices adaptés à sa classe.','Ouvrez son devoir pour suivre ses progrès et consulter ses réponses.'],
+    uk: ['Короткий огляд','Пропустити','Далі','Готово','Обери тему й розв’язуй задачі.','Тут можна пограти й потренуватися в лічбі.','Тут відкриваються налаштування.','Забув правило? У довіднику є приклади.','Для 2–7 класів тут також є таблиця множення.','Покажіть дитині QR-код або поділіться кодом. Тут можна схвалити її запит.','Оберіть дитину й призначте вправи для її класу.','Відкрийте завдання дитини, щоб побачити її успіхи та відповіді.']
+  };
+  let dialog, ring, index, steps, replay;
+  const words = () => copy[document.documentElement.lang] || copy.he;
+  function position() {
+    if (!dialog?.open) return;
+    const target = document.querySelector(steps[index][0]);
+    if (!target?.getClientRects().length) { dialog.close(); return; }
+    const r = target.getBoundingClientRect();
+    Object.assign(ring.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    const h=dialog.offsetHeight, w=dialog.offsetWidth;
+    dialog.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px';
+    dialog.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+h+16<innerHeight?r.bottom+8:r.top-h-8))+'px';
+  }
+  function display() {
+    const [selector,message]=steps[index];
+    const t=words();
+    dialog.querySelector('p').textContent=t[message]+(message===7 && window._grade!=='א'?' '+t[8]:'');
+    dialog.querySelector('small').textContent=(index+1)+' / '+steps.length;
+    dialog.querySelector('.tour-next').textContent=t[index===steps.length-1?3:2];
+    document.querySelector(selector).scrollIntoView({block:'center',behavior:'instant'});
+    position();
+  }
+  function setup(parent) {
+    const screen=document.querySelector(parent?'#familyScreen.on':'#home.on');
+    if(!screen)return;
+    const host=screen.querySelector(parent?'.family-heading':'.home-sidebar');
+    if(!host)return;
+    let button=host.querySelector('.tour-replay');
+    if(!button){
+      button=document.createElement('button');button.type='button';button.className='tour-replay';
+      host.append(button);
+    }
+    button.textContent='ⓘ '+words()[0];
+    const key='brainspark.tour.v1.'+(window._fbUser?.uid||'guest')+(parent?'.parent':'.child');
+    function start(){
+      if(dialog?.open || !screen.classList.contains('on'))return;
+      replay=button;
+      steps=(parent?[['.family-invite',9],['.family-people',10],['.family-people',11]]:
+        [['#mainGrid .cg-section .cg-pill',4],['[data-group="minigames"] .cg-pill',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
+        .map(([s,m])=>['#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
+      if(!steps.length)return;
+      const oldY=scrollY;
+      dialog=document.createElement('dialog');dialog.className='tour-bubble';dialog.dataset.noTranslate='';
+      dialog.setAttribute('aria-label',words()[0]);
+      dialog.innerHTML='<small></small><p></p><footer><button type="button" class="tour-skip"></button><button type="button" class="tour-next"></button></footer>';
+      ring=document.createElement('div');ring.className='tour-ring';document.body.append(ring,dialog);
+      const skip=dialog.querySelector('.tour-skip');skip.textContent=words()[1];skip.onclick=()=>dialog.close();
+      dialog.querySelector('.tour-next').onclick=()=>{if(++index===steps.length)dialog.close();else display();};
+      dialog.onclose=()=>{ring.remove();dialog.remove();dialog=null;scrollTo({top:oldY,behavior:'instant'});replay.focus({preventScroll:true});};
+      index=0;dialog.showModal();display();dialog.querySelector('.tour-next').focus({preventScroll:true});
+      try{localStorage.setItem(key,'1');}catch{}
+    }
+    button.onclick=start;
+    try{if(!localStorage.getItem(key))requestAnimationFrame(start);}catch{}
+  }
+  window.dashboardTour=setup;
+  addEventListener('resize',position);
+  addEventListener('scroll',position,true);
+})();
