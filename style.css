@@ -1568,3 +1568,14 @@ html[data-appearance=light] #home :is(.pcard,.lb-card) :is(.special-badge,.grade
   color:#59441d!important;background:#f0e7cd!important;border-color:#bfae81!important;box-shadow:none
 }
 html[data-appearance=light] #home .lb-card>button {color:#254c69!important;background:#e4edf2!important;border-color:#adbec9!important}
+
+html[data-appearance=light] .skill-picker .skill-header {
+  background:#faf8f4;color:#233650;border-color:#b9b5ad;box-shadow:0 3px 8px #453c301a
+}
+html[data-appearance=light] .skill-picker .skill-prompt {color:#465970}
+html[data-appearance=light] .skill-picker .back {background:#f0ede8;color:#31455d;border-color:#b6b2ab}
+html[data-appearance=light] .skill-picker .skill-mixed {
+  background:#e0ede7;color:#25483a;border-color:#91aa9e;box-shadow:0 2px 0 #718b7f55
+}
+html[data-appearance=light] .skill-picker .skill-mixed:hover {background:#cfE3d9}
+html[data-appearance=light] .skill-picker :is(.back,.skill-mixed):focus-visible {outline:3px solid #386784;outline-offset:3px}
