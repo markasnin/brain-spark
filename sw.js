@@ -1,4 +1,4 @@
-const RELEASE = '77';
+const RELEASE = '78';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
