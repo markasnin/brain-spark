@@ -1579,3 +1579,25 @@ html[data-appearance=light] .skill-picker .skill-mixed {
 }
 html[data-appearance=light] .skill-picker .skill-mixed:hover {background:#cfE3d9}
 html[data-appearance=light] .skill-picker :is(.back,.skill-mixed):focus-visible {outline:3px solid #386784;outline-offset:3px}
+
+/* Page labels sit directly on the canvas. Nested controls have their own inks. */
+html[data-appearance=light] .site-credit {color:#495971;border-color:#65758d55}
+html[data-appearance=light] .site-credit strong {color:#233650}
+html[data-appearance=light] .scr :is(.logo,.logo-sub) {
+  color:#233650;background:none;-webkit-text-fill-color:currentColor
+}
+html[data-appearance=light] :is(#grade-select-scr,#friends-scr,#exam-pre-scr,#exam-scr,#history-scr,#mistakes-scr,#learn-scr) {
+  --txt2:#405572
+}
+html[data-appearance=light] :is(#grade-select-scr,#friends-scr,#exam-pre-scr,#exam-scr,#history-scr,#mistakes-scr,#learn-scr)>div:first-child,
+html[data-appearance=light] #friends-scr #leaderboardList {color:#233650!important}
+html[data-appearance=light] #friends-scr>div:has(>#leaderboardList)>div:first-child {color:#49546a!important}
+html[data-appearance=light] :is(#history-scr [id^="hf"],#history-scr button[onclick="showTermsModal()"]) {color:#23476b!important}
+#grade-select-scr .grade-btn :is(.gn,.g-tag,.gs) {color:#e2ebfa}
+#qCard .lbadge,.exam-question .lbadge {background:#e0e9f4;color:#294663;border:1px solid #798eaa}
+#qCard .lbadge.easy,.exam-question .lbadge.easy {background:#d4eade;color:#20553a;border-color:#6d9e83}
+#qCard .lbadge.med,.exam-question .lbadge.med {background:#f4e1b9;color:#694a19;border-color:#a18a5f}
+#qCard .lbadge.hard,.exam-question .lbadge.hard {background:#f1dbe4;color:#782f4f;border-color:#ad7690}
+html[data-appearance=dark] .skill-picker .practice-choice:is(:hover,:focus-visible) :is(strong,.choice-example) {color:#f1f5fc}
+
+html[data-appearance=light] .scr .page-heading {color:#233650!important}
