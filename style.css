@@ -1489,3 +1489,25 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .scr :is(.settings-header,.skill-header,.family-heading) {
   border-radius:24px;padding:clamp(18px,3vw,34px);background:var(--candy-light-hero)
 }
+
+/* Accents used as text on guide-paper panels need darker shades. */
+.scr :is(.gcard,.exam-question,.auth-card,.set-section,.pgate,.hist-entry,.lesson-c,.friend-card,.friend-result-card,.profile-card,.family-section) {
+  --a1:#902648;--a2:#714b12;--a3:#176044;--a4:#235476;--a5:#57427b;--a6:#813754;
+}
+/* Nested controls keep their dark surfaces inside the lighter reading panels. */
+.scr :is(.auth-tabs,.gender-btn,.reg-grade-card,.grade-btn,.reg-step-dot,.dbtn,.etopic-btn,.ltopic,
+.expr-wrap,.question-visual,.fraction-model,.profile-stat,.family-row,.family-status,.family-secondary,
+.settings-secondary,.bskip,.bmore,.ans-inp,.word-inp,.expr-num-inp,.pgate-inp,.fb-ok,.fb-bad) {
+  --spark-text:#f5f5fd;--spark-muted:#d2daea;--spark-violet:#cdd7ff;
+  --txt:#f5f5fd;--txt2:#d2daea;--a1:#ffb6c4;--a2:#ffda88;--a3:#a1dfbc;
+  --a4:#afd8fa;--a5:#d9c4ff;--a6:#ffc7db;
+}
+.scr :is(.fb-ok,.fb-bad,.expr-wrap,.word-inp,.pgate-inp,.expr-num-inp,.family-row,.family-status) {color:#f5f5fd}
+#settings-scr .settings-secondary,.family-panel button.family-secondary {color:#f5f5fd}
+.auth-tabs .auth-tab {color:#e3e7f6}
+.scr :is(.gcard,.exam-question) .bhint {color:#ffda88}
+.scr .hint-box .hint-title,.scr .fb-part .fb-title {color:#714b12}
+.scr .auth-card .reg-back-link:hover {color:#23476b;text-decoration:underline}
+.scr :is(.auth-card,.set-section) :is(input,textarea)::placeholder,
+.scr :is(.ans-inp,.word-inp,.pgate-inp)::placeholder {color:#c8d2e3;opacity:1}
+.scr :is(.study-example,.choice-example,.hist-q,.qtxt) .math-token {color:#23476b}
