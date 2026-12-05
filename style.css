@@ -1515,7 +1515,7 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #appearanceToggle,.appearance-setting select {background:#293b52;color:#f4f7fa;border:1px solid #8294ab;border-radius:.65rem;padding:.45rem .65rem;font:inherit;cursor:pointer}
 #appearanceToggle {min-width:36px;min-height:36px;font-size:1.15rem}
 .appearance-setting {display:flex;align-items:center;gap:1rem;width:fit-content;margin-block:0 1rem;padding:.6rem 1rem;background:#293b52;color:#f4f7fa;border-radius:.85rem}
-html[data-appearance] body #bg {background:linear-gradient(155deg,var(--page-start),var(--page-end))}
+html[data-appearance] body #bg,html[data-appearance] body:has(#home.on) #bg {background:linear-gradient(155deg,var(--page-start),var(--page-end))}
 html[data-appearance=light] {--page-start:#d5e2ed;--page-end:#e8e6ef;color-scheme:light}
 html[data-appearance=dark] {--page-start:#25354c;--page-end:#191e30;color-scheme:dark;--candy-paper:#28354a}
 html[data-appearance=light] :is(.home-practice h1,.app-header .app-brand,#home .home-practice h1,.scr>.qhdr #qCatLbl) {color:#233650!important;-webkit-text-fill-color:#233650}
@@ -1531,3 +1531,13 @@ html[data-appearance=dark] .skill-picker .practice-choice:focus-visible {backgro
 .question-progress {color:var(--txt2,#405572);font-weight:600}
 .adot {background:#98a8ba;border:1px solid #52677d}
 #hintBtn:disabled {opacity:1;background:#465467;color:#f5f7fa;border-color:#97a6b5!important}
+
+/* Match the canvas behind the fixed background during scrolling and resizing. */
+html[data-appearance],html[data-appearance] body {background-color:var(--page-end)}
+html[data-appearance=light] #qCatLbl {color:#344a60!important}
+html[data-appearance=dark] .skill-picker .practice-choice {background:#28354a;color:#edf3fb}
+html[data-appearance=dark] .skill-picker .practice-choice:is(:hover,:focus-visible) {background:#364960;color:#fff}
+html[data-appearance=dark] .skill-picker .practice-choice :is(strong,.choice-example),
+html[data-appearance=dark] .scr :is(.choice-example,.hist-q) :is(.math-token,.math-fraction) {color:#e2edf8}
+html[data-appearance=dark] .skill-picker .practice-choice .choice-limit {color:#202438}
+html[data-appearance=dark] .study-topics button:focus-visible {outline:2px solid #a9c8e2}
