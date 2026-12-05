@@ -87,7 +87,17 @@ function missingNumberPrompt(text) {
   return formatQuestionMath(parts[1])+'<br><bdi dir="ltr">'+formatQuestionMath(parts[2])+'</bdi>';
 }
 
+// Isolate a whole equation or point inside prose so RTL layout cannot reorder
+// the operators between independently rendered numbers.
+const notationAtom = String.raw`(?:[−-]?\d+(?:[.,]\d+)?[a-zA-Z]?|[a-zA-Z]|▲|□|■|●|__|\?)[°%²³]?`;
+const notationRun = new RegExp(String.raw`\u2066[^\u2069]*\u2069|\(\s*[−-]?\d+(?:\.\d+)?\s*,\s*[−-]?\d+(?:\.\d+)?\s*\)|(?<![A-Za-z])${notationAtom}(?:[ \t]*[+−×÷/=<>≤≥≠≈–-][ \t]*${notationAtom})+(?![A-Za-z])`,'gu');
+
 function formatQuestionMath(text) {
+  const isolated=text.replace(notationRun,run=>run.startsWith('\u2066')?run:'\u2066'+run+'\u2069');
+  return formatMathTokens(isolated);
+}
+
+function formatMathTokens(text) {
   const escape = text => text.replace(/[&<>"']/g, char =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
   const tokens = /\u2066([^\u2069]+)\u2069|([□■●▲]|__|[−-]?\d+(?:[.,]\d+)*)(?:\s*([÷/⁄])\s*([□■●▲]|[−-]?\d+(?:[.,]\d+)*))?[%°]?/g;
@@ -96,8 +106,8 @@ function formatQuestionMath(text) {
   for (const match of text.matchAll(tokens)) {
     const [token, expression, numerator, operator, denominator] = match;
     result += escape(text.slice(cursor, match.index));
-    if (operator) result += fractionMarkup(numerator,denominator);
-    else if (expression) result += `<bdi dir="ltr" class="math-token">${formatQuestionMath(expression)}</bdi>`;
+    if (operator) result += fractionMarkup(numerator,denominator) + (token.match(/[%°]$/)?.[0] || '');
+    else if (expression) result += `<bdi dir="ltr" class="math-token">${formatMathTokens(expression)}</bdi>`;
     else result += `<bdi dir="ltr" class="math-token">${escape(token)}</bdi>`;
     cursor = match.index + token.length;
   }

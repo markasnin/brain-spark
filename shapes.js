@@ -25,7 +25,7 @@ function pal(i){ return PALETTES[i % PALETTES.length]; }
 // ── SVG helpers ──
 function svg(w,h,body,extra){
   extra=extra||'';
-  return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h
+  return '<svg direction="ltr" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h
     +'" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;overflow:visible;'+extra+'">'+body+'</svg>';
 }
 function tx(x,y,t,col,sz,anchor,weight){

@@ -1453,3 +1453,5 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .practice-level[data-level="easy"]{background:#aad4bd}
 .practice-level[data-level="medium"]{background:#e7c998}
 .practice-level[data-level="hard"]{background:#dfacb9}
+
+.practice-plot,.shape-diagram,.geometry-figure {direction:ltr;unicode-bidi:isolate}
