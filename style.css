@@ -1430,3 +1430,20 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .lb-profile-link {background:transparent;border:0;padding:.25em 0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
 .lb-profile-link:hover {text-decoration:underline}
 .lb-profile-link:focus-visible {outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
+
+.factor-array {display:grid;justify-content:center;gap:4px;padding:.4rem}
+.factor-row {display:flex;gap:4px}
+.factor-row i {width:10px;height:10px;border-radius:50%;background:#acd0cf}
+@media(max-width:600px) {
+  .picture-row:has(>.picture-symbol) {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
+  .picture-row .picture-quantity {min-width:0;padding:.3rem}
+  .picture-items {margin-inline:auto;font-size:1rem;letter-spacing:0}
+  .picture-apple-grid {gap:2px}
+  .picture-apple {min-width:26px;min-height:28px;padding:2px}
+  .ten-frames {gap:3px}
+  .ten-frame {grid-template-columns:repeat(5,5px);padding:1px}
+  .ten-frame i {height:5px}
+  .pizza-trays {display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px}
+  .pizza-trays .pizza-pile,.picture-quantity .pizza-pile {display:none}
+  .pizza-tray {min-height:44px}
+}

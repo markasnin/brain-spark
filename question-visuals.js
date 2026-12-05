@@ -532,7 +532,7 @@ function pictureQuantity(symbol, count, label = '', squares = false) {
 function mountArithmeticPicture(container,q,picture) {
   const {first,second,extra,knownGroupSize} = picture;
   if (![first,second].every(n=>Number.isInteger(n) && n>=0) ||
-      Math.max(first,second)>99 || (q.cat==='mul' && (first>6 || second>8)) ||
+      Math.max(first,second)>99 || (q.cat==='mul' && (first>10 || second>10)) ||
       (q.cat==='div' && (first>32 || second>8 || second===0))) {
     container.hidden=true;
     return;
@@ -562,10 +562,12 @@ function mountArithmeticPicture(container,q,picture) {
       container.innerHTML = `<div class="picture-row" dir="ltr">${pictureQuantity('🍎',first)}<span class="picture-symbol">−</span>${pictureQuantity('🍎',second,'קחו')}</div>`;
     }
   } else if (q.cat === 'mul') {
-    const groups = first <= 6 && second <= 8
-      ? Array.from({length:first},()=>pictureQuantity('⭐',second)).join('')
-      : pictureQuantity('🧺',first,'קבוצות',0) + '<span class="picture-symbol">×</span>' + pictureQuantity('⭐',second,'בכל קבוצה',0);
-    container.innerHTML = `<div class="picture-row" dir="ltr" role="group" aria-label="קבוצות שוות של כוכבים">${groups}</div>`;
+    if (!first || !second) {
+      container.hidden=true;
+      return;
+    }
+    const row='<span class="factor-row" aria-hidden="true">'+'<i></i>'.repeat(second)+'</span>';
+    container.innerHTML=`<div class="factor-array" dir="ltr" role="img" aria-label="${first} × ${second}">${row.repeat(first)}</div>`;
   } else if (q.cat === 'div') {
     mountPizzaSharing(container,first,second,extra,knownGroupSize);
   }
