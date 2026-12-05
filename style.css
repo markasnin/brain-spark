@@ -1552,3 +1552,19 @@ html[data-appearance=dark] #home .cg-section .cg-pill {border-color:color-mix(in
 html[data-appearance=dark] #home .cg-section .cg-pill:hover {background:color-mix(in srgb,var(--topic-fill) 90%,#ffffff)}
 html[data-appearance=dark] #home .cg-section .cg-picon {background:color-mix(in srgb,var(--topic-fill) 80%,#cbd9ea);color:#fff}
 html[data-appearance=dark] #home :is(.pcard,.lb-card,.sidebar-links) {background:#252e40;border-color:#48566c}
+
+/* Sidebar cards share the light dashboard's paper and readable accent inks. */
+html[data-appearance=light] #home :is(.pcard,.lb-card) {
+  --txt:#233650;--txt2:#40536b;--home-muted:#40536b;--a2:#754d12;--a3:#245c47;--a4:#295979;
+  background:#faf8f4;color:var(--txt);border:1px solid #b9b5ad;box-shadow:0 3px 8px #453c301a
+}
+html[data-appearance=light] #home :is(.pname,.lb-title,.plevel,.xp-txt) {color:#344a60}
+html[data-appearance=light] #home .xp-outer {background:#d8dce2}
+html[data-appearance=light] #home .xp-inner {background:linear-gradient(90deg,#467998,#756491)}
+html[data-appearance=light] #home .lb-row {background:#edece8}
+html[data-appearance=light] #home .lb-row:hover {background:#e3e8ed}
+html[data-appearance=light] #home :is(.pname .name-glow-blue,.lb-row span:has(>.lb-name,>.lb-profile-link),#specialScoreLbl) {color:#31455d!important;text-shadow:none!important}
+html[data-appearance=light] #home :is(.pcard,.lb-card) :is(.special-badge,.grade-chip,.nickname-badge,.streak-badge) {
+  color:#59441d!important;background:#f0e7cd!important;border-color:#bfae81!important;box-shadow:none
+}
+html[data-appearance=light] #home .lb-card>button {color:#254c69!important;background:#e4edf2!important;border-color:#adbec9!important}
