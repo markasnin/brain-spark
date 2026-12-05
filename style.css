@@ -1511,3 +1511,23 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .scr :is(.auth-card,.set-section) :is(input,textarea)::placeholder,
 .scr :is(.ans-inp,.word-inp,.pgate-inp)::placeholder {color:#c8d2e3;opacity:1}
 .scr :is(.study-example,.choice-example,.hist-q,.qtxt) .math-token {color:#23476b}
+
+#appearanceToggle,.appearance-setting select {background:#293b52;color:#f4f7fa;border:1px solid #8294ab;border-radius:.65rem;padding:.45rem .65rem;font:inherit;cursor:pointer}
+#appearanceToggle {min-width:36px;min-height:36px;font-size:1.15rem}
+.appearance-setting {display:flex;align-items:center;gap:1rem;width:fit-content;margin-block:0 1rem;padding:.6rem 1rem;background:#293b52;color:#f4f7fa;border-radius:.85rem}
+html[data-appearance] body #bg {background:linear-gradient(155deg,var(--page-start),var(--page-end))}
+html[data-appearance=light] {--page-start:#d5e2ed;--page-end:#e8e6ef;color-scheme:light}
+html[data-appearance=dark] {--page-start:#25354c;--page-end:#191e30;color-scheme:dark;--candy-paper:#28354a}
+html[data-appearance=light] :is(.home-practice h1,.app-header .app-brand,#home .home-practice h1,.scr>.qhdr #qCatLbl) {color:#233650!important;-webkit-text-fill-color:#233650}
+html[data-appearance=light] .scr {color:#213650}
+html[data-appearance=light] .scr :is(.family-heading,.settings-header,.study-banner,.skill-header,.pcard,.lb-card,.arcade-stage){color:#f5f6ff}
+html[data-appearance=dark] .scr :is(.gcard,.exam-question,.set-section,.auth-card,.lesson-c,.pgate,.hist-entry,.friend-card,.profile-card,.family-section,.minigame-menu-card,.minigame-question-panel,.practice-choice,.study-nav,.study-content,.sidebar-links) {
+  color:#edf3fb;--spark-text:#edf3fb;--spark-muted:#c6d5e6;--txt:#edf3fb;--txt2:#c6d5e6;--spark-violet:#c5daf2;
+  --a1:#ffb3c5;--a2:#ffda88;--a3:#a1dfbc;--a4:#afd8fa;--a5:#d9c4ff;--a6:#ffc7db
+}
+html[data-appearance=dark] :is(#home .cg-section .cg-head,#home .sidebar-links button,#settings-scr .set-title,.auth-card .auth-label,.family-section h2,.family-section p,.family-section label,.skill-picker .choice-example,.study-nav h2,.study-topics button,#minigameScreen .arcade-title,#minigameScreen .arcade-description){color:#d2e0ef}
+html[data-appearance=dark] :is(.study-topics button[aria-pressed=true],.study-topics button:hover,.study-rule,.study-example,.study-table-result,.practice-choice:hover .choice-example,.practice-choice:hover strong){color:#20354c}
+html[data-appearance=dark] .skill-picker .practice-choice:focus-visible {background:#38475c}
+.question-progress {color:var(--txt2,#405572);font-weight:600}
+.adot {background:#98a8ba;border:1px solid #52677d}
+#hintBtn:disabled {opacity:1;background:#465467;color:#f5f7fa;border-color:#97a6b5!important}

@@ -562,3 +562,35 @@ function createStars() {
 window.cleanUsername = cleanUsername;
 window.showToast = showToast;
 window.updateHome = updateHome;
+
+;(() => {
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let preference = 'system';
+  try {
+    const saved = localStorage.getItem('brainspark-appearance');
+    if (['light','dark'].includes(saved)) preference = saved;
+  } catch {}
+  function refresh() {
+    const dark = preference === 'dark' || (preference === 'system' && system.matches);
+    document.documentElement.dataset.appearance = dark ? 'dark' : 'light';
+    const toggle = document.getElementById('appearanceToggle');
+    if (toggle) {
+      toggle.setAttribute('aria-pressed',String(dark));
+      toggle.textContent = dark ? '☾' : '☀';
+      document.getElementById('appearanceSelect').value = preference;
+    }
+  }
+  function choose(value) {
+    preference = value;
+    try { localStorage.setItem('brainspark-appearance',value); } catch {}
+    refresh();
+  }
+  refresh();
+  system.addEventListener('change',refresh);
+  document.addEventListener('DOMContentLoaded',()=>{
+    refresh();
+    document.getElementById('appearanceToggle').onclick = () =>
+      choose(document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark');
+    document.getElementById('appearanceSelect').onchange = event => choose(event.target.value);
+  });
+})();
