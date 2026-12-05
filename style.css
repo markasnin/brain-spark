@@ -1455,3 +1455,37 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .practice-level[data-level="hard"]{background:#dfacb9}
 
 .practice-plot,.shape-diagram,.geometry-figure {direction:ltr;unicode-bidi:isolate}
+
+/* Shared reading panels use the Study Guide paper, example and explanation surfaces. */
+.scr :is(.auth-card,.pgate,.lesson-c,.gcard,.exam-question,.set-section,.family-section,
+.hist-entry,.friend-card,.friend-result-card,.profile-card,.minigame-menu-card,.minigame-question-panel),
+#home :is(.cg-section,.sidebar-links),.skill-picker .practice-choice {
+  --spark-text:#192b49; --spark-muted:#405572; --spark-violet:#3a547b;
+  --txt:#192b49; --txt2:#405572; --question-color:#23476b;
+  color:#192b49;background:var(--candy-paper);border:1px solid #a7bad1;border-radius:20px;
+  box-shadow:0 3px 0 #18243d55,0 8px 20px #16213924;
+}
+#settings-scr .set-section,#qCard,.scr .family-section,#minigameScreen .minigame-menu-card {
+  background:var(--candy-paper);color:#192b49;border-color:#a7bad1
+}
+#home .cg-section .cg-head,#settings-scr .set-title,.auth-card .auth-label,
+.family-section h2,.family-section p,.family-section label,.family-section time {color:#344a6d}
+#home .sidebar-links button {color:#233455;background:transparent}
+.skill-picker .practice-choice:hover,.skill-picker .practice-choice:focus-visible,
+.hist-entry:hover {background:#d9eafa;border-color:#819dbb}
+.skill-picker .choice-example {color:#344a6d}
+.skill-picker .choice-preview,.minigame-question-panel .qtxt,
+:is(#qCard,.exam-question) .qtxt,.family-panel .study-question {
+  background:#f1f0f6;color:#192b49;border:1px solid #b9cee4;border-radius:14px
+}
+.scr :is(.hist-q,.choice-example,.qtxt,.study-question) :is(.math-token,.math-fraction){color:#23476b}
+.family-section .family-row,.profile-card .profile-stat,.auth-card .auth-switch {
+  background:#26364c;color:#edf3fc;--txt:#edf3fc;--txt2:#d1dcec
+}
+.family-section .family-row :is(p,time){color:#d1dcec}
+#minigameScreen .arcade-title {color:#233455}
+#minigameScreen .arcade-description {color:#405572}
+#minigameScreen .arcade-stage {border:2px solid #a7bad1;border-radius:20px}
+.scr :is(.settings-header,.skill-header,.family-heading) {
+  border-radius:24px;padding:clamp(18px,3vw,34px);background:var(--candy-light-hero)
+}
