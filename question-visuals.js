@@ -566,8 +566,8 @@ function mountArithmeticPicture(container,q,picture) {
       container.hidden=true;
       return;
     }
-    const row='<span class="factor-row" aria-hidden="true">'+'<i></i>'.repeat(second)+'</span>';
-    container.innerHTML=`<div class="factor-array" dir="ltr" role="img" aria-label="${first} × ${second}">${row.repeat(first)}</div>`;
+    const group='<span class="factor-group" aria-hidden="true">'+'<span>🍎</span>'.repeat(second)+'</span>';
+    container.innerHTML=`<div class="factor-groups" style="--items-across:${Math.min(second,5)}" dir="ltr" role="img" aria-label="${first} × ${second}">${group.repeat(first)}</div>`;
   } else if (q.cat === 'div') {
     mountPizzaSharing(container,first,second,extra,knownGroupSize);
   }

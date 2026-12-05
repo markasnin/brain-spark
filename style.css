@@ -1431,9 +1431,9 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .lb-profile-link:hover {text-decoration:underline}
 .lb-profile-link:focus-visible {outline:2px solid currentColor;outline-offset:2px;border-radius:3px}
 
-.factor-array {display:grid;justify-content:center;gap:4px;padding:.4rem}
-.factor-row {display:flex;gap:4px}
-.factor-row i {width:10px;height:10px;border-radius:50%;background:#acd0cf}
+.factor-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.45rem),1fr));gap:.45rem;width:100%;max-width:19rem;margin-inline:auto}
+.factor-group {display:grid;grid-template-columns:repeat(var(--items-across),.84em);justify-content:center;align-content:center;gap:.14em;min-height:2.3rem;padding:.3rem .12rem;border:1px solid #65768d;border-radius:.65rem;background:#323950;font-size:13px;line-height:1.1}
+.factor-group span {display:grid;place-items:center}
 @media(max-width:600px) {
   .picture-row:has(>.picture-symbol) {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px}
   .picture-row .picture-quantity {min-width:0;padding:.3rem}
