@@ -210,6 +210,10 @@ function buildGrid() {
       if (cat.borderColor) pill.style.setProperty('--pc', cat.borderColor);
       pill.setAttribute('onclick', _catOnclick(cat));
       pill.innerHTML = `<span class="cg-picon">${cat.icon}</span><span class="cg-copy"><span class="cg-pname">${cat.name}</span>${cat.sub ? `<small class="cg-description">${cat.sub}</small>` : ''}</span>${isLocked ? '<span class="cg-plock">🔒</span>' : ''}`;
+      if(gc && !cat.special){
+        const options=practiceChoices(gc.gradeId,cat.id);
+        if(options.length===1 && options[0].make) pill.querySelector('.cg-copy').append(practiceLevelBadge(options[0].diff));
+      }
       row.appendChild(pill);
     });
 

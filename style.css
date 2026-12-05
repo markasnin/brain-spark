@@ -1447,3 +1447,9 @@ body:has(#practiceGuide[open]){overflow:hidden}
   .pizza-trays .pizza-pile,.picture-quantity .pizza-pile {display:none}
   .pizza-tray {min-height:44px}
 }
+
+.choice-heading:has(.practice-level){justify-content:flex-start;flex-wrap:wrap;gap:.45rem}
+.practice-level{display:inline-block;justify-self:start;border-radius:1rem;padding:.16rem .55rem;font:600 .78rem/1.4 Rubik,sans-serif;color:#202638;background:#bdb3d6}
+.practice-level[data-level="easy"]{background:#aad4bd}
+.practice-level[data-level="medium"]{background:#e7c998}
+.practice-level[data-level="hard"]{background:#dfacb9}

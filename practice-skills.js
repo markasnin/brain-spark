@@ -148,10 +148,20 @@ function practiceChoices(grade,cat) {
   return choices;
 }
 
+function practiceLevelBadge(diff) {
+  const badge=document.createElement('span');
+  badge.className='practice-level';
+  badge.dataset.level=diff;
+  badge.textContent={easy:'קל',medium:'בינוני',hard:'קשה',mix:'רמות שונות'}[diff];
+  return badge;
+}
+
 function buildPracticeChoices(choices) {
   const grid = document.getElementById('practiceChoices');
   const mixedButton = document.getElementById('mixedPractice');
   const mixed = choices.find(choice => !choice.make);
+  mixedButton.querySelector('.practice-level')?.remove();
+  if(mixed) mixedButton.append(practiceLevelBadge('mix'));
   mixedButton.hidden = !mixed;
   mixedButton.onclick = mixed ? () => startCat(mixed.diff) : null;
   grid.replaceChildren();
@@ -179,7 +189,7 @@ function buildPracticeChoices(choices) {
     const arrow = document.createElement('span');
     arrow.className = 'choice-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    heading.append(title, arrow);
+    heading.append(title, practiceLevelBadge(choice.diff), arrow);
 
     const example = document.createElement('span');
     example.className = 'choice-example';

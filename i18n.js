@@ -290,6 +290,10 @@ const translatedAttributes = new WeakMap();
 const skippedTranslation = 'script, style, .site-credit, .lb-name, .friend-name, .profile-avatar, .question-language, [data-no-translate]';
 let activeLanguage = 'he';
 
+uiTranslations.set('קל',['Easy','Легко','سهل','Facile','Легко']);
+uiTranslations.set('בינוני',['Medium','Средне','متوسط','Moyen','Середньо']);
+uiTranslations.set('קשה',['Hard','Сложно','صعب','Difficile','Складно']);
+uiTranslations.set('רמות שונות',['Mixed levels','Разные уровни','مستويات متنوعة','Niveaux variés','Різні рівні']);
 uiTranslations.set('אלוהי המספרים',['God of Numbers','Бог чисел','إله الأعداد','Dieu des nombres','Бог чисел']);
 uiTranslations.set('רמז: הצגת הניצבים',['Hint: Show the legs','Подсказка: показать катеты','تلميح: إظهار الضلعين القائمين','Indice : afficher les côtés perpendiculaires','Підказка: показати катети']);
 uiTranslations.set('שביל המספרים',['Number Trail','Числовая тропа','درب الأعداد','Sentier des nombres','Стежка чисел']);
