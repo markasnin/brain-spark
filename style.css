@@ -1516,8 +1516,8 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #appearanceToggle {min-width:36px;min-height:36px;font-size:1.15rem}
 .appearance-setting {display:flex;align-items:center;gap:1rem;width:fit-content;margin-block:0 1rem;padding:.6rem 1rem;background:#293b52;color:#f4f7fa;border-radius:.85rem}
 html[data-appearance] body #bg,html[data-appearance] body:has(#home.on) #bg {background:linear-gradient(155deg,var(--page-start),var(--page-end))}
-html[data-appearance=light] {--page-start:#d5e2ed;--page-end:#e8e6ef;color-scheme:light}
-html[data-appearance=dark] {--page-start:#25354c;--page-end:#191e30;color-scheme:dark;--candy-paper:#28354a}
+html[data-appearance=light] {--page-start:#f2eee6;--page-end:#e6e0d7;color-scheme:light}
+html[data-appearance=dark] {--page-start:#1c2334;--page-end:#121725;color-scheme:dark;--candy-paper:#28354a}
 html[data-appearance=light] :is(.home-practice h1,.app-header .app-brand,#home .home-practice h1,.scr>.qhdr #qCatLbl) {color:#233650!important;-webkit-text-fill-color:#233650}
 html[data-appearance=light] .scr {color:#213650}
 html[data-appearance=light] .scr :is(.family-heading,.settings-header,.study-banner,.skill-header,.pcard,.lb-card,.arcade-stage){color:#f5f6ff}
@@ -1541,3 +1541,14 @@ html[data-appearance=dark] .skill-picker .practice-choice :is(strong,.choice-exa
 html[data-appearance=dark] .scr :is(.choice-example,.hist-q) :is(.math-token,.math-fraction) {color:#e2edf8}
 html[data-appearance=dark] .skill-picker .practice-choice .choice-limit {color:#202438}
 html[data-appearance=dark] .study-topics button:focus-visible {outline:2px solid #a9c8e2}
+
+html[data-appearance=light] #home :is(.cg-section,.sidebar-links) {background:#faf8f4;border-color:#b9b5ad;box-shadow:0 3px 8px #453c301a}
+html[data-appearance=dark] #home .cg-section {--tile-ink:#f3f5fb;--topic-fill:#544668;background:#252e40;border-color:#48566c}
+html[data-appearance=dark] #home .cg-section[data-group="ops"] {--topic-fill:#315571}
+html[data-appearance=dark] #home .cg-section:is([data-group="geometry"],[data-group="study"]) {--topic-fill:#315a51}
+html[data-appearance=dark] #home .cg-section[data-group="minigames"] {--topic-fill:#694653}
+html[data-appearance=dark] #home .cg-section[data-group="data"] {--topic-fill:#605039}
+html[data-appearance=dark] #home .cg-section .cg-pill {border-color:color-mix(in srgb,var(--topic-fill) 73%,#cbd9ea);box-shadow:0 2px 0 #141b29}
+html[data-appearance=dark] #home .cg-section .cg-pill:hover {background:color-mix(in srgb,var(--topic-fill) 90%,#ffffff)}
+html[data-appearance=dark] #home .cg-section .cg-picon {background:color-mix(in srgb,var(--topic-fill) 80%,#cbd9ea);color:#fff}
+html[data-appearance=dark] #home :is(.pcard,.lb-card,.sidebar-links) {background:#252e40;border-color:#48566c}
