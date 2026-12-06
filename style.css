@@ -1543,8 +1543,8 @@ html[data-appearance=dark] .scr :is(.gcard,.exam-question,.set-section,.auth-car
   color:#edf3fb;--spark-text:#edf3fb;--spark-muted:#c6d5e6;--txt:#edf3fb;--txt2:#c6d5e6;--spark-violet:#c5daf2;
   --a1:#ffb3c5;--a2:#ffda88;--a3:#a1dfbc;--a4:#afd8fa;--a5:#d9c4ff;--a6:#ffc7db
 }
-html[data-appearance=dark] :is(#home .cg-section .cg-head,#home .sidebar-links button,#settings-scr .set-title,.auth-card .auth-label,.family-section h2,.family-section p,.family-section label,.skill-picker .choice-example,.study-nav h2,.study-topics button,#minigameScreen .arcade-title,#minigameScreen .arcade-description){color:#d2e0ef}
-html[data-appearance=dark] :is(.study-topics button[aria-pressed=true],.study-topics button:hover,.study-rule,.study-example,.study-table-result,.practice-choice:hover .choice-example,.practice-choice:hover strong){color:#20354c}
+html[data-appearance=dark] :is(#home .cg-section .cg-head,#home .sidebar-links button,#settings-scr .set-title,.auth-card .auth-label,.family-section h2,.family-section p,.family-section label,.skill-picker .choice-example,#minigameScreen .arcade-title,#minigameScreen .arcade-description){color:#d2e0ef}
+html[data-appearance=dark] :is(.practice-choice:hover .choice-example,.practice-choice:hover strong){color:#20354c}
 html[data-appearance=dark] .skill-picker .practice-choice:focus-visible {background:#38475c}
 .question-progress {color:var(--txt2,#405572);font-weight:600}
 .adot {background:#98a8ba;border:1px solid #52677d}
@@ -1661,6 +1661,17 @@ html[data-appearance] .scr :is(.hint-box .hint-title,.fb-part .fb-title) {color:
 html[data-appearance=light] :is(#appearanceToggle,.appearance-setting,.appearance-setting select) {
   background:#eeeaf3; color:#34435c; border-color:#9da8b9;
 }
+html[data-appearance] .study-guide,
+html[data-appearance] .study-nav h2,
+html[data-appearance] .study-topics button {color:var(--reading-ink)}
+html[data-appearance] .study-topics button:is(:hover,[aria-pressed=true]),
+html[data-appearance] .study-select select {
+  background:var(--example-fill); color:var(--reading-ink); border-color:var(--reading-line);
+}
+html[data-appearance] .study-topics button[aria-pressed=true] {
+  border-inline-start:4px solid currentColor; font-weight:700;
+}
+html[data-appearance] .study-example .study-question :is(.math-token,.math-fraction) {color:inherit}
 html[data-appearance=dark] .study-times-table {color:var(--reading-ink)}
 html[data-appearance=dark] .study-times-table :is(th,button) {
   background:var(--example-fill); color:var(--reading-ink); border-color:var(--reading-line);
