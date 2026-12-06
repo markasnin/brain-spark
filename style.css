@@ -1601,3 +1601,51 @@ html[data-appearance=light] :is(#history-scr [id^="hf"],#history-scr button[oncl
 html[data-appearance=dark] .skill-picker .practice-choice:is(:hover,:focus-visible) :is(strong,.choice-example) {color:#f1f5fc}
 
 html[data-appearance=light] .scr .page-heading {color:#233650!important}
+
+/* Keep the reading surface and its ink together when the appearance changes. */
+html[data-appearance=light] {
+  --reading-fill:#fbf8f2; --reading-ink:#23344c; --reading-muted:#475970;
+  --example-fill:#edf2f7; --rule-fill:#dfefe6; --hint-fill:#f4e6ca;
+  --hint-ink:#5e421b; --banner-start:#d4e8ed; --banner-end:#e5dff0;
+  --reading-line:#b3bfcb; --candy-paper:var(--reading-fill);
+}
+html[data-appearance=dark] {
+  --reading-fill:#28354a; --reading-ink:#edf3fa; --reading-muted:#c9d6e4;
+  --example-fill:#30445b; --rule-fill:#294a44; --hint-fill:#4b4034;
+  --hint-ink:#ffe2a6; --banner-start:#294c65; --banner-end:#483c60;
+  --reading-line:#667b91;
+}
+html[data-appearance] .scr :is(.settings-header,.family-heading,.study-banner,.practice-guide-header),
+html[data-appearance] .skill-picker .skill-header,
+html[data-appearance] #home .daily-banner {
+  background:linear-gradient(115deg,var(--banner-start),var(--banner-end));
+  border-color:var(--reading-line); color:var(--reading-ink);
+}
+html[data-appearance] .scr :is(.settings-heading,.study-banner h1,.practice-guide-header h2),
+html[data-appearance] #home .daily-banner .daily-title,
+html[data-appearance] .arcade-heading h1 {color:var(--reading-ink)}
+html[data-appearance] .scr :is(.study-banner p,.skill-header .skill-prompt),
+html[data-appearance] #home .daily-banner :is(.daily-description,.daily-spark span) {color:var(--reading-muted)}
+html[data-appearance] :is(#qCard,.exam-question,.minigame-question-panel) .qtxt,
+html[data-appearance] .skill-picker .choice-preview,
+html[data-appearance] .study-example {
+  background:var(--example-fill); color:var(--reading-ink); border-color:var(--reading-line);
+}
+html[data-appearance] .scr :is(.qtxt,.study-question,.choice-preview) :is(.math-token,.math-fraction),
+html[data-appearance] .study-example .study-question {color:var(--reading-ink)}
+html[data-appearance] :is(.study-rule,.study-table-result,.study-example details) {
+  background:var(--rule-fill); color:var(--reading-ink); border-color:var(--reading-line);
+}
+html[data-appearance] .scr :is(.hint-box,.fb-part) {
+  background:var(--hint-fill); color:var(--hint-ink); border-color:var(--hint-ink);
+}
+html[data-appearance] .scr :is(.hint-box .hint-title,.fb-part .fb-title) {color:var(--hint-ink)}
+html[data-appearance=light] :is(#appearanceToggle,.appearance-setting,.appearance-setting select) {
+  background:#eeeaf3; color:#34435c; border-color:#9da8b9;
+}
+html[data-appearance=dark] .study-times-table {color:var(--reading-ink)}
+html[data-appearance=dark] .study-times-table :is(th,button) {
+  background:var(--example-fill); color:var(--reading-ink); border-color:var(--reading-line);
+}
+html[data-appearance=dark] .study-times-table :is(th.study-highlight,.study-highlight button) {background:#376057}
+html[data-appearance=dark] .study-times-table button[aria-pressed=true] {background:#afd8c6;color:#183b32}
