@@ -1678,3 +1678,23 @@ html[data-appearance=dark] .study-times-table :is(th,button) {
 }
 html[data-appearance=dark] .study-times-table :is(th.study-highlight,.study-highlight button) {background:#376057}
 html[data-appearance=dark] .study-times-table button[aria-pressed=true] {background:#afd8c6;color:#183b32}
+
+html[data-appearance=light] .app-header .language-control {
+  --control-fill:#f4efe5; --control-hover:#e9dfcf; --control-ink:#433a30; --control-line:#9b8e7d;
+}
+html[data-appearance=light] .app-header .app-logout {
+  --control-fill:#f5e6df; --control-hover:#ecd4c9; --control-ink:#663f35; --control-line:#ae8b7e;
+}
+html[data-appearance=light] .app-header :is(.language-trigger,.language-options,.app-logout) {
+  background:var(--control-fill); color:var(--control-ink); border-color:var(--control-line);
+}
+html[data-appearance=light] .app-header .language-options {
+  box-shadow:0 5px 16px #51423025;
+}
+html[data-appearance=light] .app-header .language-options button {color:var(--control-ink)}
+html[data-appearance=light] .app-header :is(.language-trigger:hover,.language-control[open] summary,.app-logout:hover,.language-options button:hover,.language-options button[aria-pressed=true]) {
+  background:var(--control-hover); color:var(--control-ink);
+}
+html[data-appearance=light] .app-header :is(.language-trigger,.language-options button,.app-logout):focus-visible {
+  outline:2px solid #654d75; outline-offset:2px;
+}
