@@ -485,7 +485,7 @@ for(const row of Object.values(worksheetTitles)){
   const [he,...others]=row.split('|'); uiTranslations.set(he,others);
 }
 
-function worksheetChoices(grade,cat){
+function worksheetChoices(grade,cat,expanded=true){
   const keys=worksheetGrades[grade]?.[cat];
   if(!keys)return [];
   const choices=[];
@@ -493,14 +493,14 @@ function worksheetChoices(grade,cat){
     if(key==='operation'){
       curriculumDifficulties.forEach((diff,i)=>{
         const label=cat==='mul'?'גורמים עד':cat==='div'?'מחלק ומנה עד':'מספרים עד';
-        choices.push({diff,label,limit:operationLimit(grade,cat,i),make:()=>operationQuestion(grade,cat,diff)});
+        choices.push({key,diff,label,limit:operationLimit(grade,cat,i),make:()=>operationQuestion(grade,cat,diff)});
       });
       continue;
     }
     if(key==='unknown'){
       missingOps(grade).forEach((op,i)=>{
         const diff=curriculumDifficulties[Math.min(i,2)];
-        choices.push({label:operationNames[op],diff,make:()=>operationQuestion(grade,cat,diff,op)});
+        choices.push({key,label:operationNames[op],diff,make:()=>operationQuestion(grade,cat,diff,op)});
       });
       continue;
     }
@@ -516,9 +516,9 @@ function worksheetChoices(grade,cat){
     let make=()=>worksheetProblem(grade,cat,diff,key);
     if(source?.[1]==='c') make=()=>curriculumQuestion(grade,cat,diff);
     if(source?.[1]==='v') make=()=>makeQuestionVariant(grade,cat,diff,Number(source[2]));
-    choices.push({label,limit:band?(key==='names20'?'11–20':('1–'+band[2])):undefined,diff,make});
+    choices.push({key,label,limit:band?(key==='names20'?'11–20':('1–'+band[2])):undefined,diff,make});
   }
-  return choices;
+  return expanded ? expandedChoices(choices,grade,cat) : choices;
 }
 
 function worksheetQuestion(grade,cat,diff){

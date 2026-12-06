@@ -144,6 +144,14 @@ function genVariedQ(cat, diff, previous, make) {
 }
 
 function genQ(cat, diff) {
+  if(window.GRADE_CONFIG?.gradeId==='ז'){
+    const key='c'+curriculumDifficulties.indexOf(diff);
+    return expandSkillQuestion('ז',cat,diff,key,()=>baseQuestion(cat,diff));
+  }
+  return baseQuestion(cat,diff);
+}
+
+function baseQuestion(cat, diff) {
   const gc = window.GRADE_CONFIG;
   const options = variants[cat];
   const grade = gc?.gradeId;

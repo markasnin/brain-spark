@@ -37,6 +37,7 @@ function localizeMeasurementUnits(text,language) {
 const explicitUnknown = /[□■▲]|__+|[🔺🔵⬜].*?=|\?(?=\s*[/⁄=+×÷−-])|(?<=[/⁄])\?/u;
 
 function usesTriangle(q) {
+  if(q.workedCheck) return false;
   if(q.cat==='unknown'||q.diagramUnknown) return true;
   if(!'אבגדהו'.includes(q.grade||window.GRADE_CONFIG?.gradeId||'!')) return false;
   if (['algebra','equations','transforms','coordinates','pythagoras'].includes(q.cat)) return false;
@@ -520,7 +521,7 @@ function fractionMarkup(numerator, denominator, className = '') {
 }
 
 function arithmeticPictureData(q) {
-  const grade = q.picture?.grade || window.GRADE_CONFIG?.gradeId || window._grade;
+  const grade = q.picture?.grade || q.grade || window.GRADE_CONFIG?.gradeId || window._grade;
   if (!['א','ב','ג','ד','ה'].includes(grade)) return null;
   if (q.picture) return q.picture;
   if (!['add','sub','mul','div'].includes(q.cat)) return null;

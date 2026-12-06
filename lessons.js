@@ -639,7 +639,7 @@ function renderStudyTopic(content, topic, grade, inline) {
     const card = document.createElement('article');
     card.className = 'study-example';
     const genericHint = q.explanation === variantHint[0] ? '' : q.explanation;
-    let explanation = q.cat === 'clock' ? 'המחוג הקצר מצביע על המספר שבתשובה.' : genericHint;
+    let explanation = q.cat === 'clock' && !q.workedCheck && q.variantKey !== 'story:clock' ? 'המחוג הקצר מצביע על המספר שבתשובה.' : genericHint;
     if (!explanation && ['add','sub','mul','div'].includes(q.cat)) {
       const operands = q.text.match(/^(\d+)\s*[+−×÷]\s*(\d+)\s*=/);
       if (operands) {

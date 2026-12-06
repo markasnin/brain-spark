@@ -1,4 +1,4 @@
-const RELEASE = '93';
+const RELEASE = '94';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -18,6 +18,7 @@ const ASSETS = [
   'question-visuals.js',
   'curriculum.js',
   'question-variants.js',
+  'worksheet-extensions.js',
   'worksheet-skills.js',
   'practice-skills.js',
   'questions.js',

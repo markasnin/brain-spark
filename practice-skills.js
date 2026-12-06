@@ -83,9 +83,9 @@ function missingOps(grade) {
   return grade==='א'?['add','sub']:operations;
 }
 
-function practiceChoices(grade,cat) {
+function practiceChoices(grade,cat,expanded=true) {
   if (worksheetGrades[grade]) {
-    const choices=worksheetChoices(grade,cat);
+    const choices=worksheetChoices(grade,cat,expanded);
     if(choices.length>1) choices.push({label:'תרגול משולב',diff:'mix'});
     return choices;
   }
@@ -131,7 +131,7 @@ function practiceChoices(grade,cat) {
     const names=cat==='algebra'?['הצבה','כינוס איברים דומים','חוק הפילוג']:
       cat==='place'&&grade==='א'?['מספר עוקב','עשרות ויחידות','סדרות']:
       cat==='place'&&'בג'.includes(grade)?['ספרת המאות','פירוק המספר','סדרות']:[];
-    choices.push({diff,label:names[i],make:()=>curriculumQuestion(grade,cat,diff)});
+    choices.push({key:"c"+i,diff,label:names[i],make:()=>curriculumQuestion(grade,cat,diff)});
   });
   if(!operations.includes(cat)) (variants[cat]||[]).forEach((_,i)=>{
     if(grade==='א'&&cat==='word'&&i===2) return;
@@ -142,10 +142,10 @@ function practiceChoices(grade,cat) {
       circle:['קוטר','רדיוס'],
       data:['דיאגרמת עמודות','אבג'.includes(grade)?'דיאגרמת תמונות':'עמודות כפולות','וז'.includes(grade)?'דיאגרמת עיגול':'דיאגרמת תמונות'],
     };
-    choices.push({diff,label:names[cat]?.[i],make:()=>makeQuestionVariant(grade,cat,diff,i)});
+    choices.push({key:"v"+i,diff,label:names[cat]?.[i],make:()=>makeQuestionVariant(grade,cat,diff,i)});
   });
   choices.push({diff:'mix',label:'תרגול משולב'});
-  return choices;
+  return expanded ? expandedChoices(choices,grade,cat) : choices;
 }
 
 function practiceLevelBadge(diff) {
