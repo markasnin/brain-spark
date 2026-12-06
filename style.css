@@ -1515,7 +1515,25 @@ body:has(#practiceGuide[open]){overflow:hidden}
 #appearanceToggle,.appearance-setting select {background:#293b52;color:#f4f7fa;border:1px solid #8294ab;border-radius:.65rem;padding:.45rem .65rem;font:inherit;cursor:pointer}
 #appearanceToggle {min-width:36px;min-height:36px;font-size:1.15rem}
 .appearance-setting {display:flex;align-items:center;gap:1rem;width:fit-content;margin-block:0 1rem;padding:.6rem 1rem;background:#293b52;color:#f4f7fa;border-radius:.85rem}
-html[data-appearance] body #bg,html[data-appearance] body:has(#home.on) #bg {background:linear-gradient(155deg,var(--page-start),var(--page-end))}
+html[data-appearance=light] {
+  --canvas-blue:#a3cbd775; --canvas-lilac:#c3b5da70; --canvas-dot:#58688730;
+}
+html[data-appearance=dark] {
+  --canvas-blue:#35678159; --canvas-lilac:#67548652; --canvas-dot:#abc3e52e;
+}
+html[data-appearance] body #bg,html[data-appearance] body:has(#home.on) #bg {
+  background:
+    radial-gradient(ellipse at 0% 18%,var(--canvas-blue),transparent 48%),
+    radial-gradient(ellipse at 100% 83%,var(--canvas-lilac),transparent 48%),
+    linear-gradient(155deg,var(--page-start),var(--page-end));
+}
+html[data-appearance] #bg::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle,var(--canvas-dot) 1px,transparent 1.4px) center / 24px 24px;
+  mask-image:linear-gradient(90deg,#000,transparent 34%,transparent 66%,#000);
+}
 html[data-appearance=light] {--page-start:#f2eee6;--page-end:#e6e0d7;color-scheme:light}
 html[data-appearance=dark] {--page-start:#1c2334;--page-end:#121725;color-scheme:dark;--candy-paper:#28354a}
 html[data-appearance=light] :is(.home-practice h1,.app-header .app-brand,#home .home-practice h1,.scr>.qhdr #qCatLbl) {color:#233650!important;-webkit-text-fill-color:#233650}
