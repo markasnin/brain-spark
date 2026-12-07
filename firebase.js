@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=97";
+import "./family.js?v=98";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -80,6 +80,26 @@ async function enterAccount(user) {
   }
 }
 
+window.isBrainSparkOwner = () => auth.currentUser?.uid === 'gCw35pToIaYbmejcOox7DY5XQn73';
+
+function writeDirectory(batch, uid, data) {
+  const username = cleanUsername(data.username || '');
+  if (!/^[a-z0-9א-ת]{2,120}$/.test(username)) return;
+  const stats = data.st || {};
+  const color = value => /^#[0-9a-f]{6}$/i.test(value) ? value : '';
+  batch.set(doc(db,'handles',username),{uid});
+  batch.set(doc(db,'publicProfiles',uid),{
+    username, displayName:String(data.displayName || '').slice(0,120),
+    grade:/^[א-ז]$/.test(data.grade) ? data.grade : '',
+    st:{
+      score:Number.isFinite(stats.score) ? stats.score : 0,
+      level:Math.max(0,Math.trunc(Number(stats.level) || 0)),
+      totalSolved:Math.max(0,Math.trunc(Number(stats.totalSolved) || 0)),
+      specialGlowColor:color(stats.specialGlowColor), specialBadgeColor:color(stats.specialBadgeColor)
+    }
+  });
+}
+
 // ── LOAD USER DATA ──
 window.fbLoad = async function(uid) {
   try {
@@ -87,6 +107,9 @@ window.fbLoad = async function(uid) {
     if(auth.currentUser?.uid!==uid)return;
     if (snap.exists()) {
       const d = snap.data();
+      const directory = writeBatch(db);
+      writeDirectory(directory,uid,d);
+      directory.commit().catch(e=>console.warn('Friend directory sync',e.code));
       if (d.displayName)  window._displayName  = d.displayName;
       if (d.grade)        window._grade        = d.grade;
       if (d.username)     window._username     = d.username;
@@ -113,13 +136,17 @@ window.fbSave = function() {
   _saveTimer = setTimeout(async () => {
     if(auth.currentUser?.uid!==uid)return;
     try {
-      await setDoc(doc(db, 'users', uid), {
+      const data = {
         st, cfg,
         displayName: window._displayName || '',
         username:    window._username    || '',
         grade:       window._grade       || '',
         friends:     window._friends     || []
-      }, { merge: true });
+      };
+      await setDoc(doc(db,'users',uid),data,{merge:true});
+      const directory = writeBatch(db);
+      writeDirectory(directory,uid,data);
+      await directory.commit();
     } catch(e) { console.warn('fbSave error', e); }
   }, 1200);
 };
@@ -131,14 +158,14 @@ window.scheduleUsernameCheck = function(immediate = false) {
   _unameCheckTimer = setTimeout(async () => {
     const val   = document.getElementById('regUsername').value.trim();
     const badge = document.getElementById('regUsernameBadge');
-    if (!badge) return;
+    if (!badge || !auth.currentUser) return;
     const clean = val.toLowerCase().replace(/[^\u05d0-\u05eaa-z0-9]/g, '');
     if (!clean || clean.length < 2) { badge.style.display = 'none'; return; }
     badge.style.cssText = 'display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--txt2);margin-top:-8px;margin-bottom:10px;';
     badge.textContent = '⏳ בודק...';
     try {
-      const snap = await getDocs(query(collection(db, 'users'), where('username', '==', clean)));
-      if (snap.empty) {
+      const snap = await getDoc(doc(db,'handles',clean));
+      if (!snap.exists()) {
         badge.style.cssText = 'display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid rgba(46,213,115,.4);background:rgba(46,213,115,.12);color:var(--a3);margin-top:-8px;margin-bottom:10px;';
         badge.textContent = '✅ פנוי!';
       } else {
@@ -166,7 +193,7 @@ window.fbRegister = async function() {
   if (!displayName || displayName.length < 2) { err.textContent='שם תצוגה חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
   if (!username    || username.length < 2)    { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
   if (role==='child' && !grade)  { err.textContent='בחר כיתה'; err.style.display='block'; return; }
-  if (pass.length < 6) { err.textContent='סיסמה חייבת להיות לפחות 6 תווים'; err.style.display='block'; return; }
+  if (pass.length < 12) { err.textContent='סיסמה חייבת להיות לפחות 12 תווים'; err.style.display='block'; return; }
   if (pass !== pass2)  { err.textContent='הסיסמאות לא תואמות'; err.style.display='block'; return; }
   if (!termsAccepted)  {
     err.textContent='יש לאשר את תנאי השימוש כדי להמשיך'; err.style.display='block';
@@ -178,6 +205,9 @@ window.fbRegister = async function() {
   }
 
   const cleanU    = cleanUsername(username);
+  if (!/^[a-z0-9א-ת]{2,120}$/.test(cleanU) || cleanU === 'asasin') {
+    err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; return;
+  }
   const fakeEmail = contactEmail ? contactEmail.toLowerCase() : cleanU + '@brainspark.local';
 
   try {
@@ -186,12 +216,21 @@ window.fbRegister = async function() {
     registering = true;
     const cred=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===fakeEmail ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,fakeEmail,pass);
     unfinishedRegistration=cred;
-    const userData = { displayName, username: cleanU, grade, createdAt: Date.now(), friends: [], st, cfg, termsAccepted: true };
+    const claimed = await getDoc(doc(db,'handles',cleanU));
+    if (claimed.exists() && claimed.data().uid !== cred.user.uid) {
+      err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block';
+      document.getElementById('authBtn').disabled=false;
+      document.getElementById('authBtn').textContent='הרשמה ✅';
+      return;
+    }
+    const userData = { displayName, username: cleanU, grade, createdAt: Date.now(), friends: [], st:structuredClone(initialState), cfg:structuredClone(initialConfig), termsAccepted: true };
     if (gender)       userData.gender       = gender;
     if (contactEmail) userData.contactEmail = contactEmail.toLowerCase();
     const batch=writeBatch(db);
     batch.set(doc(db,'users',cred.user.uid),userData,{merge:true});
     batch.set(doc(db,'familyProfiles',cred.user.uid),role==='parent'?{role}:{role,grade});
+    if(role==='child')batch.set(doc(db,'familyParentSlots',cred.user.uid),{first:'',second:'',approved:false});
+    writeDirectory(batch,cred.user.uid,userData);
     await batch.commit();
     unfinishedRegistration=null;
     window._displayName = displayName;
@@ -241,13 +280,17 @@ window.fbSaveUsername = async function() {
   const btn  = document.getElementById('setupBtn');
   err.style.display = 'none';
   const clean = cleanUsername(val);
-  if (!clean || clean.length < 2) { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
+  if (!/^[a-z0-9א-ת]{2,120}$/.test(clean)) { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
   btn.disabled = true; btn.textContent = 'שומר...';
   try {
-    const snap = await getDocs(query(collection(db, 'users'), where('username', '==', clean)));
-    if (!snap.empty) { err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; btn.disabled=false; btn.textContent='✅ שמור והמשך'; return; }
+    const snap = await getDoc(doc(db,'handles',clean));
+    if (snap.exists() && snap.data().uid !== auth.currentUser.uid) { err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; btn.disabled=false; btn.textContent='✅ שמור והמשך'; return; }
+    const uid=auth.currentUser.uid;
+    const batch=writeBatch(db);
+    batch.set(doc(db,'users',uid),{username:clean},{merge:true});
+    writeDirectory(batch,uid,{username:clean,displayName:window._displayName,grade:window._grade,st});
+    await batch.commit();
     window._username = clean;
-    await updateDoc(doc(db, 'users', window._fbUser.uid), { username: clean });
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     if (!window._grade) {
       document.getElementById('grade-select-scr').classList.add('on');
@@ -257,15 +300,8 @@ window.fbSaveUsername = async function() {
       updateHome();
     }
   } catch(e) {
-    try {
-      await setDoc(doc(db, 'users', window._fbUser.uid), { username: clean }, { merge: true });
-      window._username = clean;
-      document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
-      document.getElementById('grade-select-scr').classList.add('on');
-    } catch(e2) {
-      err.textContent = 'שגיאה: ' + e2.message; err.style.display='block';
-      btn.disabled=false; btn.textContent='✅ שמור והמשך';
-    }
+    err.textContent='שגיאה בשמירה'; err.style.display='block';
+    btn.disabled=false; btn.textContent='✅ שמור והמשך';
   }
 };
 
@@ -295,7 +331,7 @@ window.fbChangePassword = async function() {
   const newPass = document.getElementById('newPass').value;
   const err     = document.getElementById('passErr');
   err.style.display = 'none';
-  if (newPass.length < 6) { err.textContent='סיסמה חדשה לפחות 6 תווים'; err.style.display='block'; return; }
+  if (newPass.length < 12) { err.textContent='סיסמה חדשה לפחות 12 תווים'; err.style.display='block'; return; }
   try {
     const cred = EmailAuthProvider.credential(window._fbUser.email, oldPass);
     await reauthenticateWithCredential(window._fbUser, cred);
@@ -385,14 +421,16 @@ window.fbSearchUser = async function() {
   const res = document.getElementById('friendResults');
   res.innerHTML = '<div style="color:var(--txt2)">מחפש...</div>';
   try {
-    const snap = await getDocs(query(collection(db, 'users'), where('username', '==', q)));
-    if (snap.empty) { res.innerHTML='<div style="color:var(--txt2)">לא נמצא משתמש</div>'; return; }
-    snap.forEach(docSnap => {
+    const handle = q && await getDoc(doc(db,'handles',q));
+    const docSnap = handle && handle.exists() && await getDoc(doc(db,'publicProfiles',handle.data().uid));
+    if (!docSnap || !docSnap.exists() || docSnap.data().username !== q) { res.innerHTML='<div style="color:var(--txt2)">לא נמצא משתמש</div>'; return; }
+    {
       const d = docSnap.data();
       if (docSnap.id === window._fbUser.uid) { res.innerHTML='<div style="color:var(--txt2)">זה אתה 😄</div>'; return; }
       const alreadyFriend = (window._friends||[]).includes(docSnap.id);
-      res.innerHTML = `<div class="friend-result-card"><div><div style="font-weight:700;color:var(--a2)">${d.displayName}</div><div style="font-size:.8rem;color:var(--txt2)">@${d.username} • כיתה ${d.grade||'?'} • ${d.st?.score||0} נקודות</div></div>${alreadyFriend?'<span style="color:var(--a3);font-size:.85rem">✅ חבר</span>':`<button class="auth-btn" style="width:auto;padding:8px 16px;font-size:.85rem" onclick="fbAddFriend('${docSnap.id}','${d.displayName}')">+ הוסף</button>`}</div>`;
-    });
+      res.innerHTML = `<div class="friend-result-card"><div><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">@${d.username} • כיתה ${d.grade||'?'} • ${d.st?.score||0} נקודות</div></div>${alreadyFriend?'<span style="color:var(--a3);font-size:.85rem">✅ חבר</span>':`<button class="auth-btn" style="width:auto;padding:8px 16px;font-size:.85rem" data-add-friend>+ הוסף</button>`}</div>`;
+      res.querySelector("[data-add-friend]")?.addEventListener("click",()=>fbAddFriend(docSnap.id,d.displayName));
+    }
   } catch(e) { res.innerHTML='<div style="color:var(--a1)">שגיאה בחיפוש</div>'; }
 };
 
@@ -423,7 +461,7 @@ window.fbLoadLeaderboard = async function() {
     const results= [];
     for (const uid of allIds) {
       if (!uid) continue;
-      const snap = await getDoc(doc(db, 'users', uid));
+      const snap = await getDoc(doc(db, 'publicProfiles', uid));
       if (snap.exists()) {
         const d = snap.data();
         results.push({ name: d.displayName, score: d.st?.score||0, level: d.st?.level||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
@@ -438,8 +476,8 @@ window.fbLoadLeaderboard = async function() {
       const glowColor  = r.glowColor  || special?.glowColor  || '#00d362';
       const badgeColor = r.badgeColor || special?.badgeColor || special?.color || '#00d362';
       const nameHtml = special
-        ? `<span style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66;">${r.name}${isMe?' (אתה)':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.7rem;padding:2px 8px;">${special.badge}</span>`
-        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'}">${r.name}${isMe?' (אתה)':''}</span>`;
+        ? `<span style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66;">${profileText(r.name)}${isMe?' (אתה)':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.7rem;padding:2px 8px;">${special.badge}</span>`
+        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'}">${profileText(r.name)}${isMe?' (אתה)':''}</span>`;
       board.innerHTML += `<div class="lb-row ${isMe?'lb-me':''}"><div class="lb-rank">${medals[i]||`#${i+1}`}</div><div class="lb-info"><div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${nameHtml}</div><div style="font-size:.78rem;color:var(--txt2)">רמה ${r.level+1} • כיתה ${r.grade}</div></div><div style="font-weight:900;color:var(--a3);font-size:1.1rem">${special?.scoreDisplay?special.scoreDisplay(r.score):r.score.toLocaleString()}</div></div>`;
     });
     if (results.length === 0) board.innerHTML='<div style="color:var(--txt2);text-align:center">אין חברים עדיין 😢</div>';

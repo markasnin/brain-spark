@@ -1,7 +1,11 @@
-import qrcode from './qrcode.js?v=97';
+import qrcode from './qrcode.js?v=98';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
+ approveSecond:'אישור הורה נוסף|Approve second parent|Подтвердить второго родителя|الموافقة على ولي أمر ثانٍ|Autoriser un deuxième parent|Підтвердити другого з батьків',
+ waitFirst:'ממתין לאישור ההורה הראשון|Waiting for the first parent|Ожидает первого родителя|بانتظار موافقة ولي الأمر الأول|En attente du premier parent|Очікує згоди першого з батьків',
+ firstPending:'ההורה הראשון צריך לאשר את הקישור שלו תחילה.|Your first parent needs to accept their link first.|Первый родитель сначала должен принять свою связь.|يجب أن يوافق ولي الأمر الأول على ربط حسابه أولًا.|Ton premier parent doit d’abord accepter son lien.|Перший з батьків має спочатку підтвердити свій зв’язок.',
+ twoParents:'אפשר לקשר עד שני הורים.|You can link up to two parents.|Можно связать до двух родителей.|يمكن ربط حسابَي ولي أمر فقط.|Tu peux lier jusqu’à deux parents.|Можна під’єднати до двох батьків.',
  changeRole:'שינוי סוג חשבון|Change account type|Сменить тип аккаунта|تغيير نوع الحساب|Changer de type de compte|Змінити тип акаунта',
  roleHelp:'הקישורים והמשימות יישמרו בתצוגה המתאימה.|Links and assignments stay saved in their matching view.|Связи и задания сохранятся в соответствующем разделе.|تظل الروابط والمهام محفوظة في الواجهة المناسبة.|Les liens et les devoirs restent disponibles dans la vue correspondante.|Зв’язки й завдання збережуться у відповідному розділі.',
  gradeRequired:'בחרו כיתה כדי להמשיך.|Choose a grade to continue.|Выбери класс, чтобы продолжить.|اختر الصف للمتابعة.|Choisis une classe pour continuer.|Обери клас, щоб продовжити.',
@@ -67,11 +71,15 @@ let uid,role,links=[],tasks=[],selected=null,active=null,subscriptions=[];
 const db=()=>window._fb.db;
 const profile=id=>doc(db(),'familyProfiles',id);
 const pair=(parent,child)=>parent+'_'+child;
+const emptySlots=()=>({first:'',second:'',approved:false});
+const slotRef=child=>doc(db(),'familyParentSlots',child);
+let childSlots=null;
+const parentSlots=new Map();
 const linkRef=id=>doc(db(),'familyLinks',id);
 const familyTasks=(parent,child)=>collection(linkRef(pair(parent,child)),'tasks');
 const taskRef=t=>doc(familyTasks(t.parent,t.child),t.id);
 const taskListeners=new Map();
-const validCode = code => /^[\w-]{10,128}$/.test(code);
+const validCode = code => /^[0-9a-f]{32}$/.test(code);
 let shownInvite = '';
 let codeDraft;
 let scanner;
@@ -97,7 +105,8 @@ function action(text,fn){
 function reset(){
  scanner?.close();
  roleDialog?.close();
- adminPractice=false;
+ adminPractice=false;childSlots=null;parentSlots.clear();
+ cachedInvite=undefined;
  shownInvite='';codeDraft=undefined;
  for(const stop of taskListeners.values())stop();taskListeners.clear();
  subscriptions.forEach(stop=>stop());subscriptions=[];uid=null;role=null;links=[];tasks=[];selected=null;active=null;
@@ -116,8 +125,24 @@ async function init(user){
  const snap=await getDoc(profile(uid));
  if(uid!==user.uid)return;
  role=snap.data()?.role;
- adminPractice=role==='parent' && snap.data()?.adminPractice===true;
+ adminPractice=role==='parent' && window.isBrainSparkOwner?.() === true && snap.data()?.adminPractice===true;
  if(role==='child' && GRADE_FILES[window._grade] && snap.data().grade!==window._grade)await window._fb.updateDoc(profile(uid),{grade:window._grade});
+ if(role==='child'){
+   subscriptions.push(onSnapshot(slotRef(uid),snap=>{
+     if(uid!==user.uid)return;
+     childSlots=snap.data();refresh();
+   }));
+ }
+ if(role==='parent'){
+   for(const slot of ['first','second']){
+     const source=query(collection(db(),'familyParentSlots'),where(slot,'==',uid));
+     subscriptions.push(onSnapshot(source,snap=>{
+       if(uid!==user.uid)return;
+       parentSlots.set(slot,new Map(snap.docs.map(row=>[row.id,row.data()])));
+       refresh();
+     }));
+   }
+ }
  if(role){
    const field=role==='parent'?'parent':'child';
    listen('familyLinks',field,rows=>{
@@ -152,7 +177,11 @@ function refresh(){
  if(selected)renderReports(document.getElementById('familyReports'),selected);
 }
 async function choose(value){
- await setDoc(profile(uid),value==='child' && GRADE_FILES[window._grade]?{role:value,grade:window._grade}:{role:value});await init(window._fbUser);open();
+ if(value==='child' && !GRADE_FILES[window._grade])throw Error();
+ const batch=writeBatch(db());
+ batch.set(profile(uid),value==='child'?{role:value,grade:window._grade}:{role:value});
+ if(value==='child')batch.set(slotRef(uid),emptySlots());
+ await batch.commit();await init(window._fbUser);open();
 }
 function showRoleChange() {
  if (roleDialog || !uid || !role) return;
@@ -175,6 +204,7 @@ function showRoleChange() {
    if(next==='child' && !GRADE_FILES[grade]){gradePicker?.focus();return;}
    const account=window._fbUser;
    const batch=writeBatch(db());
+   if(next==='child' && !(await getDoc(slotRef(account.uid))).exists())batch.set(slotRef(account.uid),emptySlots());
    batch.update(profile(account.uid),next==='child'?{role:next,grade}:{role:next});
    if(next==='child' && grade!==window._grade){
      batch.set(doc(db(),'users',account.uid),{grade},{merge:true});
@@ -214,11 +244,25 @@ function familyHeading(title){
  root.replaceChildren(header);
  return header;
 }
+async function parentCode(parent) {
+ const owner = doc(db(),'inviteOwners',parent);
+ return runTransaction(db(),async tx=>{
+   const existing = await tx.get(owner);
+   if(existing.exists())return existing.data().code;
+   const bytes = crypto.getRandomValues(new Uint8Array(16));
+   const code = Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+   tx.set(owner,{code});
+   tx.set(doc(db(),'familyInvites',code),{parent});
+   return code;
+ });
+}
+let cachedInvite;
 function parentInvite(){
+ const parent=uid;
  const section=panel('connect','family-invite');
  const details=element('div');
  const code=element('input');
- code.id='familyShareCode';code.readOnly=true;code.value=uid;code.dir='ltr';code.onclick=()=>code.select();
+ code.id='familyShareCode';code.readOnly=true;code.value='';code.dir='ltr';code.onclick=()=>code.select();
  const title=element('label',label('code'));title.htmlFor=code.id;
  const copy=action(label('copy'),async()=>{
    try{await navigator.clipboard.writeText(code.value);showToast(label('copied'));}
@@ -226,12 +270,20 @@ function parentInvite(){
  });
  const controls=element('div');controls.className='family-link-form';controls.append(code,copy);
  details.append(element('p',label('scan')),title,controls,element('p',label('shared')));
- const url=new URL(location.pathname,location.origin);
- url.hash=new URLSearchParams({family:uid}).toString();
- const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
- const image=element('img');image.className='family-qr';image.src=qr.createDataURL(6,24);
- image.alt=label('qrAlt');image.setAttribute('aria-label',label('qrAlt'));
- section.append(details,image);
+ section.append(details);
+ copy.disabled=true;
+ if(cachedInvite?.parent!==parent)cachedInvite={parent,promise:parentCode(parent)};
+ cachedInvite.promise.then(token=>{
+   if(uid!==parent||role!=='parent')return;
+   const url=new URL(location.pathname,location.origin);
+   url.hash=new URLSearchParams({family:token}).toString();
+   const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+   const image=element('img');image.className='family-qr';image.src=qr.createDataURL(6,24);
+   image.alt=label('qrAlt');section.append(image);
+   code.value=token;copy.disabled=false;
+ }).catch(()=>{
+   if(uid===parent){cachedInvite=undefined;details.append(element('p',label('error')));}
+ });
  return section;
 }
 function scannedParentCode(value) {
@@ -272,7 +324,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=97');
+   await import('./jsQR.js?v=98');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -302,6 +354,34 @@ async function scanParentCode() {
  }
 }
 
+async function requestParent(parent,inviteCode){
+ const child=uid;
+ return runTransaction(db(),async tx=>{
+   const ref=slotRef(child), slots=(await tx.get(ref)).data();
+   if(!slots)throw Error();
+   if(slots.first===parent || slots.second===parent)return 'requested';
+   if(slots.second)return 'twoParents';
+   if(slots.first && !(await tx.get(linkRef(pair(slots.first,child)))).data()?.accepted)return 'firstPending';
+   const slot=slots.first?'second':'first';
+   tx.update(ref,{[slot]:parent});
+   tx.set(linkRef(pair(parent,child)),{parent,child,inviteCode,name:window._displayName||window._username,accepted:false});
+   return 'requested';
+ });
+}
+async function changeParentLink(link, remove){
+ const ref=slotRef(link.child);
+ await runTransaction(db(),async tx=>{
+   const slots=(await tx.get(ref)).data();
+   if(!slots)throw Error();
+   if(!remove){tx.update(linkRef(link.id),{accepted:true});return;}
+   if(slots.first!==link.parent && slots.second!==link.parent)return;
+   const removingFirst=slots.first===link.parent;
+   const cancelPending=removingFirst && slots.second && !slots.approved;
+   if(cancelPending)tx.delete(linkRef(pair(slots.second,link.child)));
+   tx.update(ref,{first:removingFirst?(cancelPending?'':slots.second):slots.first,second:'',approved:false});
+   tx.delete(linkRef(link.id));
+ });
+}
 function childInvite(){
  const section=panel('connect');
  const invite=inviteFromUrl();
@@ -312,11 +392,13 @@ function childInvite(){
  if(invite && input.value===invite)section.append(element('p',label('qrReady')));
  const form=element('form');form.className='family-link-form';
  const send=action(label('link'),async()=>{
-   const parent=input.value.trim();
-   if(!validCode(parent)||parent===uid)throw Error();
-   if(!links.some(link=>link.parent===parent)){
-     await setDoc(linkRef(pair(parent,uid)),{parent,child:uid,name:window._displayName||window._username,accepted:false});
-   }
+   const inviteCode=input.value.trim().toLowerCase();
+   if(!validCode(inviteCode))throw Error();
+   const invitation=await getDoc(doc(db(),'familyInvites',inviteCode));
+   const parent=invitation.data()?.parent;
+   if(!parent||parent===uid)throw Error();
+   const result=await requestParent(parent,inviteCode);
+   if(result!=='requested'){showToast(label(result));return;}
    if(invite)history.replaceState(history.state,'',location.pathname+location.search);
    codeDraft=undefined;showToast(label('requested'));render();
  });
@@ -344,10 +426,21 @@ function render(){
    const info=element('div');info.className='family-person-info';
    if(role==='parent' && l.accepted)info.append(action(l.name,()=>editor(l)));
    else info.append(element('strong',role==='parent'?l.name:label('parent')));
-   const status=element('span',label(l.accepted?'linked':'pending'));
+   const slots=role==='child'?childSlots:parentSlots.get('second')?.get(l.child);
+   const waitingForFirst=!l.accepted && slots?.second===l.parent && !slots.approved;
+   const status=element('span',label(l.accepted?'linked':waitingForFirst?'waitFirst':'pending'));
    status.className='family-status';info.append(status);card.append(info);
-   if(role==='parent' && !l.accepted)card.append(action(label('accept'),()=>window._fb.updateDoc(linkRef(l.id),{accepted:true})));
-   const remove=action(label('remove'),async()=>{if(confirm(interfaceText(label('remove'))+'?'))await deleteDoc(linkRef(l.id));});
+   if(role==='parent' && !l.accepted && !waitingForFirst){
+     card.append(action(label('accept'),()=>changeParentLink(l,false)));
+   }
+   const first=parentSlots.get('first')?.get(l.child);
+   if(role==='parent' && l.accepted && first?.second && !first.approved){
+     card.append(action(label('approveSecond'),()=>runTransaction(db(),async tx=>{
+       const ref=slotRef(l.child),current=(await tx.get(ref)).data();
+       if(current?.second===first.second && !current.approved)tx.update(ref,{approved:true});
+     })));
+   }
+   const remove=action(label('remove'),async()=>{if(confirm(interfaceText(label('remove'))+'?'))await changeParentLink(l,true);});
    remove.classList.add('family-secondary');card.append(remove);people.append(card);
  }
  if(role==='parent'){root.append(parentInvite(),people);window.dashboardTour(true);return;}

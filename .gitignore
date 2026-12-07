@@ -1,0 +1,10 @@
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+application_default_credentials.json
+.firebase/

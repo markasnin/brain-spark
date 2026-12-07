@@ -1,3 +1,8 @@
+function profileText(value) {
+  const span = document.createElement('span');
+  span.textContent = String(value ?? '');
+  return span.innerHTML;
+}
 // ══ UI HELPERS ══
 
 let practiceRandom=()=>Math.random();
@@ -95,10 +100,10 @@ function updateHome() {
   if (special) {
     const glowColor  = st.specialGlowColor  || special.glowColor  || '#00d362';
     const badgeColor = st.specialBadgeColor || special.badgeColor || special.color;
-    document.getElementById('playerName').innerHTML = `<span class="name-glow-blue" data-no-translate dir="auto" style="color:${glowColor};animation:none;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66">${playerDisplayName}</span><span class="special-badge" style="--sc:${badgeColor}">${special.badge} ${special.title}</span>`;
+    document.getElementById('playerName').innerHTML = `<span class="name-glow-blue" data-no-translate dir="auto" style="color:${glowColor};animation:none;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66">${profileText(playerDisplayName)}</span><span class="special-badge" style="--sc:${badgeColor}">${special.badge} ${special.title}</span>`;
     document.getElementById('levelDisplay').textContent = `${special.badge} ${special.title}`;
   } else {
-    document.getElementById('playerName').innerHTML = `⭐ <bdi data-no-translate>${playerDisplayName}</bdi>${st.level>0?`<span class="nickname-badge">${lv.n}</span>`:''}`;
+    document.getElementById('playerName').innerHTML = `⭐ <bdi data-no-translate>${profileText(playerDisplayName)}</bdi>${st.level>0?`<span class="nickname-badge">${lv.n}</span>`:''}`;
     document.getElementById('levelDisplay').textContent = `${lv.e} רמה ${st.level+1} — ${lv.n}`;
   }
 
@@ -106,7 +111,7 @@ function updateHome() {
   if (special) {
     const glowColor  = st.specialGlowColor || special.glowColor || '#00d362';
     const gradeLabel = st.specialGradeLabel != null ? st.specialGradeLabel : (special.defaultGradeLabel||'');
-    gbw.innerHTML = gradeLabel ? `<div class="grade-chip" style="color:${glowColor};border-color:${glowColor}40;background:${glowColor}15;font-family:'Fredoka',sans-serif;">${gradeLabel}</div>` : '';
+    gbw.innerHTML = gradeLabel ? `<div class="grade-chip" style="color:${glowColor};border-color:${glowColor}40;background:${glowColor}15;font-family:'Fredoka',sans-serif;">${profileText(gradeLabel)}</div>` : '';
   } else if (gc) {
     gbw.innerHTML = `<div class="grade-chip" style="color:${gc.gradeColor};border-color:${gc.gradeColor}40;background:${gc.gradeColor}15;">${gc.gradeEmoji} ${gc.gradeName}</div>${gc.tip?`<div style="font-size:.78rem;color:var(--txt2);margin-top:5px;">${gc.tip}</div>`:''}`;
   } else gbw.innerHTML = '';
@@ -276,7 +281,7 @@ async function loadMiniLeaderboard() {
     const results= [];
     for (const uid of allIds.slice(0,5)) {
       if (!uid) continue;
-      const snap = await gdoc(docFn(dbInst,'users',uid));
+      const snap = await gdoc(docFn(dbInst,'publicProfiles',uid));
       if (snap.exists()) {
         const d = snap.data();
         results.push({ profile:d, name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
@@ -319,13 +324,14 @@ async function renderFriendsList() {
   for (const uid of window._friends) {
     try {
       const { db:dbInst, doc:docFn, getDoc:gdoc } = window._fb;
-      const snap = await gdoc(docFn(dbInst,'users',uid));
+      const snap = await gdoc(docFn(dbInst,'publicProfiles',uid));
       if (!snap.exists()) continue;
       const d   = snap.data();
       const lv  = LEVELS[Math.min(d.st?.level||0, LEVELS.length-1)];
       const card= document.createElement('div');
       card.className = 'friend-card';
-      card.innerHTML = `<div class="friend-avatar">${(d.displayName||'?')[0].toUpperCase()}</div><div style="flex:1"><div style="font-weight:700;color:var(--a2)">${d.displayName}</div><div style="font-size:.8rem;color:var(--txt2)">כיתה ${d.grade||'?'} • רמה ${(d.st?.level||0)+1} • ${d.st?.totalSolved||0} תרגילים</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:900;color:var(--a3)">${(d.st?.score||0).toLocaleString()} ⭐</div><button onclick="event.stopPropagation();fbRemoveFriend('${uid}','${d.displayName}')" style="padding:5px 10px;background:rgba(255,71,87,.15);border:1px solid var(--a1);color:var(--a1);border-radius:8px;cursor:pointer;font-size:.75rem;font-family:'Rubik',sans-serif;white-space:nowrap;">הסר</button></div>`;
+      card.innerHTML = `<div class="friend-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="flex:1"><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">כיתה ${d.grade||'?'} • רמה ${(d.st?.level||0)+1} • ${d.st?.totalSolved||0} תרגילים</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:900;color:var(--a3)">${(d.st?.score||0).toLocaleString()} ⭐</div><button data-remove-friend style="padding:5px 10px;background:rgba(255,71,87,.15);border:1px solid var(--a1);color:var(--a1);border-radius:8px;cursor:pointer;font-size:.75rem;font-family:'Rubik',sans-serif;white-space:nowrap;">הסר</button></div>`;
+      card.querySelector("[data-remove-friend]").onclick = event => { event.stopPropagation(); fbRemoveFriend(uid,d.displayName); };
       card.onclick = () => openFriendProfile(d, uid);
       el.appendChild(card);
     } catch(e) {}
@@ -334,15 +340,14 @@ async function renderFriendsList() {
 
 function openFriendProfile(d, uid) {
   const lv = LEVELS[Math.min(d.st?.level||0, LEVELS.length-1)];
-  document.getElementById('fprofileContent').innerHTML = `<div class="profile-avatar">${(d.displayName||'?')[0].toUpperCase()}</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:var(--a2);margin-bottom:4px">${d.displayName}</div><div style="color:var(--txt2);font-size:.9rem;margin-bottom:20px">@${d.username||''} • כיתה ${d.grade||'?'} • ${lv.e} ${lv.n}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%"><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a2)">${(d.st?.score||0).toLocaleString()}</div><div class="profile-stat-lbl">נקודות</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a4)">${(d.st?.level||0)+1}</div><div class="profile-stat-lbl">רמה</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a3)">${d.st?.totalSolved||0}</div><div class="profile-stat-lbl">תרגילים</div></div></div>`;
+  document.getElementById('fprofileContent').innerHTML = `<div class="profile-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:var(--a2);margin-bottom:4px">${profileText(d.displayName)}</div><div style="color:var(--txt2);font-size:.9rem;margin-bottom:20px">@${d.username||''} • כיתה ${d.grade||'?'} • ${lv.e} ${lv.n}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%"><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a2)">${(d.st?.score||0).toLocaleString()}</div><div class="profile-stat-lbl">נקודות</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a4)">${(d.st?.level||0)+1}</div><div class="profile-stat-lbl">רמה</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a3)">${d.st?.totalSolved||0}</div><div class="profile-stat-lbl">תרגילים</div></div></div>`;
   show('fprofile-scr');
 }
 
 // ══ SETTINGS ══
 let gateA, gateB;
 function openSettings() {
-  const uname2    = (window._username||'').toLowerCase();
-  const isSpecial = !!SPECIAL_USERS[uname2];
+  const isSpecial = window.isBrainSparkOwner?.() === true;
   document.getElementById('settingsTopTabs').style.display = isSpecial ? 'flex' : 'none';
 
   const opts = [
@@ -419,6 +424,7 @@ function resetAll() {
 
 // ── Admin Settings ──
 function switchSettingsTab(tab) {
+  if (tab !== 'parents' && !window.isBrainSparkOwner?.()) return;
   const ps = document.getElementById('settingsParentsSection');
   const as = document.getElementById('settingsAdminSection');
   const pb = document.getElementById('parentsTabBtn');

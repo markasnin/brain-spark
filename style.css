@@ -1698,3 +1698,63 @@ html[data-appearance=light] .app-header :is(.language-trigger:hover,.language-co
 html[data-appearance=light] .app-header :is(.language-trigger,.language-options button,.app-logout):focus-visible {
   outline:2px solid #654d75; outline-offset:2px;
 }
+
+/* The illustration sets each game's accent; the reading surfaces follow appearance. */
+html[data-appearance] #minigameScreen .minigame-menu-card,
+html[data-appearance] #minigameScreen .arcade-stage {
+  background:var(--reading-fill); color:var(--reading-ink); border:1px solid var(--reading-line);
+  box-shadow:0 3px 0 color-mix(in srgb,var(--reading-line) 70%,transparent);
+}
+#minigameScreen .arcade-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+html[data-appearance] #minigameScreen .arcade-art {
+  background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--arcade-accent) 35%,transparent),transparent 78%),var(--example-fill);
+  border-color:var(--reading-line);
+}
+html[data-appearance] #minigameScreen .arcade-title,
+html[data-appearance] #minigameScreen .puzzle-prompt {color:var(--reading-ink)}
+html[data-appearance] #minigameScreen .arcade-description {color:var(--reading-muted)}
+#minigameScreen .arcade-play {color:var(--reading-ink);background:var(--example-fill)}
+#minigameScreen .arcade-stage {padding:clamp(14px,3vw,28px)}
+#minigameScreen .puzzle-card {background:var(--example-fill);color:var(--reading-ink);border-color:var(--reading-line)}
+#minigameScreen .puzzle-form input {background:var(--reading-fill);color:var(--reading-ink);border-color:var(--reading-line)}
+#minigameScreen button:focus-visible {outline:3px solid var(--reading-ink);outline-offset:3px}
+.festival .puzzle-card {text-align:center}
+.festival-scene {
+  display:grid; justify-items:center; gap:12px; margin-block:12px 18px; padding:36px 16px 14px;
+  color:#ffedbd; border-radius:16px; background:radial-gradient(ellipse at 50% 100%,#534269,#243750 76%);
+}
+.festival-lights {
+  display:flex;direction:ltr;justify-content:space-between;align-items:end;width:min(82%,320px);
+  border-bottom:6px solid #d5ae6b;border-radius:0 0 14px 14px;height:80px;padding-inline:7px;
+}
+.festival-candle {
+  position:relative;height:48px;width:5%;border-radius:3px 3px 0 0;
+  background:repeating-linear-gradient(155deg,#aabbd9 0 8px,#778bac 9px 12px);
+}
+.festival-candle.helper {height:67px}
+.festival-candle.lit::before {
+  content:'';position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%) rotate(9deg);
+  width:85%;height:17px;border-radius:80% 15% 60% 40%;background:#ffda86;box-shadow:0 0 13px #ffba55aa;
+}
+@media(max-width:960px){#minigameScreen .arcade-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){
+  #minigameScreen .arcade-grid{grid-template-columns:minmax(0,1fr)}
+  #minigameScreen .minigame-menu-card {
+    grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto auto;
+    gap:5px 14px;padding:12px;align-items:center;
+  }
+  #minigameScreen .arcade-art {grid-row:1 / 4;min-height:78px;align-self:stretch}
+  #minigameScreen .arcade-art>span {font-size:2.2rem}
+  #minigameScreen .arcade-play {padding:3px 10px}
+}
+
+/* Keep the original illustrated boards legible on both page backgrounds. */
+html[data-appearance] #minigameScreen .arcade-stage:is(#chefWrap,#dungeonWrap,#rocketWrap,#builderWrap,#fishingGameWrap) {
+  background:linear-gradient(150deg,#30415a,#242e43); color:#edf3fa;
+}
+html[data-appearance] #minigameScreen .arcade-stage:is(#chefWrap,#dungeonWrap,#rocketWrap,#builderWrap,#fishingGameWrap)>div:first-child {
+  color:#eee5fa!important;
+}
+html[data-appearance] #minigameScreen .arcade-stage button[onclick*=".exit("] {color:#d5dfef!important}
+html[data-appearance] #_hp .game-help-panel {background:var(--reading-fill); border:1px solid var(--reading-line)}
+html[data-appearance] #_hp .game-help-panel>div {color:var(--reading-ink)!important}

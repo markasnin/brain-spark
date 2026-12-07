@@ -8,8 +8,57 @@ service cloud.firestore {
     function member(l) { return own(l.parent) || own(l.child); }
     function validGrade(g) { return g in ['א','ב','ג','ד','ה','ו','ז']; }
     match /users/{userId} {
-      allow read: if signed();
-      allow write: if own(userId);
+      function fields() {
+        return ['displayName','username','grade','createdAt','friends','st','cfg','termsAccepted','gender','contactEmail'];
+      }
+      allow get: if own(userId);
+      function validIdentity() {
+        return request.resource.data.get('username','') != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73');
+      }
+      allow create: if own(userId) && validIdentity() && request.resource.data.keys().hasOnly(fields());
+      allow update: if own(userId) && validIdentity()
+        && (resource.data.get('username','') == '' || request.resource.data.username == resource.data.username)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields());
+    }
+    // Exact lookups only. Neither directory can be listed.
+    match /handles/{name} {
+      allow get: if signed();
+      function validHandle() {
+        return own(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid'])
+          && name.matches('[a-z0-9א-ת]{2,120}')
+          && (name != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73'))
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == name;
+      }
+      allow create: if validHandle();
+      allow update: if own(resource.data.uid) && validHandle();
+    }
+    match /publicProfiles/{id} {
+      allow get: if signed();
+      function validPublic(d) {
+        return d.keys().hasOnly(['username','displayName','grade','st'])
+          && d.username.matches('[a-z0-9א-ת]{2,120}')
+          && getAfter(/databases/$(database)/documents/handles/$(d.username)).data.uid == id
+          && d.displayName is string && d.displayName.size() <= 120
+          && (validGrade(d.grade) || d.grade == '')
+          && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor'])
+          && d.st.score is number && d.st.level is int && d.st.level >= 0 && d.st.totalSolved is int
+          && d.st.specialGlowColor.matches('^(#[a-fA-F0-9]{6})?$')
+          && d.st.specialBadgeColor.matches('^(#[a-fA-F0-9]{6})?$');
+      }
+      allow create, update: if own(id) && validPublic(request.resource.data);
+    }
+    match /inviteOwners/{parent} {
+      allow get: if own(parent);
+      allow create: if own(parent) && profile(parent).role == 'parent'
+        && request.resource.data.keys().hasOnly(['code'])
+        && request.resource.data.code.matches('[0-9a-f]{32}')
+        && getAfter(/databases/$(database)/documents/familyInvites/$(request.resource.data.code)).data.parent == parent;
+    }
+    match /familyInvites/{code} {
+      allow get: if signed() && code.matches('[0-9a-f]{32}');
+      allow create: if own(request.resource.data.parent) && profile(request.auth.uid).role == 'parent'
+        && request.resource.data.keys().hasOnly(['parent']) && code.matches('[0-9a-f]{32}')
+        && getAfter(/databases/$(database)/documents/inviteOwners/$(request.auth.uid)).data.code == code;
     }
     match /familyProfiles/{id} {
       allow get: if own(id) || (signed() && link(request.auth.uid + '_' + id).accepted == true);
@@ -17,27 +66,87 @@ service cloud.firestore {
         return (d.role == 'parent' && d.keys().hasOnly(['role'])) ||
           (d.role == 'child' && d.keys().hasOnly(['role','grade']) && validGrade(d.grade));
       }
-      allow create: if own(id) && validProfile(request.resource.data);
+      allow create: if own(id) && validProfile(request.resource.data) && (request.resource.data.role == 'parent' || existsAfter(slotsPath(id)));
       allow update: if own(id)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','grade'])
         && request.resource.data.role in ['parent','child']
         && (request.resource.data.role == 'parent'
           ? (!('grade' in request.resource.data) || validGrade(request.resource.data.grade))
-          : validGrade(request.resource.data.grade));
+          : validGrade(request.resource.data.grade) && existsAfter(slotsPath(id)));
+    }
+    function slotsPath(child) {
+      return /databases/$(database)/documents/familyParentSlots/$(child);
+    }
+    function familyLinkPath(parent,child) {
+      return /databases/$(database)/documents/familyLinks/$(parent + '_' + child);
+    }
+    function slotsAfter(child) { return getAfter(slotsPath(child)).data; }
+    match /familyParentSlots/{child} {
+      allow get: if own(child) || own(resource.data.first) || own(resource.data.second);
+      allow list: if own(resource.data.first) || own(resource.data.second);
+      allow create: if own(child) && (!exists(/databases/$(database)/documents/familyProfiles/$(child)) || profile(child).role == 'parent')
+        && getAfter(/databases/$(database)/documents/familyProfiles/$(child)).data.role == 'child'
+        && request.resource.data.keys().hasOnly(['first','second','approved'])
+        && request.resource.data.first == '' && request.resource.data.second == ''
+        && request.resource.data.approved == false;
+
+      function reserve(old,next) {
+        return own(child) && !next.approved && (
+          (old.first == '' && next.first != '' && next.second == ''
+            && existsAfter(familyLinkPath(next.first,child))) ||
+          (old.first != '' && old.second == '' && next.first == old.first
+            && next.second != '' && next.second != old.first
+            && get(familyLinkPath(old.first,child)).data.accepted == true
+            && existsAfter(familyLinkPath(next.second,child)))
+        );
+      }
+      function release(old,next) {
+        return !next.approved && (
+          (old.second != '' && (own(child) || own(old.second))
+            && next.second == '' && next.first == old.first
+            && !existsAfter(familyLinkPath(old.second,child))) ||
+          (old.first != '' && (own(child) || own(old.first))
+            && next.second == ''
+            && ((old.second == '' || old.approved) && next.first == old.second
+              || (old.second != '' && !old.approved && next.first == '' && !existsAfter(familyLinkPath(old.second,child))))
+            && !existsAfter(familyLinkPath(old.first,child)))
+        );
+      }
+      allow update: if request.resource.data.keys().hasOnly(['first','second','approved'])
+        && request.resource.data.first is string && request.resource.data.second is string
+        && request.resource.data.approved is bool
+        && (reserve(resource.data,request.resource.data) || release(resource.data,request.resource.data)
+          || (own(resource.data.first) && resource.data.second != '' && !resource.data.approved
+            && get(familyLinkPath(resource.data.first,child)).data.accepted == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+            && request.resource.data.approved));
     }
     match /familyLinks/{id} {
       allow read: if member(resource.data);
-      allow create: if own(request.resource.data.child) && request.resource.data.keys().hasOnly(['parent','child','name','accepted'])
+      allow create: if own(request.resource.data.child) && request.resource.data.keys().hasOnly(['parent','child','name','accepted','inviteCode'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.inviteCode.matches('[0-9a-f]{32}')
+        && get(/databases/$(database)/documents/familyInvites/$(request.resource.data.inviteCode)).data.parent == request.resource.data.parent
         && request.resource.data.parent != request.resource.data.child
         && id == request.resource.data.parent + '_' + request.resource.data.child
         && profile(request.resource.data.parent).role == 'parent' && profile(request.resource.data.child).role == 'child'
-        && request.resource.data.accepted == false;
+        && request.resource.data.accepted == false
+        && (slotsAfter(request.resource.data.child).first == request.resource.data.parent
+          || slotsAfter(request.resource.data.child).second == request.resource.data.parent);
       allow update: if own(resource.data.parent) && resource.data.accepted == false
+        && (slotsAfter(resource.data.child).first == resource.data.parent ||
+          (slotsAfter(resource.data.child).second == resource.data.parent && slotsAfter(resource.data.child).approved))
         && request.resource.data.accepted == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted']);
-      allow delete: if member(resource.data);
+      function deletingPendingSecond(d) {
+        let old = get(slotsPath(d.child)).data;
+        return own(old.first) && old.second == d.parent && !old.approved
+          && !existsAfter(familyLinkPath(old.first,d.child));
+      }
+      allow delete: if (member(resource.data) || deletingPendingSecond(resource.data))
+        && slotsAfter(resource.data.child).first != resource.data.parent
+        && slotsAfter(resource.data.child).second != resource.data.parent;
       match /tasks/{taskId} {
-        function authorized() { return signed() && member(link(id)) && link(id).accepted == true; }
+        function authorized() { return signed() && member(link(id)) && link(id).accepted == true && profile(link(id).parent).role == 'parent' && profile(link(id).child).role == 'child'; }
         allow read: if authorized();
         function validTask(d) {
           return d.keys().hasOnly(['parent','child','grade','parts','total','index','correct','answers','created','completed'])
