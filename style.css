@@ -1765,3 +1765,24 @@ html[data-appearance=light] #settings-scr :is(.settings-streak,.settings-managem
 }
 html[data-appearance=light] #settings-scr :is(.settings-streak,.settings-management-grid) .set-label {color:var(--reading-ink)}
 html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {color:var(--reading-muted)}
+
+.skill-picker #practiceChoices {display:block}
+.skill-filters {display:flex;flex-wrap:wrap;gap:6px;margin-block:12px 16px}
+.skill-filters button,.skill-start {font:inherit;font-weight:700;cursor:pointer;padding:8px 15px;border-radius:12px;border:1px solid var(--reading-line);min-height:44px}
+.skill-filters button {background:var(--reading-fill);color:var(--reading-ink)}
+.skill-filters button[aria-pressed=true],.skill-start {background:#385775;color:#fff}
+.skill-list {display:grid;gap:10px}
+.skill-row {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:14px 18px;border:1px solid var(--reading-line);border-radius:15px;background:var(--reading-fill);color:var(--reading-ink)}
+.skill-row[hidden]{display:none}
+.skill-row h2 {font-weight:700;font-family:inherit;font-size:1.08rem;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.skill-snippet {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.skill-row details {grid-column:1/-1;color:var(--reading-muted)}
+.skill-row summary {width:fit-content;cursor:pointer;padding:5px 0;font-weight:600}
+.skill-row details[open] {border-block-start:1px solid var(--reading-line);padding-block-start:6px}
+.skill-row .choice-example {padding-block:8px;font-size:1rem;line-height:1.6}
+@media(max-width:560px){
+ .skill-row {grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:7px 12px}
+ .skill-row>.practice-level {grid-column:1;justify-self:start}
+ .skill-row h2 {grid-column:1;grid-row:2}
+ .skill-start {grid-column:2;grid-row:1/3;padding-inline:10px}
+}
