@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=97";
+import "./family.js?v=99";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -166,7 +166,7 @@ window.fbRegister = async function() {
   if (!displayName || displayName.length < 2) { err.textContent='שם תצוגה חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
   if (!username    || username.length < 2)    { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
   if (role==='child' && !grade)  { err.textContent='בחר כיתה'; err.style.display='block'; return; }
-  if (pass.length < 6) { err.textContent='סיסמה חייבת להיות לפחות 6 תווים'; err.style.display='block'; return; }
+  if (pass.length < 12) { err.textContent='סיסמה חייבת להיות לפחות 12 תווים'; err.style.display='block'; return; }
   if (pass !== pass2)  { err.textContent='הסיסמאות לא תואמות'; err.style.display='block'; return; }
   if (!termsAccepted)  {
     err.textContent='יש לאשר את תנאי השימוש כדי להמשיך'; err.style.display='block';
@@ -295,7 +295,7 @@ window.fbChangePassword = async function() {
   const newPass = document.getElementById('newPass').value;
   const err     = document.getElementById('passErr');
   err.style.display = 'none';
-  if (newPass.length < 6) { err.textContent='סיסמה חדשה לפחות 6 תווים'; err.style.display='block'; return; }
+  if (newPass.length < 12) { err.textContent='סיסמה חדשה לפחות 12 תווים'; err.style.display='block'; return; }
   try {
     const cred = EmailAuthProvider.credential(window._fbUser.email, oldPass);
     await reauthenticateWithCredential(window._fbUser, cred);

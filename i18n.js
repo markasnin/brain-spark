@@ -67,7 +67,7 @@ const uiTranslations = new Map(`
 מייל|Email|Эл. почта|البريد الإلكتروني
 (לא חובה)|(optional)|(необязательно)|(اختياري)
 מומלץ לחבר מייל לשחזור סיסמה בעתיד|Add an email for password recovery|Добавь почту для восстановления пароля|أضف بريدًا إلكترونيًا لاستعادة كلمة المرور
-סיסמה (לפחות 6 תווים)|Password (at least 6 characters)|Пароль (не менее 6 символов)|كلمة المرور (6 أحرف على الأقل)
+סיסמה (לפחות 12 תווים)|Password (at least 12 characters)|Пароль (не менее 12 символов)|كلمة المرور (12 أحرف على الأقل)
 אשר סיסמה|Confirm password|Подтверди пароль|تأكيد كلمة المرور
 אני מסכים/ה ל|I agree to the|Я принимаю|أوافق على
 תנאי השימוש|Terms of Use|Условия использования|شروط الاستخدام
@@ -287,9 +287,10 @@ const translationPatterns = [...normalizedTranslations]
 
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
-const skippedTranslation = 'script, style, .site-credit, .lb-name, .friend-name, .profile-avatar, .question-language, [data-no-translate]';
+const skippedTranslation = 'script, style, .lb-name, .friend-name, .profile-avatar, .question-language, [data-no-translate]';
 let activeLanguage = 'he';
 
+uiTranslations.set('BrainSpark עדיין בגרסת בטא.',['BrainSpark is still in beta.','BrainSpark пока в бета-версии.','ما زال BrainSpark في مرحلة التجربة.','BrainSpark est encore en version bêta.','BrainSpark ще в бета-версії.']);
 uiTranslations.set('קל',['Easy','Легко','سهل','Facile','Легко']);
 uiTranslations.set('בינוני',['Medium','Средне','متوسط','Moyen','Середньо']);
 uiTranslations.set('קשה',['Hard','Сложно','صعب','Difficile','Складно']);

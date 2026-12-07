@@ -22,7 +22,12 @@ window._showHelp = function(elOrMsg) {
   document.body.appendChild(d);
 };
 
+uiTranslations.set('שמונת האורות',['Eight Lights','Восемь огней','ثمانية أنوار','Huit lumières','Вісім вогників']);
+uiTranslations.set('פתרו תרגיל והדליקו נר בכל סיבוב.',['Solve a puzzle to light a Hanukkah candle each round.','Решай задачи и зажигай ханукальные свечи.','حلّ مسألة في كل جولة لتضيء شمعة حانوكا.','Résous un calcul pour allumer une bougie de Hanoucca à chaque tour.','Розв’язуй задачі й запалюй ханукальні свічки.']);
+uiTranslations.set('כל שמונת הנרות דולקים!',['All eight candles are lit!','Все восемь свечей горят!','أضأت الشمعات الثماني!','Les huit bougies sont allumées !','Усі вісім свічок горять!']);
+
 const arcadeGames = [
+    {id:'lights', name:'שמונת האורות', emoji:'🕎', color:'#d5a74e', desc:'פתרו תרגיל והדליקו נר בכל סיבוב.'},
     {
       id:'fishing', name:'דיג מתמטי', emoji:'🎣',
       color:'#1982c4',
@@ -59,7 +64,7 @@ const arcadeGames = [
 
 
 const arcadeLaunchers = {
-  fishing:'FishingGame', dungeon:'DungeonGame', rocket:'RocketGame', chef:'ChefGame',
+  lights:'HanukkahGame', fishing:'FishingGame', dungeon:'DungeonGame', rocket:'RocketGame', chef:'ChefGame',
   builder:'BuilderGame', trail:'TrailGame', vault:'VaultGame',
 };
 
@@ -86,4 +91,45 @@ window.openMinigames = function () {
     card.addEventListener('click',()=>window._launchGame(card.dataset.game));
   }
   screen.querySelector('[data-arcade-home]').addEventListener('click',()=>show('home'));
+};
+
+window.HanukkahGame = {
+  open() {
+    let lit = 0;
+    const screen = document.getElementById('minigameScreen');
+    show('minigameScreen');
+    function render() {
+      const done = lit === 8;
+      const question = done ? null : minigameQuestion(lit < 3 ? 'easy' : lit < 6 ? 'medium' : 'hard');
+      const candles = Array.from({length:9},(_,i)=>{
+        const helper = i === 4;
+        const on = helper || (i < 4 ? i : i - 1) >= 8 - lit;
+        return `<i class="festival-candle ${helper?'helper':''} ${on?'lit':''}"></i>`;
+      }).join('');
+      screen.innerHTML = `<section class="arcade-stage festival">
+        <header class="arcade-heading"><h1>שמונת האורות</h1><button class="back" data-menu>← מיני-משחקים</button></header>
+        <div class="festival-scene"><div class="festival-lights" aria-hidden="true">${candles}</div>
+          <output dir="ltr" aria-live="polite">${lit} / 8</output></div>
+        <div class="puzzle-card">${done ? '<h2>כל שמונת הנרות דולקים!</h2><button class="auth-btn" data-replay>שחק שוב</button>' :
+        `<p>פתרו תרגיל והדליקו נר בכל סיבוב.</p><div class="puzzle-prompt" dir="${question.dir||'auto'}">${questionPrompt(question)}</div>
+        <form class="puzzle-form"><input dir="ltr" aria-label="תשובה" inputmode="${question.fraction?'text':'decimal'}" maxlength="32" required><button class="auth-btn">בדוק</button></form>
+        <output aria-live="polite"></output>`}</div></section>`;
+      screen.querySelector('[data-menu]').onclick = window.openMinigames;
+      if (done) screen.querySelector('[data-replay]').onclick = () => window.HanukkahGame.open();
+      else screen.querySelector('form').onsubmit = event => {
+        event.preventDefault();
+        const input = event.currentTarget.querySelector('input');
+        if (numericAnswer(input.value,question.fraction) !== question.answer) {
+          screen.querySelector('.puzzle-card output').textContent = interfaceText('לא נכון, נסה שוב');
+          input.select();
+          return;
+        }
+        lit++;
+        render();
+        screen.querySelector('input,[data-replay]')?.focus({preventScroll:true});
+      };
+      localizeSubtree(screen);
+    }
+    render();
+  }
 };

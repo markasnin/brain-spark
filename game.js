@@ -271,69 +271,13 @@ function submitAns() {
   }
 }
 
-async function showWordFb(writtenText, q) {
-  const example = q.exampleAnswer || `${q.answer}`;
-
-  // Show loading state while AI grades
-  showFb('ok', `🎉 נכון! בודק את המשפט שלך...`, `<div class="ai-loading">🤖 <span class="ai-dots">מעריך</span></div>`);
-
-  try {
-    const prompt = `אתה מורה מתמטיקה ישראלי המעריך משפט תשובה של תלמיד.
-
-שאלה: "${q.text}"
-התשובה הנכונה (מספר): ${q.answer}
-משפט התשובה של התלמיד: "${writtenText}"
-דוגמה למשפט מושלם: "${example}"
-
-העריך את משפט התשובה של התלמיד. תן ציון מ-0 עד 100 ופידבק קצר בעברית.
-קריטריונים לציון:
-- האם המספר הנכון (${q.answer}) מופיע? (40 נקודות)
-- האם המשפט עונה על השאלה בצורה הגיונית ומובנת? (30 נקודות)
-- האם המשפט שלם ומנוסח בצורה ברורה? (20 נקודות)
-- האם יש נקודה או סימן פיסוק בסוף? (10 נקודות)
-
-ענה אך ורק ב-JSON תקני, ללא טקסט נוסף, ללא backticks:
-{"score":NUMBER,"praises":["שבח1","שבח2"],"issues":["בעיה1"],"oneLiner":"משפט פידבק אחד קצר"}`;
-
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 400,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const data = await resp.json();
-    const raw = data.content?.find(b => b.type === 'text')?.text || '{}';
-    const clean = raw.replace(/```json|```/g, '').trim();
-    const res = JSON.parse(clean);
-
-    const score = Math.min(Math.max(parseInt(res.score) || 0, 0), 100);
-    const praises = res.praises || [];
-    const issues = res.issues || [];
-    const oneLiner = res.oneLiner || '';
-    const barColor = score>=80 ? 'var(--a3)' : score>=50 ? 'var(--a2)' : 'var(--a1)';
-    const qualityBar = `<div class="quality-bar"><div class="quality-label"><span>איכות משפט</span><span style="color:${barColor}">${score}/100</span></div><div class="quality-outer"><div class="quality-inner" style="width:${score}%;background:${barColor}"></div></div></div>`;
-
-    let body = '';
-    if (praises.length) body += praises.map(p=>`✅ ${p}`).join('<br>') + '<br>';
-    if (issues.length)  body += issues.map(i=>`⚠️ ${i}`).join('<br>') + '<br>';
-    if (score < 80 && example) body += `<br>🌟 דוגמה: "${example}"`;
-    body += qualityBar;
-    if (oneLiner) body += `<br><span style="color:var(--txt2);font-size:.8rem">🤖 ${oneLiner}</span>`;
-
-    const title = score>=80 ? `🌟 מצוין! חישוב + משפט מושלם!`
-                : score>=50 ? `✅ נכון! המשפט יכול להיות טוב יותר`
-                :             `✅ נכון! אבל כדאי לשפר את המשפט`;
-    showFb('ok', title, body);
-
-  } catch(e) {
-    // Fallback to simple check if AI fails
-    const hasAnswer = writtenText.includes(String(q.answer));
-    showFb('ok', `🎉 נכון! (${q.answer})`,
-      `${hasAnswer ? '✅ המשפט כולל את המספר הנכון' : `⚠️ כדאי לכלול את המספר ${q.answer} במשפט`}<br><br>🌟 דוגמה: "${example}"`);
-  }
+function showWordFb(writtenText, q) {
+  // Sentence practice stays on this device. The numeric exercise was already checked.
+  const numbers = writtenText.match(/[-−]?\d+(?:[.,]\d+)?/gu) || [];
+  const includesAnswer = numbers.some(token => Number(token.replace('−','-').replace(',','.')) === q.answer);
+  const tip = includesAnswer ? '✅ המשפט כולל את המספר הנכון' : `⚠️ כדאי לכלול את המספר ${q.answer} במשפט`;
+  const example = profileText(q.exampleAnswer || String(q.answer));
+  showFb('ok', `🎉 נכון! (${q.answer})`, `${tip}<br><br>🌟 דוגמה: "${example}"`);
 }
 
 function worksheetAnswerLabel(q){
