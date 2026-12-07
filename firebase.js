@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=98";
+import "./family.js?v=99";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -355,19 +355,6 @@ window.fbChangeDisplayName = async function() {
   window.fbSave();
   updateHome();
   showToast('✅ שם עודכן!');
-};
-
-// ── CHANGE GRADE ──
-window.fbChangeGrade = async function() {
-  const grade = document.getElementById('setGrade').value;
-  if (!grade) return;
-  if (!confirm(`לעבור לכיתה ${grade}? זה ישנה את רמת השאלות!`)) return;
-  await window.familyAccounts.syncGrade(grade);
-  window._grade = grade;
-  window.fbSave();
-  await loadGradeConfig(grade);
-  updateHome();
-  showToast(`✅ עברת לכיתה ${grade}!`);
 };
 
 // ── SAVE PROFILE SETTINGS (email + gender) ──

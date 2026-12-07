@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=98';
+import qrcode from './qrcode.js?v=99';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -324,7 +324,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=98');
+   await import('./jsQR.js?v=99');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -604,7 +604,18 @@ function play(t){
 window.addEventListener('hashchange',()=>{
  if(document.querySelector('#home.on,#familyScreen.on') && !active)openPendingInvite();
 });
-window.familyAccounts={openPendingInvite,init,open,reset,isParent:()=>role==='parent',parentHomeOnly,syncGrade:async grade=>{
+window.familyAccounts={openPendingInvite,init,open,reset,isParent:()=>role==='parent',parentHomeOnly,savePracticeSettings:async (settings,grade)=>{
+ const account=window._fbUser?.uid;
+ if(!account || uid!==account)throw Error('Account unavailable');
+ const batch=writeBatch(db());
+ const changes={cfg:settings};
+ if(grade){
+   changes.grade=grade;
+   if(role==='child')batch.update(profile(account),{grade});
+ }
+ batch.set(doc(db(),'users',account),changes,{merge:true});
+ await batch.commit();
+},syncGrade:async grade=>{
  if(role!=='child')return;
  const batch=writeBatch(db());
  batch.update(profile(uid),{grade});batch.set(doc(db(),'users',uid),{grade},{merge:true});

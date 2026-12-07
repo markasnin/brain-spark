@@ -146,7 +146,7 @@ function updateHome() {
   loadMiniLeaderboard();
 
   const dn = document.getElementById('newDisplayName'); if (dn) dn.placeholder = playerDisplayName;
-  if (window._grade) selectSetGrade(window._grade);
+
   if(document.getElementById('home').classList.contains('on'))window.familyAccounts?.openPendingInvite();
 }
 
@@ -392,21 +392,41 @@ function checkGate() {
   }
 }
 
-function saveSettings() {
-  cfg.ptsEasy      = parseInt(document.getElementById('setPtsEasy').value)      || 5;
-  cfg.ptsMed       = parseInt(document.getElementById('setPtsMed').value)       || 10;
-  cfg.ptsHard      = parseInt(document.getElementById('setPtsHard').value)      || 18;
-  cfg.ptsWordBonus = parseInt(document.getElementById('setPtsWordBonus').value) || 8;
-  cfg.ptsWrong     = parseInt(document.getElementById('setPtsWrong').value)     || 1;
-  cfg.ptsHint      = parseInt(document.getElementById('setPtsHint').value)      || 2;
-  cfg.maxAttempts  = parseInt(document.getElementById('setMaxAttempts').value)  || 3;
-  cfg.hintTime     = parseInt(document.getElementById('setHintTime').value)     || 180;
-  cfg.streakBonus3 = parseInt(document.getElementById('setStreakBonus3').value) || 5;
-  cfg.streakBonus5 = parseInt(document.getElementById('setStreakBonus5').value) || 10;
-  cfg.streakBonus10= parseInt(document.getElementById('setStreakBonus10').value)|| 20;
-  save();
-  showToast('💾 הגדרות נשמרו!');
-  show('home');
+async function saveSettings() {
+  const button = document.getElementById('savePracticeSettings');
+  if (button.disabled) return;
+  const account = window._fbUser?.uid;
+  const selected = document.getElementById('setGrade').value;
+  const grade = selected && selected !== window._grade ? selected : null;
+  const next = {...cfg};
+  next.ptsEasy      = parseInt(document.getElementById('setPtsEasy').value)      || 5;
+  next.ptsMed       = parseInt(document.getElementById('setPtsMed').value)       || 10;
+  next.ptsHard      = parseInt(document.getElementById('setPtsHard').value)      || 18;
+  next.ptsWordBonus = parseInt(document.getElementById('setPtsWordBonus').value) || 8;
+  next.ptsWrong     = parseInt(document.getElementById('setPtsWrong').value)     || 1;
+  next.ptsHint      = parseInt(document.getElementById('setPtsHint').value)      || 2;
+  next.maxAttempts  = parseInt(document.getElementById('setMaxAttempts').value)  || 3;
+  next.hintTime     = parseInt(document.getElementById('setHintTime').value)     || 180;
+  next.streakBonus3 = parseInt(document.getElementById('setStreakBonus3').value) || 5;
+  next.streakBonus5 = parseInt(document.getElementById('setStreakBonus5').value) || 10;
+  next.streakBonus10= parseInt(document.getElementById('setStreakBonus10').value)|| 20;
+  button.disabled = true;
+  try {
+    await window.familyAccounts.savePracticeSettings(next,grade);
+    if (window._fbUser?.uid !== account) return;
+    Object.assign(cfg,next);
+    if (grade) {
+      window._grade = grade;
+      await loadGradeConfig(grade);
+    }
+    save();
+    showToast('💾 הגדרות נשמרו!');
+    show('home');
+  } catch {
+    showToast(interfaceText('שגיאה בשמירה'));
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function clearHistory() {

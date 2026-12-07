@@ -1758,3 +1758,10 @@ html[data-appearance] #minigameScreen .arcade-stage:is(#chefWrap,#dungeonWrap,#r
 html[data-appearance] #minigameScreen .arcade-stage button[onclick*=".exit("] {color:#d5dfef!important}
 html[data-appearance] #_hp .game-help-panel {background:var(--reading-fill); border:1px solid var(--reading-line)}
 html[data-appearance] #_hp .game-help-panel>div {color:var(--reading-ink)!important}
+
+.site-credit .beta-note {margin:0 0 .35rem;letter-spacing:normal;font-weight:600}
+html[data-appearance=light] #settings-scr :is(.settings-streak,.settings-management-grid) .set-row {
+  background:var(--example-fill);border-color:var(--reading-line);
+}
+html[data-appearance=light] #settings-scr :is(.settings-streak,.settings-management-grid) .set-label {color:var(--reading-ink)}
+html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {color:var(--reading-muted)}
