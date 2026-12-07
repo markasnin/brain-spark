@@ -134,9 +134,11 @@ function genVariedQ(cat, diff, previous, make) {
   const fingerprint = q => JSON.stringify([q.text,q.answer,q.visual||q.shapeHtml||null]);
   const seen = new Set(recent.map(fingerprint));
   let best, bestCost = Infinity;
-  for (let attempt=0;attempt<7;attempt++) {
+  for (let attempt=0;attempt<18;attempt++) {
     const q = make ? make() : genQ(cat,diff);
-    const cost = (counts.get(key(q)) || 0) + (seen.has(fingerprint(q))?100:0);
+    const lastMatch = recent.findLastIndex(item=>key(item)===key(q));
+    const recency = lastMatch<0 ? 0 : 1/(recent.length-lastMatch);
+    const cost = recency + (counts.get(key(q)) || 0) + (seen.has(fingerprint(q))?100:0);
     if (cost < bestCost) { best=q; bestCost=cost; }
     if (cost === 0) break;
   }

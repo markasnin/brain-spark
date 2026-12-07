@@ -83,7 +83,7 @@ function missingOps(grade) {
   return grade==='א'?['add','sub']:operations;
 }
 
-function practiceChoices(grade,cat,expanded=true) {
+function practiceChoices(grade,cat,expanded=3) {
   if (worksheetGrades[grade]) {
     const choices=worksheetChoices(grade,cat,expanded);
     if(choices.length>1) choices.push({label:'תרגול משולב',diff:'mix'});
@@ -145,7 +145,7 @@ function practiceChoices(grade,cat,expanded=true) {
     choices.push({key:"v"+i,diff,label:names[cat]?.[i],make:()=>makeQuestionVariant(grade,cat,diff,i)});
   });
   choices.push({diff:'mix',label:'תרגול משולב'});
-  return expanded ? expandedChoices(choices,grade,cat) : choices;
+  return expanded ? expandedChoices(choices,grade,cat,expanded) : choices;
 }
 
 function practiceLevelBadge(diff) {

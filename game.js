@@ -58,10 +58,14 @@ function openCat(cat) {
   show('diff-scr');
 }
 
+const recentPracticePools = new Map();
 function startCat(diff,make) {
   qs.practiceGenerator=make;
   qs.diff=diff; qs.isDaily=false; qs.isExam=false; qs.isMistakes=false;
-  qs.pool=genPool(qs.cat,diff,10,[],make); qs.idx=0; show('q-scr'); loadQ(qs.pool[0]);
+  const poolKey = [window.GRADE_CONFIG?.gradeId,qs.cat,diff].join('/');
+  const recent = recentPracticePools.get(poolKey) || [];
+  qs.pool=genPool(qs.cat,diff,10,recent,make);
+  recentPracticePools.set(poolKey,[...recent,...qs.pool].slice(-24)); qs.idx=0; show('q-scr'); loadQ(qs.pool[0]);
 }
 
 // ── Load question ──

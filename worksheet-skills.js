@@ -485,7 +485,7 @@ for(const row of Object.values(worksheetTitles)){
   const [he,...others]=row.split('|'); uiTranslations.set(he,others);
 }
 
-function worksheetChoices(grade,cat,expanded=true){
+function worksheetChoices(grade,cat,expanded=3){
   const keys=worksheetGrades[grade]?.[cat];
   if(!keys)return [];
   const choices=[];
@@ -518,7 +518,7 @@ function worksheetChoices(grade,cat,expanded=true){
     if(source?.[1]==='v') make=()=>makeQuestionVariant(grade,cat,diff,Number(source[2]));
     choices.push({key,label,limit:band?(key==='names20'?'11–20':('1–'+band[2])):undefined,diff,make});
   }
-  return expanded ? expandedChoices(choices,grade,cat) : choices;
+  return expanded ? expandedChoices(choices,grade,cat,expanded) : choices;
 }
 
 function worksheetQuestion(grade,cat,diff){
