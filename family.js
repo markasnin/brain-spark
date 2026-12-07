@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=96';
+import qrcode from './qrcode.js?v=97';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -272,7 +272,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=96');
+   await import('./jsQR.js?v=97');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -417,7 +417,7 @@ async function editor(link){
  builder.append(action(label('add'),()=>{
    const n=Number(count.value);
    if(!Number.isInteger(n)||n<1||parts.reduce((sum,p)=>sum+p.count,n)>100){showToast(label('limit'));return;}
-   parts.push({bank:4,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
+   parts.push({bank:5,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
  }),draft,action(label('send'),async()=>{
    if(!parts.length){showToast(label('limit'));return;}
    const total=parts.reduce((sum,p)=>sum+p.count,0);

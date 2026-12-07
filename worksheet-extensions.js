@@ -235,7 +235,136 @@ function worksheetPair(grade,cat,diff,make){
   }
   return first;
 }
-function expandSkillQuestion(grade,cat,diff,key,make,edition=4){
+// Sources by grade: miluli-a-2-1, miluli-comparison-2-2, two-step-miluli-3,
+// miluliot3-4, Multi-step-miluli-questions-5-2, percentage-miluli-6-2,
+// and grade 7 monthly worksheet 5 (weighted scores).
+const situationSets = {
+  'א': {
+    tracks:["word:v0","word:v1"], values:n=>[n+1+n%3,n],
+    stem:"בבוקר היו בחנות @ עפיפונים. נמכרו # מהם.|A shop had @ kites this morning. It sold # of them.|Утром в магазине было @ воздушных змеев. Продали #.|كان في المتجر @ طائرات ورقية صباحًا. بيع منها #.|Ce matin, le magasin avait @ cerfs-volants. Il en a vendu #.|Уранці в магазині було @ повітряних зміїв. Продали #.",
+    tasks:[
+      ['tokenShop-left',(a,b)=>a-b,"כמה עפיפונים נשארו?|How many kites are left?|Сколько змеев осталось?|كم طائرة بقيت؟|Combien de cerfs-volants reste-t-il ?|Скільки зміїв залишилося?"],
+      ['tokenShop-delivery',(a,b)=>a-b+3,"הגיעו עוד שלושה עפיפונים. כמה יש עכשיו?|Three more kites arrive. How many are there now?|Привезли ещё три змея. Сколько их теперь?|وصلت ثلاث طائرات أخرى. كم أصبح عددها؟|Trois autres arrivent. Combien y en a-t-il maintenant ?|Привезли ще три змії. Скільки їх тепер?"],
+      ['tokenShop-restore',(a,b)=>b,"כמה עפיפונים צריך להביא כדי שיהיו שוב כמו בבוקר?|How many new kites would bring the shop back to its morning total?|Сколько змеев нужно привезти, чтобы их стало столько же, сколько утром?|كم طائرة نضيف ليعود العدد كما كان صباحًا؟|Combien faut-il en apporter pour retrouver le nombre du matin ?|Скільки зміїв треба привезти, щоб їх стало стільки ж, як уранці?"],
+    ]
+  },
+  'ב': {
+    tracks:["word:compareStory","word:v0"], values:n=>[3*n,n+1],
+    stem:"באוסף של נטע @ בולים. לאמיר יש # בולים פחות.|Neta has @ stamps. Amir has # fewer stamps than Neta.|У Неты @ марок. У Амира на # меньше.|لدى نيتا @ طابعًا. لدى أمير أقل منها بمقدار # طوابع.|Neta a @ timbres. Amir en a # de moins qu’elle.|У Нети @ марок. В Аміра на # менше.",
+    tasks:[
+      ['stamps-collection',(a,b)=>a-b,"כמה בולים יש לאמיר?|How many stamps does Amir have?|Сколько марок у Амира?|كم طابعًا لدى أمير؟|Combien de timbres a Amir ?|Скільки марок в Аміра?"],
+      ['stamps-together',(a,b)=>2*a-b,"כמה בולים יש לשניהם יחד?|How many stamps do they have altogether?|Сколько марок у них вместе?|كم طابعًا لديهما معًا؟|Combien de timbres ont-ils en tout ?|Скільки марок у них разом?"],
+      ['stamps-overtake',(a,b)=>b+1,"כמה בולים צריך אמיר לקבל כדי שיהיה לו בול אחד יותר מלנטע?|How many stamps must Amir get to have one more than Neta?|Сколько марок нужно получить Амиру, чтобы у него стало на одну больше, чем у Неты?|كم طابعًا يحتاج أمير ليصبح لديه طابع واحد أكثر من نيتا؟|Combien de timbres faut-il donner à Amir pour qu’il en ait un de plus que Neta ?|Скільки марок має отримати Амір, щоб їх стало на одну більше, ніж у Нети?"],
+    ]
+  },
+  'ג': {
+    tracks:["word:c1","word:c2"], values:n=>[2*n+4,3*n+5],
+    stem:"כריך עולה @ שקלים ומיץ עולה # שקלים.|A sandwich costs @ shekels and a juice costs # shekels.|Бутерброд стоит @ шекелей, сок — # шекелей.|ثمن شطيرة @ شواكل وثمن عصير # شواكل.|Un sandwich coûte @ shekels et un jus coûte # shekels.|Бутерброд коштує @ шекелів, сік — # шекелів.",
+    tasks:[
+      ['cafe-change',(a,b)=>100-a-b,"שילמת 100 שקלים עבור כריך ומיץ. כמה שקלים תקבלו כעודף?|You pay 100 shekels for one of each. How many shekels change do you get?|За бутерброд и сок дали 100 шекелей. Сколько шекелей сдачи получишь?|دفعت 100 شيكل مقابل شطيرة وعصير. كم شيكلًا تسترد؟|Tu donnes 100 shekels pour un sandwich et un jus. Combien te rend-on ?|За бутерброд і сік дали 100 шекелів. Скільки шекелів решти отримаєш?"],
+      ['cafe-picnic',(a,b)=>2*a+b,"כמה שקלים יעלו שני כריכים ומיץ אחד?|How many shekels will two sandwiches and one juice cost?|Сколько шекелей стоят два бутерброда и один сок?|كم شيكلًا تدفع لقاء شطيرتين وعصير واحد؟|Combien coûtent deux sandwichs et un jus en shekels ?|Скільки шекелів коштують два бутерброди й один сік?"],
+      ['cafe-swap',(a,b)=>b-a,"החלפת כריך אחד במיץ. בכמה שקלים התייקרה ההזמנה?|You swap one sandwich for a juice. By how many shekels does the price go up?|Один бутерброд заменили соком. На сколько шекелей подорожал заказ?|استبدلت شطيرة بعصير. بكم شيكل زاد السعر؟|Tu remplaces un sandwich par un jus. De combien de shekels le prix augmente-t-il ?|Один бутерброд замінили соком. На скільки шекелів подорожчало замовлення?"],
+    ]
+  },
+  'ד': {
+    tracks:["word:c0","word:c2"], values:n=>[100*n,10*(n+1)],
+    stem:"במטע @ עצים. בכל חורף נוטעים עוד # עצים.|An orchard has @ trees. Each winter another # trees are planted.|В саду @ деревьев. Каждую зиму сажают ещё # деревьев.|في البستان @ شجرة. في كل شتاء تُزرع # شجرة أخرى.|Un verger compte @ arbres. Chaque hiver on en plante # de plus.|У саду @ дерев. Щозими садять ще # дерев.",
+    tasks:[
+      ['orchard-forecast',(a,b)=>a+3*b,"כמה עצים יהיו אחרי שלושה חורפים?|How many trees will there be after three winters?|Сколько деревьев будет через три зимы?|كم شجرة ستكون بعد ثلاثة فصول شتاء؟|Combien y aura-t-il d’arbres après trois hivers ?|Скільки дерев буде після трьох зим?"],
+      ['orchard-pause',(a,b)=>a+2*b,"במשך שלושה חורפים נטעו כרגיל מלבד חורף אחד שבו לא נטעו כלל. כמה עצים יש בסוף?|Over three winters, planting stopped for one winter. How many trees are there at the end?|За три зимы одну зиму пропустили. Сколько деревьев стало в конце?|خلال ثلاثة فصول شتاء توقفت الزراعة شتاءً واحدًا. كم شجرة بقيت في النهاية؟|Pendant trois hivers, on saute un hiver de plantation. Combien y a-t-il d’arbres à la fin ?|За три зими одну зиму пропустили. Скільки дерев стало наприкінці?"],
+      ['orchard-gain',(a,b)=>4*b,"בכמה יגדל מספר העצים בארבעה חורפים?|By how many trees will the orchard grow in four winters?|На сколько деревьев увеличится сад за четыре зимы?|بكم شجرة يزيد عدد الأشجار خلال أربعة فصول شتاء؟|De combien d’arbres le verger grandira-t-il en quatre hivers ?|На скільки дерев збільшиться сад за чотири зими?"],
+    ]
+  },
+  'ה': {
+    tracks:["word:c2"], values:n=>[2*n+2,n%3+2],
+    stem:"בהופעה השנייה נמכרו @ כרטיסים. בהופעה הראשונה נמכרו # כרטיסים יותר מבשנייה, ובשלישית נמכרו פי שניים מבשנייה.|The second concert sold @ tickets. The first sold # more than the second. The third sold twice as many as the second.|На второй концерт продали @ билетов. На первый — на # больше, чем на второй, а на третий — вдвое больше, чем на второй.|بيع للحفل الثاني @ تذكرة. بيع للأول أكثر منه بمقدار # تذاكر، وللثالث ضعف عدد تذاكر الثاني.|Le deuxième concert a vendu @ billets. Le premier en a vendu # de plus que le deuxième, et le troisième deux fois autant que le deuxième.|На другий концерт продали @ квитків. На перший — на # більше, ніж на другий, а на третій — удвічі більше, ніж на другий.",
+    tasks:[
+      ['concert-all',(a,b)=>4*a+b,"כמה כרטיסים נמכרו בשלוש ההופעות יחד?|How many tickets were sold across all three concerts?|Сколько билетов продали на все три концерта?|كم تذكرة بيعت للحفلات الثلاث معًا؟|Combien de billets ont été vendus en tout ?|Скільки квитків продали на всі три концерти?"],
+      ['concert-gap',(a,b)=>a-b,"בכמה כרטיסים עלתה ההופעה השלישית על הראשונה?|How many more tickets did the third concert sell than the first?|На сколько больше билетов продали на третий концерт, чем на первый?|بكم تذكرة تجاوز الحفل الثالث الأول؟|Combien de billets de plus a-t-on vendus pour le troisième que pour le premier ?|На скільки більше квитків продали на третій концерт, ніж на перший?"],
+      ['concert-doubleBill',(a,b)=>3*a+b,"כמה כרטיסים נמכרו בהופעה הראשונה ובשלישית יחד?|How many tickets did the first and third concerts sell together?|Сколько билетов продали на первый и третий концерты вместе?|كم تذكرة بيعت للحفلين الأول والثالث معًا؟|Combien de billets ont été vendus pour le premier et le troisième réunis ?|Скільки квитків продали разом на перший і третій концерти?"],
+    ]
+  },
+  'ו': {
+    tracks:["word:c0","percent:c0","percent:c1"], values:n=>[20*n,(n%3+1)*2*n],
+    stem:"בסקר השתתפו @ ילדים. # בחרו בשחייה, וכל השאר בחרו בכדורגל.|A poll had @ voters. Exactly # chose swimming and everyone else chose football.|В опросе участвовали @ детей. Плавание выбрали #, остальные — футбол.|شارك @ طفلًا في استطلاع. اختار # السباحة واختار الباقون كرة القدم.|Un sondage a réuni @ enfants. Parmi eux, # ont choisi la natation et les autres le football.|В опитуванні взяли участь @ дітей. Плавання обрали #, решта — футбол.",
+    tasks:[
+      ['poll-share',(a,b)=>100*b/a,"כמה אחוזים בחרו בשחייה?|What percentage chose swimming?|Сколько процентов выбрали плавание?|ما النسبة المئوية لمن اختاروا السباحة؟|Quel pourcentage a choisi la natation ?|Скільки відсотків обрали плавання?"],
+      ['poll-other',(a,b)=>100*(a-b)/a,"כמה אחוזים בחרו בכדורגל?|What percentage chose football?|Сколько процентов выбрали футбол?|ما النسبة المئوية لمن اختاروا كرة القدم؟|Quel pourcentage a choisi le football ?|Скільки відсотків обрали футбол?"],
+      ['poll-switch',(a,b)=>a/2-b,"כמה ילדים צריכים לעבור מכדורגל לשחייה כדי שמחצית מהילדים יבחרו בשחייה?|How many voters must switch from football to swimming for half to choose swimming?|Сколько детей должны сменить футбол на плавание, чтобы плавание выбрала половина?|كم طفلًا يجب أن يغيّر اختياره من كرة القدم إلى السباحة حتى يختار نصف الأطفال السباحة؟|Combien d’enfants doivent passer du football à la natation pour que la moitié choisisse la natation ?|Скільки дітей мають змінити футбол на плавання, щоб плавання обрала половина?"],
+    ]
+  },
+  'ז': {
+    tracks:["algebra:c0"], values:n=>[n+2,n%3+2],
+    stem:"במשחק מחזור מקבלים @ נקודות על כל בקבוק ו־# נקודות על כל פחית.|A recycling game awards @ points per bottle and # points per can.|В игре за бутылку дают @ очков, за банку — #.|في لعبة تدوير تحصل على @ نقاط لكل زجاجة و# نقاط لكل علبة.|Un jeu de recyclage rapporte @ points par bouteille et # par canette.|У грі за пляшку дають @ очок, а за бляшанку — #.",
+    tasks:[
+      ['recycling-score',(a,b)=>3*a+2*b,"מה הניקוד עבור שלושה בקבוקים ושתי פחיות?|What is the score for three bottles and two cans?|Сколько очков дадут за три бутылки и две банки?|ما مجموع نقاط ثلاث زجاجات وعلبتين؟|Quel est le score pour trois bouteilles et deux canettes ?|Скільки очок дадуть за три пляшки і дві бляшанки?"],
+      ['recycling-trade',(a,b)=>2*a-b,"החלפת פחית אחת בשני בקבוקים. בכמה נקודות גדל הניקוד?|Replace one can with two bottles. By how many points does the score increase?|Одну банку заменили двумя бутылками. На сколько очков вырос результат?|استبدلت علبة واحدة بزجاجتين. بكم نقطة زاد المجموع؟|Tu remplaces une canette par deux bouteilles. De combien de points le score augmente-t-il ?|Одну бляшанку замінили двома пляшками. На скільки очок зріс результат?"],
+      ['recycling-pair',(a,b)=>a+b,"אוספים מספר שווה של בקבוקים ופחיות. בביטוי לניקוד הכולל, מה המקדם של מספר הזוגות?|Collect equal numbers of bottles and cans. In the expression for the total score, what is the coefficient of the number of pairs?|Бутылок и банок поровну. Каков коэффициент при числе пар в выражении для суммы очков?|جمعت أعدادًا متساوية من الزجاجات والعلب. ما معامل عدد الأزواج في عبارة مجموع النقاط؟|Tu as autant de bouteilles que de canettes. Quel est le coefficient du nombre de paires dans l’expression du score ?|Пляшок і бляшанок порівну. Який коефіцієнт при кількості пар у виразі для суми очок?"],
+    ]
+  },
+};
+function situationQuestion(grade,cat,diff,set){
+  const [a,b]=set.values(rnd(2,grade==='א'?6:9));
+  const [id,solve,copy]=pick(set.tasks);
+  const endings=copy.split('|');
+  const texts=set.stem.split('|').map((stem,i)=>{
+    const text=(stem+' '+endings[i]).replaceAll('@',a).replaceAll('#',b);
+    return i===2||i===5?inflectStoryCounts(text,i===2?'ru':'uk'):text;
+  });
+  return {type:'num',grade,cat,diff,dir:'auto',text:texts[0],localized:texts.slice(1,4),
+    extraLocalizations:{fr:texts[4],uk:texts[5]},answer:solve(a,b),pts:ptsForQ(cat,diff),
+    hint:{type:'text',msg:variantHint[0]},variantKey:'story:'+id};
+}
+// Number-chart steps, place-value decompositions, fraction equivalences and
+// calculation chains follow the corresponding worksheet tracks.
+const worksheetChains = {
+  'place:sequence':(a,b)=>[[a+6,a+4,a+2,"▲"].join(" , "),a],
+  'place:board20':(a,b)=>[`${a} + 10 = ▲`,a+10],
+  'place:board50':(a,b)=>[`${a+30} − 10 − 10 = ▲`,a+10],
+  'place:board100':(a,b)=>[`${a+70} − 10 + 1 = ▲`,a+61],
+  'place:digit':(a,b)=>[`${a*100+b*10+a} = ${a} × 100 + ▲ × 10 + ${a}`,b],
+  'add:hundreds':(a,b)=>[`${a*100} + 100 + 100 = ▲`,a*100+200],
+  'sub:hundreds':(a,b)=>[`${(a+2)*100} − 100 − 100 = ▲`,a*100],
+  'mul:distribute':(a,b)=>[`${a} × 19 = ${a} × 20 − ▲`,a],
+  'mul:shift':(a,b)=>[`${a} × 10 × 10 = ▲`,a*100],
+  'div:remainder':(a,b)=>[`${b*(a+1)-1} = ${a} × ${b} + ▲`,b-1],
+  'order:power':(a,b)=>[`${a}² + ${a}² = ▲`,2*a*a],
+  'fractions:common':(a,b)=>[`1/${a} = ▲/${a*b}`,b],
+  'fractions:fractionSum':(a,b)=>[`1/${a} + ${b}/${a} + 1/${a} = ▲/${a}`,b+2],
+  'fractions:fractionDifference':(a,b)=>[`1 − 1/${a} = ▲/${a}`,a-1],
+  'fractions:wholeTimes':(a,b)=>[`${a*b} × 1/${b} + 1 = ▲`,a+1],
+  'fractions:fractionProduct':(a,b)=>[`1/${a} × ${a}/${a+1} = 1/▲`,a+1],
+  'fractions:fractionDivision':(a,b)=>[`${a}/${b} ÷ ${a} = 1/▲`,b],
+  'decimals:tenths':(a,b)=>[`${a} + ${b}/10 + 1/10 = ▲`,a+(b+1)/10],
+  'decimals:decimalColumn':(a,b)=>[`${a}.25 + ${b}.75 + 0.5 = ▲`,a+b+1.5],
+  'decimals:decimalSub':(a,b)=>[`${a+b}.5 − ${b}.75 = ▲`,a-.25],
+  'decimals:decimalProduct':(a,b)=>[`${a}.5 × 2 × 10 = ▲`,20*a+10],
+  'decimals:decimalDivide':(a,b)=>[`${a*2}.4 ÷ 2 = ▲`,a+.2],
+  'unknown:mixed':(a,b)=>[`${a} + ${b-1}/${b} = ▲/${b}`,a*b+b-1],
+  'unknown:wholeFromPart':(a,b)=>[`▲ × 3/4 = ${3*a}`,4*a],
+  'percent:percentTable':(a,b)=>[`50% × ${10*a} + 10% × ${10*a} = ▲`,6*a],
+  'ratio:recipe':(a,b)=>[`2 : 5 = ${2*a} : ▲`,5*a],
+  'equations:c0':(a,b)=>[`x − ${a} = ${b} − ${a+1}`,b-1],
+  'equations:c1':(a,b)=>[`${b}(x + ${a}) = ${b*(a+b)}`,b],
+  'equations:c2':(a,b)=>[`${a+1}x + ${b} = ${a}x + ${2*b+1}`,b+1],
+  'powers:c2':(a,b)=>[`(−${a})² − (${b} − ${b-1})² = ?`,a*a-1],
+};
+function chainQuestion(grade,cat,diff,key,build){
+  const [expression,answer]=build(rnd(2,7),rnd(2,6));
+  const instructions=grade==='ז' && cat==='equations'
+    ? ['מצאו את x.','Find x.','Найди x.','أوجد x.','Trouve x.','Знайди x.']
+    :grade==='ז'?['חשבו.','Calculate.','Вычисли.','احسب.','Calcule.','Обчисли.']:variantInstructions.missing;
+  const texts=instructions.map(s=>s+'\n⁦'+expression+'⁩');
+  return {type:'num',grade,cat,diff,text:texts[0],localized:texts.slice(1,4),
+    extraLocalizations:{fr:texts[4],uk:texts[5]},answer,variantKey:'chain:'+cat+':'+key,
+    pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
+}
+function expandSkillQuestion(grade,cat,diff,key,make,edition=5){
+  const chain=worksheetChains[cat+':'+key];
+  if(edition>=5 && chain && rnd(0,3)===0)return chainQuestion(grade,cat,diff,key,chain);
+  const set=situationSets[grade];
+  if(edition>=5 && set?.tracks.includes(cat+':'+key) && rnd(0,3)===0)
+    return situationQuestion(grade,cat,diff,set);
   if(edition>=4 && cat==='probability' && rnd(0,3)===0){
     const id=pick(['sameChance','extraCounters']);
     const makeChance=()=>localizedExercise(grade,cat,diff,id,worksheetSituations);
