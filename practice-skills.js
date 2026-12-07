@@ -1,4 +1,14 @@
 const skillText = [
+  ['כל הרמות','All levels','Все уровни','كل المستويات','Tous les niveaux','Усі рівні'],
+  ['דוגמה','Example','Пример','مثال','Exemple','Приклад'],
+  ['התחילו לתרגל','Start practice','Начать тренировку','ابدأ التدريب','Commencer','Почати вправи'],
+  ['משוואות עם חיבור','Addition equations','Уравнения со сложением','معادلات الجمع','Équations avec addition','Рівняння з додаванням'],
+  ['משוואות עם חיסור','Subtraction equations','Уравнения с вычитанием','معادلات الطرح','Équations avec soustraction','Рівняння з відніманням'],
+  ['משוואות עם כפל','Multiplication equations','Уравнения с умножением','معادلات الضرب','Équations avec multiplication','Рівняння з множенням'],
+  ['משוואות עם סוגריים','Equations with brackets','Уравнения со скобками','معادلات فيها أقواس','Équations avec parenthèses','Рівняння з дужками'],
+  ['משוואות בשני שלבים','Two-step equations','Уравнения в два действия','معادلات من خطوتين','Équations en deux étapes','Рівняння на дві дії'],
+  ['נעלם בשני האגפים','Unknown on both sides','Неизвестное с обеих сторон','مجهول في كلا الطرفين','Inconnue des deux côtés','Невідоме з обох боків'],
+  ['בעיות מילוליות במשוואות','Equation word problems','Задачи на уравнения','مسائل كلامية بالمعادلات','Problèmes avec équations','Текстові задачі з рівняннями'],
   ['מסלול','Skill','Навык','مهارة','Compétence','Навичка'],
   ['הרכבת מספרים','Building numbers','Составление чисел','تكوين الأعداد','Former des nombres','Складання чисел'],
   ['ערך ספרה','Place value','Разрядное значение','القيمة المنزلية','Valeur de position','Розрядне значення'],
@@ -128,7 +138,7 @@ function practiceChoices(grade,cat,expanded=5) {
   }
   (curriculum[grade]?.[cat]||[]).forEach((_,i)=>{
     const diff=curriculumDifficulties[i];
-    const names=cat==='algebra'?['הצבה','כינוס איברים דומים','חוק הפילוג']:
+    const names=cat==='equations'?['משוואות עם חיבור','משוואות עם סוגריים','בעיות מילוליות במשוואות']:cat==='algebra'?['הצבה','כינוס איברים דומים','חוק הפילוג']:
       cat==='place'&&grade==='א'?['מספר עוקב','עשרות ויחידות','סדרות']:
       cat==='place'&&'בג'.includes(grade)?['ספרת המאות','פירוק המספר','סדרות']:[];
     choices.push({key:"c"+i,diff,label:names[i],make:()=>curriculumQuestion(grade,cat,diff)});
@@ -137,6 +147,7 @@ function practiceChoices(grade,cat,expanded=5) {
     if(grade==='א'&&cat==='word'&&i===2) return;
     const diff=curriculumDifficulties[Math.min(i,2)];
     const names={
+      equations:['משוואות עם חיסור','משוואות עם כפל','משוואות בשני שלבים','משוואות עם סוגריים','נעלם בשני האגפים'],
       shapes:['ספירת צלעות','אב'.includes(grade)?'ספירת צלעות':'היקף','אבג'.includes(grade)?'ספירת צלעות':'שטח'],
       algebra:['הצבה','הצבה','כינוס איברים דומים','חוק הפילוג','חוק הפילוג','זהויות'],
       circle:['קוטר','רדיוס'],
@@ -166,47 +177,73 @@ function buildPracticeChoices(choices) {
   mixedButton.onclick = mixed ? () => startCat(mixed.diff) : null;
   grid.replaceChildren();
 
-  for (const [index, choice] of choices.filter(item => item.make).entries()) {
-    const sample = choice.make();
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'practice-choice';
-
-    const heading = document.createElement('span');
-    heading.className = 'choice-heading';
-    const title = document.createElement('strong');
-    const label = document.createElement('span');
-    label.textContent = choice.label || 'מסלול';
-    title.append(label);
+  const skills = choices.filter(choice => choice.make);
+  const levels = {easy:'קל', medium:'בינוני', hard:'קשה'};
+  const filters = document.createElement('div');
+  filters.className = 'skill-filters';
+  const list = document.createElement('div');
+  list.className = 'skill-list';
+  const available = Object.keys(levels).filter(level => skills.some(skill => skill.diff === level));
+  if (skills.length > 3 && available.length > 1) {
+    for (const key of ['all', ...available]) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.textContent = key === 'all' ? 'כל הרמות' : levels[key];
+      tab.setAttribute('aria-pressed', String(key === 'all'));
+      tab.onclick = () => {
+        for (const item of list.children) item.hidden = key !== 'all' && item.dataset.level !== key;
+        for (const other of filters.children) other.setAttribute('aria-pressed', String(other === tab));
+      };
+      filters.append(tab);
+    }
+    grid.append(filters);
+  }
+  grid.append(list);
+  for (const choice of skills) {
+    const row = document.createElement('article');
+    row.className = 'skill-row';
+    row.dataset.level = choice.diff;
+    const title = document.createElement('h2');
+    const name = document.createElement('span');
+    title.append(name);
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'דוגמה';
+    details.append(summary);
+    let sample;
+    if (choice.label) name.textContent = choice.label;
+    else {
+      sample = choice.make();
+      name.innerHTML = questionPrompt(sample);
+      name.className = 'skill-snippet';
+    }
     if (choice.limit) {
       const limit = document.createElement('bdi');
-      limit.className = 'choice-limit';
       limit.textContent = choice.limit;
-      title.append(' ', limit);
-    } else if (!choice.label) {
-      title.append(' ' + (index + 1));
+      title.append(' ',limit);
     }
-    const arrow = document.createElement('span');
-    arrow.className = 'choice-arrow';
-    arrow.setAttribute('aria-hidden', 'true');
-    heading.append(title, practiceLevelBadge(choice.diff), arrow);
-
-    const example = document.createElement('span');
-    example.className = 'choice-example';
-    example.innerHTML = questionPrompt(sample);
-    example.dir = sample.dir || 'auto';
-    button.append(heading, example);
-
-    if (sample.visual || sample.shapeHtml) {
-      const preview = document.createElement('span');
-      preview.className = 'choice-preview';
-      preview.inert = true;
-      preview.setAttribute('aria-hidden', 'true');
-      mountQuestionVisual(preview, sample);
-      preview.querySelectorAll('button,.visual-controls,.visual-feedback').forEach(el => el.remove());
-      if (preview.textContent.trim() || preview.querySelector('svg,.fraction-cell-grid')) button.append(preview);
-    }
-    button.onclick = () => startCat(choice.diff, choice.make);
-    grid.append(button);
+    details.ontoggle = () => {
+      if (!details.open || details.children.length > 1) return;
+      sample ??= choice.make();
+      const example = document.createElement('div');
+      example.className = 'choice-example';
+      example.innerHTML = questionPrompt(sample);
+      details.append(example);
+      if (sample.visual || sample.shapeHtml) {
+        const preview = document.createElement('div');
+        preview.className = 'choice-preview';
+        preview.inert = true;
+        mountQuestionVisual(preview,sample);
+        preview.querySelectorAll('button,.visual-controls,.visual-feedback').forEach(node=>node.remove());
+        if (preview.querySelector('svg,canvas,img,.fraction-cell-grid') || preview.textContent.trim().length > 1) details.append(preview);
+      }
+    };
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'skill-start';
+    start.textContent = 'התחילו לתרגל';
+    start.onclick = () => startCat(choice.diff,choice.make);
+    row.append(practiceLevelBadge(choice.diff),title,start,details);
+    list.append(row);
   }
 }
