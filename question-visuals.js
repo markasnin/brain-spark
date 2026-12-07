@@ -37,7 +37,7 @@ function localizeMeasurementUnits(text,language) {
 const explicitUnknown = /[□■▲]|__+|[🔺🔵⬜].*?=|\?(?=\s*[/⁄=+×÷−-])|(?<=[/⁄])\?/u;
 
 function usesTriangle(q) {
-  if(q.workedCheck) return false;
+  if(q.workedCheck || q.visual?.kind==='worksheetPair') return false;
   if(q.cat==='unknown'||q.diagramUnknown) return true;
   if(!'אבגדהו'.includes(q.grade||window.GRADE_CONFIG?.gradeId||'!')) return false;
   if (['algebra','equations','transforms','coordinates','pythagoras'].includes(q.cat)) return false;
@@ -76,7 +76,8 @@ function questionPrompt(q) {
     const index = ['en','ru','ar'].indexOf(language);
     const text = q.extraLocalizations?.[language] || (index >= 0 && q.localized?.[index]) || interfaceText(q.text,language);
     const localized=localizeMeasurementUnits(text,language);
-    const prompt=usesTriangle(q)?missingNumberPrompt(triangleText(localized,q.text)):formatQuestionMath(localized);
+    const prompt=q.visual?.kind==='worksheetPair'?localized.split('\n').map(formatQuestionMath).join('<br>'):
+      usesTriangle(q)?missingNumberPrompt(triangleText(localized,q.text)):formatQuestionMath(localized);
     return `<span class="question-language" data-language="${language}" dir="auto"${language===activeLanguage?'':' hidden'}>${prompt}</span>`;
   }).join('');
 }
@@ -118,6 +119,21 @@ function formatMathTokens(text) {
 function mountQuestionVisual(container, q) {
   container.replaceChildren();
   container.hidden = false;
+  if(q.visual?.kind==='worksheetPair'){
+    q.visual.parts.forEach((part,index)=>{
+      const figure=document.createElement('figure');
+      figure.style.margin='0.5em auto';
+      const caption=document.createElement('figcaption');
+      caption.textContent=index?'②':'①';
+      const visual=document.createElement('div');
+      figure.append(caption,visual);
+      container.append(figure);
+      mountQuestionVisual(visual,part);
+      if(visual.hidden)figure.remove();
+    });
+    container.hidden=!container.childElementCount;
+    return;
+  }
   if(q.visual?.kind==='shadeCells'){
     const grid=document.createElement('div');
     grid.className='fraction-cell-grid';

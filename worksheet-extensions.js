@@ -191,7 +191,60 @@ const furtherTracks = {
   ו:{wholeStory:'votes tank',rate:'fill walk',c0:'sale',c1:'pages votes',c2:'tank sale'},
   ז:{'negatives:c0':'lift','negatives:c1':'lift','equations:c0':'club balance','equations:c1':'club balance','area:c0':'tent','volume:c0':'stack','angles:c0':'turn','transforms:c0':'mirror'}
 };
-function expandSkillQuestion(grade,cat,diff,key,make,edition=3){
+// Comparison, ordering, and clue exercises follow comparison-1-1,
+// num-order-1-1, who-am-i-1-1 and miluli-comparison-2-1.
+const worksheetPairInstructions = {
+  match:'באיזה תרגיל התשובה היא @? כתבו 1 או 2.|Which exercise has the answer @? Enter 1 or 2.|В каком задании ответ @? Введи 1 или 2.|في أي تمرين الإجابة @؟ اكتب 1 أو 2.|Dans quel exercice la réponse est-elle @ ? Écris 1 ou 2.|У якому завданні відповідь @? Введи 1 або 2.',
+  greater:'באיזה תרגיל התשובה גדולה יותר? כתבו 1 או 2.|Which exercise has the greater answer? Enter 1 or 2.|В каком задании ответ больше? Введи 1 или 2.|أي تمرين إجابته أكبر؟ اكتب 1 أو 2.|Quel exercice donne le plus grand résultat ? Écris 1 ou 2.|У якому завданні відповідь більша? Введи 1 або 2.',
+  gap:'בכמה התשובה הגדולה גדולה מהקטנה?|How much greater is the larger answer than the smaller one?|На сколько больший ответ больше меньшего?|بكم تزيد الإجابة الكبرى على الصغرى؟|Quelle est la différence entre le plus grand résultat et le plus petit ?|На скільки більша відповідь перевищує меншу?',
+  between:'איזה מספר שלם נמצא בדיוק באמצע בין שתי התשובות?|Which whole number is exactly halfway between the two answers?|Какое целое число лежит ровно посередине между ответами?|أي عدد صحيح يقع في المنتصف تمامًا بين الإجابتين؟|Quel nombre entier est exactement à mi-chemin entre les deux réponses ?|Яке ціле число лежить рівно посередині між відповідями?'
+};
+function worksheetPair(grade,cat,diff,make){
+  const first=make();
+  const pattern=q=>q.text.replace(/\b[IVXLCDM]+\b/g,'#').replace(/[−-]?\d+(?:[.,]\d+)*/g,'#');
+  // Compare the same task and unit. Interactive shading needs its own answer field.
+  if(first.visual?.kind==='shadeCells'||!Number.isFinite(first.answer))return first;
+  for(let attempt=0;attempt<8;attempt++){
+    const second=make();
+    if(second.visual?.kind==='shadeCells'||!Number.isFinite(second.answer)||
+      second.answer===first.answer)continue;
+    const values=[first.answer,second.answer];
+    const comparable=pattern(second)===pattern(first);
+    const modes=comparable?['match','greater']:['match'];
+    if(comparable && values.every(Number.isSafeInteger)){
+      modes.push('gap');
+      if((first.answer+second.answer)%2===0)modes.push('between');
+    }
+    const mode=pick(modes),target=rnd(0,1);
+    const answers={match:target+1,greater:first.answer>second.answer?1:2,
+      gap:Math.abs(first.answer-second.answer),between:(first.answer+second.answer)/2};
+    const parts=[first,second].map(q=>({...q,grade,cat}));
+    const instructions=worksheetPairInstructions[mode].split('|');
+    const texts=['he','en','ru','ar','fr','uk'].map((lang,i)=>{
+      const prompts=parts.map((q,j)=>{
+        const base=q.extraLocalizations?.[lang]||q.localized?.[i-1]||interfaceText(q.text,lang);
+        return (j?'② ':'① ')+(usesTriangle(q)?triangleText(base,q.text):base);
+      });
+      const targetText=parts[target].fraction?.join('/')||String(values[target]);
+      return [instructions[i].replace('@','⁦'+targetText+'⁩'),...prompts].join('\n');
+    });
+    return {type:'num',grade,cat,diff,dir:'auto',text:texts[0],localized:texts.slice(1,4),
+      extraLocalizations:{fr:texts[4],uk:texts[5]},answer:answers[mode],pts:first.pts,
+      visual:{kind:'worksheetPair',parts},variantKey:(first.variantKey||cat)+':pair:'+mode,
+      explanation:'① ⁦'+(first.fraction?.join('/')||first.answer)+'⁩ · ② ⁦'+(second.fraction?.join('/')||second.answer)+'⁩',hint:{type:'text',msg:variantHint[0]}};
+  }
+  return first;
+}
+function expandSkillQuestion(grade,cat,diff,key,make,edition=4){
+  if(edition>=4 && cat==='probability' && rnd(0,3)===0){
+    const id=pick(['sameChance','extraCounters']);
+    const makeChance=()=>localizedExercise(grade,cat,diff,id,worksheetSituations);
+    return rnd(0,2)===0?worksheetPair(grade,cat,diff,makeChance):makeChance();
+  }
+  const topicKey=worksheetSituations[cat+':'+key]?cat+':'+key:key;
+  if(edition>=4 && worksheetSituations[topicKey] && rnd(0,3)===0)
+    return localizedExercise(grade,cat,diff,topicKey,worksheetSituations,grade==='א'?rnd(2,3):rnd(2,9));
+  if(edition>=4 && rnd(0,4)===0)return worksheetPair(grade,cat,diff,make);
   if(edition>=3 && key==='operation' && rnd(0,4)===0)
     return operationStory(grade,cat,make());
   const track = grade==='ז' ? cat+':'+key : key;
@@ -243,6 +296,23 @@ function expandSkillQuestion(grade,cat,diff,key,make,edition=3){
   }
   return workedAnswerCheck({...q,grade});
 }
+
+// Source exercises include polygons, calendar-4, the volume sheets,
+// ratio-6, average-properties, and mode-average-median.
+const worksheetSituations = {
+  sameChance:[n=>[[2*n+1,n],n+1],'בשקית @ חרוזים כחולים ו־# אדומים. כמה אדומים צריך להוסיף כדי שהסיכוי להוציא כל צבע יהיה שווה?|A bag holds @ blue beads and # red beads. How many red beads must you add to make both colours equally likely to be drawn?|В мешке @ синих бусин и # красных. Сколько красных добавить, чтобы шансы вытянуть каждый цвет сравнялись?|في كيس @ خرزات زرقاء و# حمراء. كم خرزة حمراء نضيف حتى يتساوى احتمال سحب كل لون؟|Un sac contient @ perles bleues et # rouges. Combien de rouges faut-il ajouter pour avoir autant de chances de tirer chaque couleur ?|У мішечку @ синіх намистин і # червоних. Скільки червоних додати, щоб шанси витягнути кожен колір зрівнялися?'],
+  extraCounters:[n=>[[3*n,n],2*n],'על גלגל @ חלקים שווים. # מהם צהובים והשאר ירוקים. בכמה חלקים החץ יכול לעצור כדי לזכות בירוק?|A spinner has @ equal sections. Exactly # are yellow and the rest are green. How many sections give a green result?|У колеса @ равных секторов. Жёлтых — #, остальные зелёные. Сколько секторов дают зелёный результат?|في القرص @ أقسام متساوية. منها # صفراء والبقية خضراء. كم قسمًا يعطي نتيجة خضراء؟|Une roue a @ secteurs égaux. Il y en a # jaunes et les autres sont verts. Combien de secteurs donnent un résultat vert ?|Колесо має @ рівних секторів. Жовтих — #, решта зелені. Скільки секторів дають зелений результат?'],
+  "corners": [n=>[[n],3*n], "לכל דגל צורת משולש. כמה קודקודים יש בסך הכול ב־@ דגלים נפרדים?|Each flag is a triangle. How many corners are there on @ separate flags altogether?|Каждый флажок треугольный. Сколько всего углов у @ отдельных флажков?|كل علم مثلث. كم رأسًا في @ أعلام منفصلة معًا؟|Chaque fanion est triangulaire. Combien de sommets ont @ fanions séparés en tout ?|Кожен прапорець трикутний. Скільки всього кутів у @ окремих прапорців?"],
+  "calendar": [n=>[[n],n+14], "המפגש הראשון בחודש חל ביום @ בחודש. המפגשים מתקיימים פעם בשבוע. באיזה יום בחודש יהיה המפגש השלישי?|The first meeting is on day @ of the month. Meetings are weekly. On which day of the month is the third meeting?|Первая встреча проходит @ числа. Встречи бывают раз в неделю. Какого числа третья встреча?|اللقاء الأول يوم @ من الشهر. نلتقي كل أسبوع. في أي يوم من الشهر يكون اللقاء الثالث؟|La première réunion a lieu le @ du mois. On se réunit chaque semaine. À quelle date aura lieu la troisième réunion ?|Перша зустріч відбудеться @ числа. Зустрічі щотижня. Якого числа буде третя зустріч?"],
+  "mass": [n=>[[n,1000-50*n],50*n], "קופסה עם חול שוקלת קילוגרם אחד. החול לבדו שוקל # גרם. כמה גרם שוקלת הקופסה הריקה?|A box of sand weighs one kilogram. The sand alone weighs # grams. How many grams does the empty box weigh?|Коробка с песком весит килограмм. Сам песок весит # граммов. Сколько граммов весит пустая коробка?|كتلة علبة الرمل كيلوغرام واحد. كتلة الرمل وحده # غرامًا. ما كتلة العلبة الفارغة بالغرام؟|Une boîte de sable pèse un kilogramme. Le sable seul pèse # grammes. Combien de grammes pèse la boîte vide ?|Коробка з піском важить кілограм. Сам пісок важить # грамів. Скільки грамів важить порожня коробка?"],
+  "factor": [n=>[[2*n,2*n+2],2], "מהו המחלק המשותף הגדול ביותר של @ ושל #?|What is the greatest common factor of @ and #?|Чему равен наибольший общий делитель чисел @ и #?|ما أكبر قاسم مشترك للعددين @ و#؟|Quel est le plus grand diviseur commun de @ et # ?|Який найбільший спільний дільник чисел @ і #?"],
+  "remainder": [n=>[[3*n+1],2], "יש @ מדבקות. כמה מדבקות צריך להוסיף כדי לחלק את כולן לשלושה ילדים שווה בשווה, בלי שארית? הוסיפו כמה שפחות.|You have @ stickers. What is the fewest you must add to share them equally among three children?|Есть @ наклеек. Сколько как минимум надо добавить, чтобы разделить их поровну между тремя детьми?|لديك @ ملصقًا. ما أقل عدد تضيفه لتوزيعها بالتساوي على ثلاثة أطفال؟|Tu as @ autocollants. Combien dois-tu en ajouter au minimum pour les partager entre trois enfants à parts égales ?|Є @ наліпок. Скільки щонайменше додати, щоб поділити їх порівну між трьома дітьми?"],
+  "average": [n=>[[n+5,n+2],n+8], "הממוצע של שני מספרים הוא @. אחד מהם הוא #. מה המספר השני?|Two numbers have a mean of @. One is #. What is the other?|Среднее двух чисел равно @. Одно число равно #. Чему равно другое?|متوسط عددين هو @. أحدهما #. ما العدد الآخر؟|La moyenne de deux nombres est @. L’un est #. Quel est l’autre ?|Середнє двох чисел дорівнює @. Одне з них #. Чому дорівнює друге?"],
+  "median": [n=>[[n+3,n+7],n+3], "שלושה רצים סיימו אחרי 2 דקות, # דקות ו־@ דקות. מה חציון הזמנים בדקות?|Three runners finished in 2, # and @ minutes. What is their median time in minutes?|Три бегуна финишировали за 2, # и @ минут. Чему равна медиана времени в минутах?|أنهى ثلاثة عدائين السباق في 2 و# و@ دقائق. ما وسيط الأزمنة بالدقائق؟|Trois coureurs ont mis 2, # et @ minutes. Quel est leur temps médian en minutes ?|Троє бігунів фінішували за 2, # і @ хвилин. Яка медіана часу у хвилинах?"],
+  "ratio:recipe": [n=>[[n*5],2*n], "מערבבים שתי כוסות מיץ עם שלוש כוסות מים. כמה כוסות מיץ צריך להכנת @ כוסות משקה באותו יחס?|Mix two cups of juice with three cups of water. How many cups of juice make @ cups of drink in the same ratio?|Смешивают два стакана сока и три стакана воды. Сколько стаканов сока нужно для @ стаканов напитка в той же пропорции?|نخلط كوبين من العصير مع ثلاثة أكواب ماء. كم كوب عصير نحتاج لتحضير @ كوبًا بالنسبة نفسها؟|On mélange deux verres de jus et trois verres d’eau. Combien de verres de jus faut-il pour @ verres de boisson dans les mêmes proportions ?|Змішують дві склянки соку і три склянки води. Скільки склянок соку потрібно для @ склянок напою в тій самій пропорції?"],
+  "equations:c2": [n=>[[n+2,3*n+2],n], "בקופה אחת @ שקלים ובשנייה # שקלים. כמה שקלים צריך להעביר מהשנייה לראשונה כדי שהסכומים יהיו שווים?|Two tills contain @ and # shekels. How many shekels must move from the second to the first to make the amounts equal?|В двух кассах @ и # шекелей. Сколько шекелей переложить из второй в первую, чтобы суммы сравнялись?|في صندوقين @ و# شواكل. كم شيكلًا ننقل من الثاني إلى الأول ليتساوى المبلغان؟|Deux caisses contiennent @ et # shekels. Combien faut-il transférer de la seconde à la première pour égaliser les sommes ?|У двох касах @ і # шекелів. Скільки перекласти з другої в першу, щоб суми зрівнялися?"],
+  "volume:c0": [n=>[[n*12],n], "נפחה של תיבה @ סמ״ק. אורך הבסיס 4 ס״מ ורוחבו 3 ס״מ. מה גובה התיבה בס״מ?|A box has volume @ cm³. Its base measures 4 cm by 3 cm. What is its height in cm?|Объём коробки @ см³, основание имеет размеры 4 см на 3 см. Чему равна высота в см?|حجم صندوق @ سم³. أبعاد قاعدته 4 سم و3 سم. ما ارتفاعه بالسنتيمترات؟|Une boîte a un volume de @ cm³. Sa base mesure 4 cm sur 3 cm. Quelle est sa hauteur en cm ?|Об’єм коробки @ см³. Основа має розміри 4 см на 3 см. Яка висота в см?"],
+};
 
 const operationStories = {
   add: "במשחק צברת @ נקודות בסיבוב הראשון ו־# בשני. כמה נקודות צברת יחד?|You scored @ points in round one and # in round two. What is your total score?|Очки за первый раунд: @, за второй: #. Сколько очков всего?|سجّلت @ نقطة في الجولة الأولى و# في الثانية. ما مجموع نقاطك؟|Tu marques @ points puis # points. Quel est ton score total ?|Очки за перший раунд: @, за другий: #. Скільки очок разом?",
