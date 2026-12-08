@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=109";
+import "./family.js?v=110";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -23,11 +23,20 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-window.saveFeedback = (kind, message, language) => {
+window.saveFeedback = async (kind, message, language, file, type) => {
   if (!auth.currentUser) throw new Error('Sign-in required');
-  return addDoc(collection(db, 'feedback'), {
-    userId: auth.currentUser.uid, kind, message, language, created: serverTimestamp()
-  });
+  const record = doc(collection(db, 'feedback'));
+  const userId = auth.currentUser.uid;
+  const data = {userId, kind, message, language, created: serverTimestamp()};
+  if (file) {
+    const {getStorage, ref, uploadBytes} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js');
+    const ext = {'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'}[type];
+    const path = 'feedback/' + userId + '/' + record.id + '.' + ext;
+    await uploadBytes(ref(getStorage(app),path),file,{contentType:type,contentDisposition:'attachment'});
+    data.attachment = path;
+    data.attachmentName = file.name.slice(0,180);
+  }
+  return setDoc(record,data);
 };
 
 // Expose to non-module scripts

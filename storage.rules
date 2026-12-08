@@ -1,6 +1,14 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    match /feedback/{uid}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size > 0 && request.resource.size <= 5242880
+        && request.resource.contentDisposition == 'attachment'
+        && ((file.matches('[A-Za-z0-9]{20}[.]png') && request.resource.contentType == 'image/png')
+          || (file.matches('[A-Za-z0-9]{20}[.]jpg') && request.resource.contentType == 'image/jpeg')
+          || (file.matches('[A-Za-z0-9]{20}[.]pdf') && request.resource.contentType == 'application/pdf'));
+    }
     match /{path=**} { allow read, write: if false; }
   }
 }
