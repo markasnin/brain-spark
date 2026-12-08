@@ -1,5 +1,7 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
+נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
 תיבת הצעות ודיווחים|Ideas and reports|Идеи и сообщения|صندوق الأفكار والبلاغات|Idées et signalements|Ідеї та повідомлення
 על מה תרצו לכתוב?|What would you like to share?|О чём хочешь написать?|عن ماذا تريد أن تكتب؟|De quoi veux-tu nous parler ?|Про що хочеш написати?
 בחרו נושא|Choose a topic|Выбери тему|اختر موضوعًا|Choisis un sujet|Вибери тему
