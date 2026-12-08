@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=108";
+import "./family.js?v=109";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -60,7 +60,17 @@ function clearAccount(){
   Object.assign(st,structuredClone(initialState));
   Object.assign(cfg,structuredClone(initialConfig));
 }
-onAuthStateChanged(auth,user=>{ if(!registering) enterAccount(user); });
+onAuthStateChanged(auth, async user => {
+  if (registering) return;
+  try {
+    await enterAccount(user);
+    if (auth.currentUser?.uid === user?.uid) document.getElementById('startup')?.remove();
+  } catch (error) {
+    console.warn('Account startup failed', error.code);
+    const retry = document.querySelector('#startup button');
+    if (retry) retry.hidden = false;
+  }
+});
 async function enterAccount(user) {
   if (user) {
     if(window._fbUser?.uid!==user.uid)clearAccount();
