@@ -1960,6 +1960,18 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
   #home #hcr {grid-area:profile;gap:12px}
   #home #desktopGuideSlot:empty {display:none}
   #home #familyBanner .family-button {flex-direction:row}
+  #home #homeLbCard {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    gap:4px 8px;padding:8px 14px;
+  }
+  #home #homeLbCard .lb-title {margin:0;line-height:1.2}
+  #home #homeLbCard > button {
+    grid-column:2;grid-row:1;width:auto!important;max-width:100%;
+    margin:0!important;padding:4px 9px!important;min-height:36px;
+  }
+  #home #homeLbList {grid-column:1/-1;grid-row:2;min-width:0}
+  #home #homeLbList .lb-row {padding:4px 7px!important;margin:0;gap:6px}
+  #home #homeLbList .lb-row + .lb-row {margin-block-start:3px}
   #home #hcr .pcard {
     display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
     padding:12px 14px;margin:0;
