@@ -34,7 +34,7 @@
     if(!screen)return;
     const host=screen.querySelector(parent?'.family-heading':'.home-sidebar');
     if(!host)return;
-    let button=host.querySelector('.tour-replay');
+    let button=screen.querySelector('.tour-replay');
     if(!button){
       button=document.createElement('button');button.type='button';button.className='tour-replay';
       host.append(button);
@@ -60,17 +60,41 @@
       index=0;dialog.showModal();display();dialog.querySelector('.tour-next').focus({preventScroll:true});
       try{localStorage.setItem(key,'1');}catch{}
     }
+    button.title=words()[0];
     button.onclick=start;
+    if (!parent) layoutHomeTools();
     try{if(!localStorage.getItem(key))requestAnimationFrame(start);}catch{}
   }
   document.addEventListener('brainspark-language-change',()=>{
-    document.querySelectorAll('.tour-replay').forEach(button=>{button.textContent='ⓘ '+words()[0];});
+    document.querySelectorAll('.tour-replay').forEach(button=>{button.textContent='ⓘ '+words()[0];button.title=words()[0];});
     if(dialog?.open){
       dialog.setAttribute('aria-label',words()[0]);
       dialog.querySelector('.tour-skip').textContent=words()[1];
       display();
     }
   });
+  const mobileHome = matchMedia('(max-width: 700px)');
+  let originalLinksPosition;
+  function layoutHomeTools() {
+    const sidebar = document.querySelector('#home .home-sidebar');
+    const tools = document.querySelector('#home .home-tools');
+    const links = document.querySelector('#home .sidebar-links');
+    if (!sidebar || !tools || !links) return;
+    if (!originalLinksPosition) {
+      originalLinksPosition = document.createComment('Home navigation');
+      links.before(originalLinksPosition);
+    }
+    const tour = document.querySelector('#home .tour-replay');
+    if (mobileHome.matches) {
+      tools.prepend(links);
+      if (tour) tools.append(tour);
+    } else {
+      originalLinksPosition.after(links);
+      if (tour) sidebar.append(tour);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',layoutHomeTools);
+  mobileHome.addEventListener('change',layoutHomeTools);
   window.dashboardTour=setup;
   addEventListener('resize',position);
   addEventListener('scroll',position,true);

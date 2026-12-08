@@ -1953,3 +1953,19 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
 .feedback-file:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .feedback-file bdi {overflow-wrap:anywhere}
 .feedback-file button {width:34px;flex:none;padding:4px}
+
+@media(max-width:700px) {
+  #home .home-layout {grid-template-areas:"practice" "profile"}
+  #home .home-tools {display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block:8px 14px}
+  #home .home-tools .sidebar-links,#home .home-tools #familyBanner {display:contents}
+  #home .home-tools :is(.sidebar-links,#familyBanner) button {
+    min-height:40px;margin:0;padding:5px 8px;border:0;border-radius:9px;
+    background:var(--reading-fill);color:var(--reading-ink);font:600 .8rem/1.25 Rubik,sans-serif;
+  }
+  #home .home-tools #familyBanner button:not(:last-child) {order:1;flex-basis:100%;background:var(--example-fill)}
+  #home .home-tools .tour-replay {
+    margin-inline-start:auto;width:40px;height:40px;padding:0;border:0;
+    background:transparent;color:var(--reading-ink);font-size:0;box-shadow:none;
+  }
+  #home .home-tools .tour-replay::before {content:'ⓘ';font:600 1.15rem/1 sans-serif}
+}
