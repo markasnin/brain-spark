@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=118';
+import qrcode from './qrcode.js?v=119';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -324,7 +324,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=118');
+   await import('./jsQR.js?v=119');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;

@@ -513,6 +513,7 @@ function setAppLanguage(language) {
         flag.src = option.querySelector('img').src;
         name.textContent = option.querySelector('bdi').textContent;
         name.lang = activeLanguage;
+        picker.querySelector('.language-code').textContent = activeLanguage.toUpperCase();
       }
     }
   }
