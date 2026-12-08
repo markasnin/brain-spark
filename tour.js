@@ -47,7 +47,7 @@
       replay=button;
       steps=(parent?[['.family-invite',9],['.family-people',10],['.family-people',11]]:
         [['#mainGrid .cg-section .cg-pill',4],['[data-group="minigames"] .cg-pill',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
-        .map(([s,m])=>[m===6 && mobileHome.matches ? '.mobile-home-nav summary' : '#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
+        .map(([s,m])=>[m===6 && mobileHome.matches ? '.mobile-home-nav' : '#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
       if(!steps.length)return;
       const oldY=scrollY;
       dialog=document.createElement('dialog');dialog.className='tour-bubble';dialog.dataset.noTranslate='';
@@ -74,17 +74,17 @@
     }
   });
   const mobileHome = matchMedia('(max-width: 700px)');
-  const getHomeMenu = () => document.querySelector('.mobile-home-nav');
-  document.addEventListener('click', event => {
-    const homeMenu = getHomeMenu();
-    if (homeMenu?.open && (!homeMenu.contains(event.target) || event.target.closest('button'))) homeMenu.open = false;
-  });
-  document.addEventListener('keydown', event => {
-    const homeMenu = getHomeMenu();
-    if (event.key === 'Escape' && homeMenu?.open) {
-      homeMenu.open = false;
-      homeMenu.querySelector('summary').focus();
-    }
+  const drawer = () => document.getElementById('mobileHomeDrawer');
+  document.addEventListener('DOMContentLoaded', () => {
+    const panel = drawer();
+    document.querySelector('.mobile-home-nav').onclick = () => panel.showModal();
+    panel.addEventListener('click', event => {
+      if (event.target.closest('button')) panel.close();
+      else if (event.target === panel) {
+        const bounds = panel.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right) panel.close();
+      }
+    }, true);
   });
   let originalLinksPosition;
   function layoutHomeTools() {
@@ -97,10 +97,24 @@
       links.before(originalLinksPosition);
     }
     const tour = document.querySelector('#home .tour-replay');
+    const family = document.getElementById('familyBanner');
+    const friends = document.getElementById('homeLbCard');
+    let row = document.querySelector('.mobile-social-row');
     if (mobileHome.matches) {
+      if (!row) {
+        row = document.createElement('div');
+        row.className = 'mobile-social-row';
+        friends.before(row);
+        row.append(family, friends);
+      }
       tools.prepend(links);
       if (tour) tools.append(tour);
     } else {
+      if (drawer().open) drawer().close();
+      if (row) {
+        tools.prepend(family);
+        row.replaceWith(friends);
+      }
       originalLinksPosition.after(links);
       if (tour) sidebar.append(tour);
     }
