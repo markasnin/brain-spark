@@ -13,10 +13,21 @@
             <option value="other">משהו אחר</option>
           </select>
         </label>
-        <label>ההודעה שלכם<textarea name="message" dir="auto" rows="5" maxlength="2000" required></textarea></label>
-        <div class="feedback-tools"><button type="button" data-mark="**" aria-label="מודגש"><b>B</b></button><button type="button" data-mark="_" aria-label="נטוי"><i>I</i></button></div>
-        <div class="feedback-preview" data-no-translate dir="auto" hidden></div>
-        <label>צירוף קובץ (PNG, JPG, PDF · 5 MB)<input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"></label>
+        <label for="message-${box.closest('.scr').id}">ההודעה שלכם</label>
+        <div class="feedback-editor">
+          <div class="feedback-tools" role="group" aria-label="עיצוב טקסט">
+            <button type="button" data-mark="**" title="מודגש" aria-label="מודגש"><b>B</b></button>
+            <button type="button" data-mark="_" title="נטוי" aria-label="נטוי"><i>I</i></button>
+          </div>
+          <textarea id="message-${box.closest('.scr').id}" name="message" dir="auto" rows="5" maxlength="2000" required></textarea>
+          <div class="feedback-preview" data-no-translate dir="auto" hidden></div>
+        </div>
+        <label class="feedback-upload">
+          <span aria-hidden="true" class="feedback-clip">📎</span>
+          <span><strong>צירוף קובץ</strong><small dir="ltr">PNG · JPG · PDF / 5 MB</small></span>
+          <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" aria-label="צירוף קובץ">
+        </label>
+        <div class="feedback-file" hidden><bdi data-no-translate></bdi><button type="button" aria-label="הסרת הקובץ">×</button></div>
         <button type="submit">שליחת ההודעה</button>
         <output role="status" aria-live="polite"></output>
       </form></details>`;
@@ -26,6 +37,12 @@
     const announce = text => { status.textContent = text; localizeSubtree(status); };
     let confirmationTimer;
     const picker = form.querySelector('input[type=file]');
+    const fileRow = form.querySelector('.feedback-file');
+    function displayFile(file) {
+      fileRow.hidden = !file;
+      fileRow.querySelector('bdi').textContent = file?.name || '';
+    }
+    fileRow.querySelector('button').onclick = () => { picker.value = ''; displayFile(null); picker.focus(); };
     const preview = form.querySelector('.feedback-preview');
     function refreshPreview() {
       message.setCustomValidity('');
@@ -40,7 +57,7 @@
         preview.append(node);
       });
     }
-    form.onreset = () => { preview.hidden = true; preview.replaceChildren(); picker.setCustomValidity(''); };
+    form.onreset = () => { displayFile(null); preview.hidden = true; preview.replaceChildren(); picker.setCustomValidity(''); };
     message.oninput = refreshPreview;
     for (const button of form.querySelectorAll('[data-mark]')) button.onclick = () => {
       const mark = button.dataset.mark;
@@ -50,7 +67,7 @@
       message.focus(); message.setSelectionRange(start + mark.length,end + mark.length);
       refreshPreview();
     };
-    picker.onchange = () => picker.setCustomValidity('');
+    picker.onchange = () => { picker.setCustomValidity(''); displayFile(picker.files[0]); };
 
     form.onsubmit = async event => {
       event.preventDefault();
