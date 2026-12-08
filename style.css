@@ -1913,3 +1913,14 @@ html[data-appearance=light] #practiceGuide .practice-guide-header button {
     .feedback-box[open]::details-content {block-size:auto}
   }
 }
+
+html[data-appearance=light] #home #recommendBox {
+  background:#fbf4e4; border:1px solid #cdbf9f;
+  box-shadow:0 2px 5px #55432720;
+}
+html[data-appearance=light] #home #recommendText {color:#493f32}
+html[data-appearance=light] #home #recommendText strong {color:#355d40}
+html[data-appearance=light] .tour-replay {
+  background:var(--reading-fill);color:var(--reading-ink);border-color:var(--reading-line);
+  box-shadow:0 2px 4px #55432718;
+}
