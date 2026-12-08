@@ -2056,3 +2056,35 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
   #home .home-tools {justify-content:flex-end;margin-block:0 8px}
   #home .daily-banner {clear:both}
 }
+
+/* Friends screens use the same paper surfaces and accent inks as the home leaderboard. */
+.friends-search-panel {border:1px solid rgba(255,255,255,.08);background:linear-gradient(135deg,var(--card),var(--card2))}
+.friends-search-submit {background:linear-gradient(135deg,var(--a4),var(--a5));color:#fff}
+html[data-appearance=light] :is(#friends-scr,#fprofile-scr) {
+  --txt:var(--reading-ink);--txt2:var(--reading-muted);
+  --a1:#96394b;--a2:#714d1c;--a3:#245c47;--a4:#395b78;--a5:#695880;
+}
+html[data-appearance=light] #friends-scr :is(.friends-search-panel,.lb-row) {
+  background:var(--reading-fill);border:1px solid var(--reading-line);
+}
+html[data-appearance=light] #friends-scr .lb-me {background:#f7edd7!important;border-color:#c7af7b}
+html[data-appearance=light] #friends-scr .lb-info .leader-name {color:var(--reading-ink)!important;text-shadow:none!important}
+html[data-appearance=light] #friends-scr .special-badge {
+  background:#ede5f2;color:#584669;border-color:#b8a5c4;box-shadow:none;
+}
+html[data-appearance=light] #friendSearch {
+  min-width:0;background:#fffdf9;color:var(--reading-ink);border:1px solid #978e81;
+}
+html[data-appearance=light] #friendSearch::placeholder {color:var(--reading-muted);opacity:1}
+html[data-appearance=light] #friends-scr :is(.friends-search-submit,[data-add-friend]) {background:#385a73;color:#fff}
+html[data-appearance=light] #friends-scr :is(.friends-search-submit,[data-add-friend]):hover {background:#2f4c62}
+html[data-appearance=light] :is(#friends-scr,#fprofile-scr) .back {
+  background:#f0ede8;color:#31455d;border-color:#afa99e;
+}
+html[data-appearance=light] :is(#friends-scr,#fprofile-scr) :is(.friend-avatar,.profile-avatar) {
+  background:#e3dced;color:#473956;
+}
+html[data-appearance=light] #fprofile-scr .profile-stat {background:var(--example-fill);color:var(--reading-ink)}
+html[data-appearance=light] :is(#friends-scr,#fprofile-scr) :is(input,button):focus-visible {
+  outline:2px solid #386784;outline-offset:2px;
+}
