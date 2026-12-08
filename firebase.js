@@ -1,13 +1,13 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=111";
+import "./family.js?v=112";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
   reauthenticateWithCredential, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
+import { Bytes, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
   collection, getDocs, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -28,16 +28,69 @@ window.saveFeedback = async (kind, message, language, file, type) => {
   const record = doc(collection(db, 'feedback'));
   const userId = auth.currentUser.uid;
   const data = {userId, kind, message, language, created: serverTimestamp()};
-  if (file) {
-    const {getStorage, ref, uploadBytes} = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js');
-    const ext = {'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'}[type];
-    const path = 'feedback/' + userId + '/' + record.id + '.' + ext;
-    await uploadBytes(ref(getStorage(app),path),file,{contentType:type,contentDisposition:'attachment'});
-    data.attachment = path;
-    data.attachmentName = file.name.slice(0,180);
-  }
-  return setDoc(record,data);
+  if (!file) return setDoc(record,data);
+  const bytes = Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer()));
+  const batch = writeBatch(db);
+  batch.set(record,{...data, attachmentName:file.name.slice(0,180)});
+  batch.set(doc(db,'feedbackFiles',record.id),{bytes,type});
+  batch.set(doc(db,'feedbackQuota','total'),{used:increment(file.size),last:record.id},{merge:true});
+  await batch.commit();
 };
+
+const inboxOwner = 'gCw35pToIaYbmejcOox7DY5XQn73';
+function resetInbox(user) {
+  for (const box of document.querySelectorAll('[data-feedback-box]')) {
+    box.querySelector('.feedback-inbox')?.remove();
+    if (user?.uid !== inboxOwner) continue;
+    const panel = document.createElement('details');
+    panel.className = 'feedback-box feedback-inbox';
+    const title = document.createElement('summary');
+    title.textContent = '📬 תיבת הדיווחים שלי';
+    const more = document.createElement('button');
+    more.textContent = 'הצגת הודעות נוספות';
+    panel.append(title,more);
+    box.append(panel);
+    let cursor;
+    async function load() {
+      more.disabled = true;
+      try {
+        const filters = [orderBy('created','desc')];
+        if (cursor) filters.push(startAfter(cursor));
+        const page = await getDocs(query(collection(db,'feedback'),...filters,limit(20)));
+        for (const entry of page.docs) {
+          const report = entry.data();
+          const row = document.createElement('p');
+          row.dir = 'auto';
+          row.dataset.noTranslate = '';
+          row.textContent = report.message;
+          panel.insertBefore(row,more);
+          if (report.attachmentName && !report.attachment) {
+            const download = document.createElement('button');
+            download.textContent = '📎 ' + report.attachmentName;
+            row.append(document.createElement('br'),download);
+            download.onclick = async () => {
+              download.disabled = true;
+              try {
+                const snap = await getDoc(doc(db,'feedbackFiles',entry.id));
+                const file = snap.data();
+                const url = URL.createObjectURL(new Blob([file.bytes.toUint8Array()],{type:'application/octet-stream'}));
+                const link = document.createElement('a');
+                link.href = url; link.download = report.attachmentName; link.click();
+                setTimeout(()=>URL.revokeObjectURL(url),60000);
+              } catch { download.textContent = 'ההורדה נכשלה · נסו שוב'; }
+              finally { download.disabled = false; }
+            };
+          }
+        }
+        cursor = page.docs.at(-1);
+        more.hidden = page.size < 20;
+      } catch { more.textContent = 'הטעינה נכשלה · נסו שוב'; }
+      finally { more.disabled = false; }
+    }
+    panel.addEventListener('toggle',()=>{if(panel.open && !cursor && !more.disabled) load();});
+    more.onclick = load;
+  }
+}
 
 // Expose to non-module scripts
 window._fb = {
@@ -53,6 +106,7 @@ const initialConfig=structuredClone(cfg);
 let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
+  resetInbox(null);
   document.querySelectorAll('[data-feedback-box] form').forEach(form => {
     form.reset();
     form.querySelector('output').textContent = '';
@@ -84,6 +138,7 @@ async function enterAccount(user) {
   if (user) {
     if(window._fbUser?.uid!==user.uid)clearAccount();
     window._fbUser = user;
+    resetInbox(user);
     await fbLoad(user.uid);
     if(auth.currentUser?.uid!==user.uid)return;
     window.applyGenderTheme?.(window._gender);

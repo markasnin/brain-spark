@@ -24,7 +24,7 @@
         </div>
         <label class="feedback-upload">
           <span aria-hidden="true" class="feedback-clip">📎</span>
-          <span><strong>צירוף קובץ</strong><small dir="ltr">PNG · JPG · PDF / 5 MB</small></span>
+          <span><strong>צירוף קובץ</strong><small dir="ltr">PNG · JPG · PDF / 750 KiB</small></span>
           <input type="file" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" aria-label="צירוף קובץ">
         </label>
         <div class="feedback-file" hidden><bdi data-no-translate></bdi><button type="button" aria-label="הסרת הקובץ">×</button></div>
@@ -79,7 +79,7 @@
         return;
       }
       clearTimeout(confirmationTimer);
-      const file = picker.files[0];
+      let file = picker.files[0];
       const controls = Array.from(form.querySelectorAll('button,select,textarea,input'));
       form.dataset.sending = 'true';
       controls.forEach(control => control.disabled = true);
@@ -92,8 +92,28 @@
           if (/\.png$/i.test(file.name) && head === '89504e470d0a1a0a') type = 'image/png';
           if (/\.jpe?g$/i.test(file.name) && head.startsWith('ffd8ff')) type = 'image/jpeg';
           if (/\.pdf$/i.test(file.name) && head.startsWith('255044462d')) type = 'application/pdf';
-          if (!type || file.size > 5 * 1024 * 1024) {
-            announce('בחרו קובץ PNG, JPG או PDF עד 5 MB');
+          if (type?.startsWith('image/') && file.size > 768000) {
+            const image = await createImageBitmap(file);
+            try {
+              const ratio = Math.min(1,1600/Math.max(image.width,image.height));
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1,Math.round(image.width*ratio));
+              canvas.height = Math.max(1,Math.round(image.height*ratio));
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = 'white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+              ctx.drawImage(image,0,0,canvas.width,canvas.height);
+              for (const quality of [.82,.62,.4]) {
+                const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+                if (blob && blob.size <= 768000) {
+                  type = 'image/jpeg';
+                  file = new File([blob],file.name.replace(/\.[^.]+$/,'.jpg'),{type});
+                  break;
+                }
+              }
+            } finally { image.close(); }
+          }
+          if (!type || file.size > 768000) {
+            announce('בחרו קובץ PNG, JPG או PDF עד 750 KiB');
             return;
           }
         }
@@ -102,7 +122,7 @@
         announce('תודה! ההודעה התקבלה.');
         confirmationTimer = setTimeout(() => { status.textContent = ''; }, 5000);
       } catch {
-        announce('ההודעה לא נשלחה. נסו שוב.');
+        announce(file ? 'הקובץ לא נשלח. אפשר להסיר אותו ולשלוח רק את ההודעה.' : 'ההודעה לא נשלחה. נסו שוב.');
       } finally {
         delete form.dataset.sending;
         controls.forEach(control => control.disabled = false);

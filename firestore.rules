@@ -7,15 +7,37 @@ service cloud.firestore {
     function link(id) { return get(/databases/$(database)/documents/familyLinks/$(id)).data; }
     function member(l) { return own(l.parent) || own(l.child); }
     function validGrade(g) { return g in ['א','ב','ג','ד','ה','ו','ז']; }
+    function reportPath(id) { return /databases/$(database)/documents/feedback/$(id); }
+    function filePath(id) { return /databases/$(database)/documents/feedbackFiles/$(id); }
+    function quotaPath() { return /databases/$(database)/documents/feedbackQuota/total; }
+    match /feedbackFiles/{id} {
+      allow get: if own('gCw35pToIaYbmejcOox7DY5XQn73');
+      allow create: if signed() && !exists(reportPath(id))
+        && own(getAfter(reportPath(id)).data.userId)
+        && getAfter(reportPath(id)).data.attachmentName is string
+        && getAfter(quotaPath()).data.last == id
+        && request.resource.data.keys().hasOnly(['bytes','type'])
+        && request.resource.data.type in ['image/png','image/jpeg','application/pdf']
+        && request.resource.data.bytes is bytes
+        && request.resource.data.bytes.size() > 0 && request.resource.data.bytes.size() <= 768000;
+    }
+    match /feedbackQuota/total {
+      function validTotal(d) {
+        let id = d.last;
+        let previous = exists(quotaPath()) ? get(quotaPath()).data.used : 0;
+        return signed() && d.keys().hasOnly(['last','used']) && !exists(filePath(id))
+          && d.used == previous + getAfter(filePath(id)).data.bytes.size()
+          && d.used <= 52428800;
+      }
+      allow create, update: if validTotal(request.resource.data);
+    }
     match /feedback/{messageId} {
+      allow read: if own('gCw35pToIaYbmejcOox7DY5XQn73');
       allow create: if signed()
-        && request.resource.data.keys().hasOnly(['userId','kind','message','language','created','attachment','attachmentName'])
-        && ((!('attachment' in request.resource.data) && !('attachmentName' in request.resource.data))
-          || (request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 180
-            && request.resource.data.attachment in [
-              'feedback/' + request.auth.uid + '/' + messageId + '.png',
-              'feedback/' + request.auth.uid + '/' + messageId + '.jpg',
-              'feedback/' + request.auth.uid + '/' + messageId + '.pdf']))
+        && request.resource.data.keys().hasOnly(['userId','kind','message','language','created','attachmentName'])
+        && (!('attachmentName' in request.resource.data) ||
+          (request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 180
+            && getAfter(filePath(messageId)).data.bytes is bytes))
         && own(request.resource.data.userId)
         && request.resource.data.kind in ['bug','problem','idea','other']
         && request.resource.data.language in ['he','en','ar','ru','uk','fr']
