@@ -1,5 +1,19 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+תיבת הצעות ודיווחים|Ideas and reports|Идеи и сообщения|صندوق الأفكار والبلاغات|Idées et signalements|Ідеї та повідомлення
+על מה תרצו לכתוב?|What would you like to share?|О чём хочешь написать?|عن ماذا تريد أن تكتب؟|De quoi veux-tu nous parler ?|Про що хочеш написати?
+בחרו נושא|Choose a topic|Выбери тему|اختر موضوعًا|Choisis un sujet|Вибери тему
+דיווח על תקלה במשחק|Report a bug|Сообщить об ошибке в игре|الإبلاغ عن خلل في اللعبة|Signaler un bug|Повідомити про помилку в грі
+דיווח על בעיה אחרת|Report a problem|Сообщить о проблеме|الإبلاغ عن مشكلة|Signaler un problème|Повідомити про проблему
+הצעה לשיפור|Suggest an improvement|Предложить улучшение|اقتراح تحسين|Proposer une amélioration|Запропонувати покращення
+משהו אחר|Something else|Что-то другое|شيء آخر|Autre chose|Щось інше
+ההודעה שלכם|Your message|Твоё сообщение|رسالتك|Ton message|Твоє повідомлення
+הוספת נקודות לרשימה|Add bullet points|Добавить пункты списка|إضافة نقاط للقائمة|Ajouter des puces|Додати пункти списку
+שליחת ההודעה|Send message|Отправить сообщение|إرسال الرسالة|Envoyer le message|Надіслати повідомлення
+כתבו הודעה לפני השליחה|Write a message first.|Сначала напиши сообщение.|اكتب رسالة أولًا.|Écris d’abord un message.|Спочатку напиши повідомлення.
+שולחים את ההודעה…|Sending your message…|Отправляем сообщение…|جارٍ إرسال رسالتك…|Envoi du message…|Надсилаємо повідомлення…
+תודה! ההודעה התקבלה.|Thanks! We received your message.|Спасибо! Мы получили твоё сообщение.|شكرًا! وصلتنا رسالتك.|Merci ! Nous avons reçu ton message.|Дякуємо! Ми отримали твоє повідомлення.
+ההודעה לא נשלחה. נסו שוב.|Your message didn’t go through. Try again.|Не удалось отправить сообщение. Попробуй ещё раз.|تعذّر إرسال رسالتك. حاول مرة أخرى.|Ton message n’a pas été envoyé. Réessaie.|Не вдалося надіслати повідомлення. Спробуй ще раз.
 כללים ודוגמאות פתורות|Rules and worked examples|Правила и примеры с решениями|قواعد وأمثلة محلولة|Règles et exemples corrigés|Правила й приклади з розв’язаннями
 סגירה|Close|Закрыть|إغلاق|Fermer|Закрити
 שפה|Language|Язык|اللغة

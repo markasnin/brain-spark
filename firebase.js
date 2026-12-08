@@ -1,13 +1,13 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=102";
+import "./family.js?v=103";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
   reauthenticateWithCredential, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
+import { addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
   collection, getDocs, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -23,6 +23,12 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+window.saveFeedback = (kind, message, language) => {
+  if (!auth.currentUser) throw new Error('Sign-in required');
+  return addDoc(collection(db, 'feedback'), {
+    userId: auth.currentUser.uid, kind, message, language, created: serverTimestamp()
+  });
+};
 
 // Expose to non-module scripts
 window._fb = {
@@ -38,6 +44,11 @@ const initialConfig=structuredClone(cfg);
 let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
+  document.querySelectorAll('[data-feedback-box] form').forEach(form => {
+    form.reset();
+    form.querySelector('output').textContent = '';
+    form.closest('details').open = false;
+  });
   clearTimeout(_saveTimer);
   window.familyAccounts.reset();
   for(const key of ['_grade','_username','_displayName','_gender','_contactEmail'])window[key]='';

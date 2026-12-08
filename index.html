@@ -4,13 +4,13 @@
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
-<link rel="manifest" href="manifest.json?v=102">
+<link rel="manifest" href="manifest.json?v=103">
 <meta name="theme-color" content="#1f1c2b">
 <meta charset="UTF-8">
-<meta name="brainspark-release" content="102">
+<meta name="brainspark-release" content="103">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Spark ⚡</title>
-<link rel="stylesheet" href="style.css?v=102">
+<link rel="stylesheet" href="style.css?v=103">
 <!-- Grade config loader slot -->
 <script id="gradeScript"></script>
 <!-- ══ LOAD ORDER ══
@@ -22,22 +22,22 @@
   6. ui.js             — show, updateHome, buildGrid, settings, friends UI
   7. firebase.js       — Firebase init + all async Firebase functions (module)
 -->
-<script src="special-users.js?v=102"></script>
-<script src="translations.js?v=102"></script>
-<script src="i18n.js?v=102"></script>
-<script src="config.js?v=102"></script>
-<script src="question-visuals.js?v=102"></script>
-<script src="curriculum.js?v=102"></script>
-<script src="question-variants.js?v=102"></script>
-<script src="worksheet-extensions.js?v=102"></script>
-<script src="worksheet-skills.js?v=102"></script>
-<script src="practice-skills.js?v=102"></script>
-<script src="questions.js?v=102"></script>
-<script src="game.js?v=102"></script>
-<script src="lessons.js?v=102"></script>
-<script src="tour.js?v=102"></script>
-<script src="ui.js?v=102"></script>
-<script type="module" src="firebase.js?v=102"></script>
+<script src="special-users.js?v=103"></script>
+<script src="translations.js?v=103"></script>
+<script src="i18n.js?v=103"></script>
+<script src="config.js?v=103"></script>
+<script src="question-visuals.js?v=103"></script>
+<script src="curriculum.js?v=103"></script>
+<script src="question-variants.js?v=103"></script>
+<script src="worksheet-extensions.js?v=103"></script>
+<script src="worksheet-skills.js?v=103"></script>
+<script src="practice-skills.js?v=103"></script>
+<script src="questions.js?v=103"></script>
+<script src="game.js?v=103"></script>
+<script src="lessons.js?v=103"></script>
+<script src="tour.js?v=103"></script>
+<script src="ui.js?v=103"></script>
+<script type="module" src="firebase.js?v=103"></script>
 </head>
 <body>
   <header class="app-header">
@@ -46,16 +46,16 @@
       <button type="button" id="appearanceToggle" aria-label="מצב כהה" title="מצב כהה" aria-pressed="false">☾</button>
       <details class="language-control" id="appLanguage">
         <summary class="language-trigger" aria-label="שפה">
-          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=102" alt="">
+          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=103" alt="">
           <bdi class="language-current" id="appLanguageName" lang="he" data-no-translate>עברית</bdi>
         </summary>
         <div class="language-options">
-          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=102" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
-          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=102" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
-          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=102" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
-          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=102" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
-          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=102" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
-          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=102" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
+          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=103" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
+          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=103" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
+          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=103" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
+          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=103" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
+          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=103" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
+          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=103" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
         </div>
       </details>
       <button class="logout-btn app-logout" onclick="fbLogout()">התנתק</button>
@@ -175,7 +175,7 @@
     <div class="grade-btn g7" onclick="selectGrade('ז')"><span class="ge">🧭</span><div class="gn">כיתה ז</div><div class="gs">חטיבת ביניים</div><span class="g-tag">חטיבה</span></div>
   </div>
 </div>
-<section class="scr" id="familyScreen"><div class="family-panel"><nav><button onclick="familyAccounts.open()">המשפחה שלי</button><button onclick="goToMainScreen()">חזרה לבית</button><button onclick="fbLogout()">התנתק</button></nav><div id="familyBody"></div></div></section>
+<section class="scr" id="familyScreen"><div class="family-panel"><nav><button onclick="familyAccounts.open()">המשפחה שלי</button><button onclick="goToMainScreen()">חזרה לבית</button><button onclick="fbLogout()">התנתק</button></nav><div id="familyBody"></div><div data-feedback-box></div></div></section>
 <!-- ══ HOME ══ -->
 <div class="scr" id="home">
   <div class="home-layout">
@@ -216,6 +216,7 @@
         <button type="button" onclick="openHistory()"><span aria-hidden="true">↺</span> היסטוריה</button>
         <button type="button" onclick="openSettings()"><span aria-hidden="true">⚙</span> הגדרות</button>
       </div>
+      <div data-feedback-box></div>
     </aside>
   </div>
 </div>
@@ -612,15 +613,15 @@
   load();
   createStars();
 </script>
-<script src="profile-fields.js?v=102"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=102');}</script>
-  <script src="minigame-fishing.js?v=102"></script>
-  <script src="minigame-dungeon.js?v=102"></script>
-  <script src="minigame-rocket.js?v=102"></script>
-  <script src="minigame-chef.js?v=102"></script>
-  <script src="minigame-builder.js?v=102"></script>
-  <script src="minigame-puzzles.js?v=102"></script>
-  <script src="minigames.js?v=102"></script>
+<script src="profile-fields.js?v=103"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=103');}</script>
+  <script src="minigame-fishing.js?v=103"></script>
+  <script src="minigame-dungeon.js?v=103"></script>
+  <script src="minigame-rocket.js?v=103"></script>
+  <script src="minigame-chef.js?v=103"></script>
+  <script src="minigame-builder.js?v=103"></script>
+  <script src="minigame-puzzles.js?v=103"></script>
+  <script src="minigames.js?v=103"></script>
 <script>
 // ── PATCH: fix minigames tile onclick and export helpers to window ──
 window.show = function(id) {
@@ -649,7 +650,8 @@ function _patchUpdateHome() {
 }
 _patchUpdateHome();
 </script>
-  <script src="geometry.js?v=102"></script>
+  <script src="geometry.js?v=103"></script>
   <footer class="site-credit"><p class="beta-note">BrainSpark עדיין בגרסת בטא.</p><span lang="en" dir="ltr" data-no-translate>Made by <strong>MindUp™</strong></span></footer>
+<script src="feedback.js?v=103"></script>
 </body>
 </html>
