@@ -68,7 +68,8 @@ window.RocketGame = (function () {
 
     // Space background
     const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#020817');g.addColorStop(1,'#0d1b2a');
+    const daylight=document.documentElement.dataset.appearance==='light';
+    g.addColorStop(0,daylight?'#d2dfef':'#020817');g.addColorStop(1,daylight?'#e8e3f2':'#0d1b2a');
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 
     // Stars
@@ -84,7 +85,7 @@ window.RocketGame = (function () {
       ctx.beginPath();ctx.arc(W-50,44,22,0,2*Math.PI);
       ctx.fillStyle=pl.color+'99';ctx.fill();
       ctx.strokeStyle=pl.color;ctx.lineWidth=2;ctx.stroke();
-      ctx.fillStyle='#fff';ctx.font='bold 9px Rubik,sans-serif';ctx.textAlign='center';
+      ctx.fillStyle=daylight?'#20394d':'#fff';ctx.font='bold 9px Rubik,sans-serif';ctx.textAlign='center';
       ctx.fillText(pl.name.substring(0,6),W-50,48);
       ctx.textAlign='start';
     }
@@ -107,7 +108,7 @@ window.RocketGame = (function () {
     ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(10,H-22,140,8);
     ctx.fillStyle=st.fuel>5?'#8ac926':st.fuel>2?'#ffca3a':'#ff9397';
     ctx.fillRect(10,H-22,Math.max(0,140*(st.fuel/MAX_FUEL)),8);
-    ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='8px Rubik,sans-serif';
+    ctx.fillStyle=daylight?'#29465c':'rgba(255,255,255,.6)';ctx.font='8px Rubik,sans-serif';
     ctx.fillText('FUEL '+st.fuel+'/'+MAX_FUEL,12,H-6);
 
     // HP dots (colored circles — no emoji)

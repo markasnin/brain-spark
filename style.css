@@ -1786,3 +1786,39 @@ html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {co
  .skill-row h2 {grid-column:1;grid-row:2}
  .skill-start {grid-column:2;grid-row:1/3;padding-inline:10px}
 }
+
+/* Daylight arcade surfaces and their matching text colours. */
+html[data-appearance=light] #minigameScreen {
+  --question-color:#204c69; --arcade-day-ink:#263d52;
+}
+html[data-appearance=light] #minigameScreen .arcade-stage.arcade-stage {
+  color:var(--arcade-day-ink); background:var(--reading-fill); border-color:var(--reading-line);
+}
+html[data-appearance=light] #minigameScreen .festival-scene {
+  color:#67471e;background:radial-gradient(ellipse at bottom,#f6dfaa,#eee3d1 76%);
+}
+html[data-appearance=light] .festival-candle.lit::before {background:#e98b25;box-shadow:0 0 8px #ecac44}
+html[data-appearance=light] #minigameScreen .puzzle-scene {
+  background:radial-gradient(ellipse at 18% 120%,#a8cdbc 0 38%,transparent 39%),linear-gradient(155deg,#ccdfeb,#d7ebdf);
+}
+html[data-appearance=light] #minigameScreen [data-mode=vault] .puzzle-scene {background:linear-gradient(135deg,#e5dfee,#d4deec)}
+html[data-appearance=light] #minigameScreen [data-mode=vault] .puzzle-track {background:#e9e3f1;border-color:#a195b1}
+html[data-appearance=light] #minigameScreen .puzzle-track::before {border-color:#577f72}
+html[data-appearance=light] #minigameScreen :is(.puzzle-step,.puzzle-finish,.puzzle-difficulties button,.puzzle-choices button,.arcade-heading .back,.game-help-dismiss) {
+  background:#faf7ef;color:#263d52;border:1px solid #96a8b3;
+}
+html[data-appearance=light] #minigameScreen .puzzle-step.is-current {border:2px solid #35725f}
+html[data-appearance=light] #minigameScreen .puzzle-step.is-cleared {background:#c3e1cb}
+html[data-appearance=light] #minigameScreen :is(.puzzle-message,.puzzle-hint summary) {color:#63471e}
+html[data-appearance=light] #minigameScreen .arcade-stage:is(#chefWrap,#dungeonWrap,#rocketWrap,#builderWrap,#fishingGameWrap) {
+  background:var(--reading-fill);color:var(--arcade-day-ink)
+}
+html[data-appearance=light] #minigameScreen .arcade-stage:is(#chefWrap,#dungeonWrap,#rocketWrap,#builderWrap,#fishingGameWrap) :is(div,span,strong,small,label)[style*="color:"] {color:var(--arcade-day-ink)!important}
+html[data-appearance=light] #minigameScreen .arcade-stage :is(div[style*="background"][style*="padding"],.minigame-question-panel) {background:var(--example-fill)!important;border-color:var(--reading-line)!important}
+html[data-appearance=light] #minigameScreen .arcade-stage :is(button[style],input[style],button[onclick*=".exit("]) {background:#e1ebec!important;color:#263d52!important;border-color:#92a6b2!important}
+html[data-appearance=light] #minigameScreen #fishOcean {background:linear-gradient(#d3ecf2,#8cbfce)!important}
+html[data-appearance=light] #minigameScreen :is(.puzzle-prompt,.minigame-prompt) :is(.math-token,.math-fraction) {color:#204c69}
+
+html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fraction,.choice-limit) {
+  color:var(--reading-ink);
+}
