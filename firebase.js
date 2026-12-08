@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=112";
+import "./family.js?v=113";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -68,6 +68,30 @@ function resetInbox(user) {
             const download = document.createElement('button');
             download.textContent = '📎 ' + report.attachmentName;
             row.append(document.createElement('br'),download);
+            if (/\.(png|jpe?g)$/i.test(report.attachmentName)) {
+              const preview = document.createElement('details');
+              const label = document.createElement('summary');
+              label.textContent = 'תצוגה מקדימה';
+              preview.append(label);
+              row.append(preview);
+              let loading = false;
+              preview.ontoggle = async () => {
+                if (!preview.open || loading || preview.querySelector('img')) return;
+                loading = true;
+                try {
+                  const snap = await getDoc(doc(db,'feedbackFiles',entry.id));
+                  const file = snap.data();
+                  if (!['image/png','image/jpeg'].includes(file.type)) throw new Error();
+                  const img = new Image();
+                  img.alt = report.attachmentName;
+                  img.style.cssText = 'display:block;max-width:100%;height:auto;margin:8px auto';
+                  img.src = 'data:' + file.type + ';base64,' + file.bytes.toBase64();
+                  await img.decode();
+                  preview.append(img);
+                } catch { label.textContent = 'התצוגה נכשלה · סגרו ופתחו שוב'; }
+                finally { loading = false; }
+              };
+            }
             download.onclick = async () => {
               download.disabled = true;
               try {
