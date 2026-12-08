@@ -1955,11 +1955,16 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
 .feedback-file button {width:34px;flex:none;padding:4px}
 
 @media(max-width:700px) {
-  #home .home-layout {grid-template-areas:"practice" "profile"}
+  #home .home-layout {grid-template-areas:"profile" "practice"}
+  #home .home-sidebar {display:contents}
+  #home #hcr {grid-area:profile;gap:12px}
+  #home #desktopGuideSlot:empty {display:none}
+  #home .home-tools #familyBanner button:last-child::before {content:"⌂";font-size:1rem;line-height:1}
+  #home .home-tools #familyBanner button::after {content:none}
   #home .home-tools {display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block:8px 14px}
   #home .home-tools .sidebar-links,#home .home-tools #familyBanner {display:contents}
   #home .home-tools :is(.sidebar-links,#familyBanner) button {
-    min-height:40px;margin:0;padding:5px 8px;border:0;border-radius:9px;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:40px;margin:0;padding:5px 8px;border:0;border-radius:9px;
     background:var(--reading-fill);color:var(--reading-ink);font:600 .8rem/1.25 Rubik,sans-serif;
   }
   #home .home-tools #familyBanner button:not(:last-child) {order:1;flex-basis:100%;background:var(--example-fill)}
