@@ -1,5 +1,8 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+עיצוב טקסט|Text formatting|Форматирование текста|تنسيق النص|Mise en forme|Форматування тексту
+צירוף קובץ|Attach a file|Прикрепить файл|إرفاق ملف|Joindre un fichier|Додати файл
+הסרת הקובץ|Remove file|Убрать файл|إزالة الملف|Retirer le fichier|Прибрати файл
 מודגש|Bold|Жирный|عريض|Gras|Жирний
 נטוי|Italic|Курсив|مائل|Italique|Курсив
 צירוף קובץ (PNG, JPG, PDF · 5 MB)|Attach a file (PNG, JPG, PDF · 5 MB)|Прикрепить файл (PNG, JPG, PDF · 5 МБ)|إرفاق ملف (PNG، JPG، PDF · ٥ ميغابايت)|Joindre un fichier (PNG, JPG, PDF · 5 Mo)|Додати файл (PNG, JPG, PDF · 5 МБ)
