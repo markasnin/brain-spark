@@ -8,7 +8,6 @@ const uiTranslations = new Map(`
 הצעה לשיפור|Suggest an improvement|Предложить улучшение|اقتراح تحسين|Proposer une amélioration|Запропонувати покращення
 משהו אחר|Something else|Что-то другое|شيء آخر|Autre chose|Щось інше
 ההודעה שלכם|Your message|Твоё сообщение|رسالتك|Ton message|Твоє повідомлення
-הוספת נקודות לרשימה|Add bullet points|Добавить пункты списка|إضافة نقاط للقائمة|Ajouter des puces|Додати пункти списку
 שליחת ההודעה|Send message|Отправить сообщение|إرسال الرسالة|Envoyer le message|Надіслати повідомлення
 כתבו הודעה לפני השליחה|Write a message first.|Сначала напиши сообщение.|اكتب رسالة أولًا.|Écris d’abord un message.|Спочатку напиши повідомлення.
 שולחים את ההודעה…|Sending your message…|Отправляем сообщение…|جارٍ إرسال رسالتك…|Envoi du message…|Надсилаємо повідомлення…
