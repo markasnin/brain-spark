@@ -1886,3 +1886,30 @@ html[data-appearance=light] #home .cg-section .cg-pill:hover {
 :is(.grade-btn,.daily-banner,.cbt,.dbtn,.op-btn,.qbtn,.ltopic,.lgo,.auth-btn,.reg-next-btn,.minigame-menu-card):hover {
   transform:none !important;
 }
+
+html[data-appearance=light] #practiceGuide .practice-guide-header {
+  background:linear-gradient(115deg,var(--banner-start),var(--banner-end));
+  color:var(--reading-ink);
+  border-block-end:1px solid var(--reading-line);
+}
+html[data-appearance=light] #practiceGuideTitle {color:var(--reading-ink)}
+html[data-appearance=light] #practiceGuide .practice-guide-header button {
+  color:var(--reading-ink);background:var(--reading-fill);border-color:var(--reading-line);
+}
+@keyframes guide-appear {
+  from {opacity:0;transform:translateY(8px) scale(.993)}
+  to {opacity:1;transform:none}
+}
+@keyframes panel-fade {from {opacity:0} to {opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  #practiceGuide[open] {animation:guide-appear 230ms cubic-bezier(.2,.7,.3,1)}
+  #practiceGuide[open]::backdrop {animation:panel-fade 200ms ease-out}
+  .feedback-box[open] form {animation:panel-fade 230ms ease-out}
+  @supports selector(details::details-content) and (interpolate-size:allow-keywords) {
+    .feedback-box::details-content {
+      interpolate-size:allow-keywords;block-size:0;overflow:clip;
+      transition:block-size 260ms cubic-bezier(.2,.7,.3,1),content-visibility 260ms allow-discrete;
+    }
+    .feedback-box[open]::details-content {block-size:auto}
+  }
+}
