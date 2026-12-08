@@ -1863,9 +1863,16 @@ html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fract
 }
 @media (prefers-reduced-motion:no-preference) {
   :where(button, [role="button"], input[type="submit"], input[type="button"], summary) {
-    transition:filter 120ms ease, translate 100ms ease;
+    transition:filter 120ms ease, translate 150ms ease-out, scale 150ms ease-out;
+  }
+  @media (hover:hover) {
+    :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):hover {
+      translate:0 -3px;
+      scale:1.025;
+    }
   }
   :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):active {
     translate:0 1px;
+    scale:.985;
   }
 }
