@@ -1936,3 +1936,5 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
 @media(prefers-reduced-motion:no-preference){.startup-symbols i {animation:startup-hop 1.35s ease-in-out infinite}}
 @keyframes startup-hop {0%,60%,100%{transform:none}30%{transform:translateY(-7px) rotate(-4deg)}}
 #startup button {padding:8px 18px;border:1px solid currentColor;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
+
+.feedback-tools {display:flex;gap:6px}.feedback-tools button {width:3rem}.feedback-preview {white-space:pre-wrap;overflow-wrap:anywhere;padding:.7rem;background:var(--example-fill);border-radius:8px}.feedback-box input[type=file] {max-width:100%;color:inherit}

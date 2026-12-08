@@ -1,5 +1,9 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+מודגש|Bold|Жирный|عريض|Gras|Жирний
+נטוי|Italic|Курсив|مائل|Italique|Курсив
+צירוף קובץ (PNG, JPG, PDF · 5 MB)|Attach a file (PNG, JPG, PDF · 5 MB)|Прикрепить файл (PNG, JPG, PDF · 5 МБ)|إرفاق ملف (PNG، JPG، PDF · ٥ ميغابايت)|Joindre un fichier (PNG, JPG, PDF · 5 Mo)|Додати файл (PNG, JPG, PDF · 5 МБ)
+בחרו קובץ PNG, JPG או PDF עד 5 MB|Choose a PNG, JPG or PDF up to 5 MB.|Выберите PNG, JPG или PDF до 5 МБ.|اختر ملف PNG أو JPG أو PDF حتى ٥ ميغابايت.|Choisis un PNG, JPG ou PDF de 5 Mo maximum.|Вибери PNG, JPG або PDF до 5 МБ.
 טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
 נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
 תיבת הצעות ודיווחים|Ideas and reports|Идеи и сообщения|صندوق الأفكار والبلاغات|Idées et signalements|Ідеї та повідомлення
