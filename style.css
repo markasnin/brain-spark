@@ -1863,16 +1863,26 @@ html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fract
 }
 @media (prefers-reduced-motion:no-preference) {
   :where(button, [role="button"], input[type="submit"], input[type="button"], summary) {
-    transition:filter 120ms ease, translate 150ms ease-out, scale 150ms ease-out;
+    transition:filter 200ms ease, translate 240ms cubic-bezier(.2,.65,.3,1), scale 240ms cubic-bezier(.2,.65,.3,1), background-color 200ms ease, box-shadow 200ms ease !important;
   }
   @media (hover:hover) {
     :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):hover {
-      translate:0 -3px;
-      scale:1.025;
+      translate:0 -1.5px;
+      scale:1.008;
     }
   }
   :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):active {
-    translate:0 1px;
-    scale:.985;
+    translate:0 0;
+    scale:.996;
   }
+}
+
+html[data-appearance=light] :is(button,[role=button],input[type=submit],input[type=button],summary):hover {
+  border-color:color-mix(in srgb,currentColor 32%,transparent) !important;
+}
+html[data-appearance=light] #home .cg-section .cg-pill:hover {
+  border-color:color-mix(in srgb,currentColor 42%,transparent) !important;
+}
+:is(.grade-btn,.daily-banner,.cbt,.dbtn,.op-btn,.qbtn,.ltopic,.lgo,.auth-btn,.reg-next-btn,.minigame-menu-card):hover {
+  transform:none !important;
 }
