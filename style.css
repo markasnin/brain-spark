@@ -2000,3 +2000,24 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
   }
   #home .home-tools .tour-replay::before {content:'ⓘ';font:600 1.15rem/1 sans-serif}
 }
+
+.mobile-home-nav {display:none}
+@media(max-width:700px) {
+  body:has(#home.on) .app-header {gap:5px}
+  body:has(#home.on) .mobile-home-nav {display:block;position:relative;order:-1}
+  html[dir=rtl] body:has(#home.on) .mobile-home-nav {order:2;direction:rtl}
+  body:has(#home.on) .app-logout, #home .home-tools .sidebar-links, #home #homeLbCard > button {display:none}
+  .mobile-home-nav summary {
+    list-style:none;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;
+    background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);border-radius:12px;font:1.35rem/1 system-ui;
+  }
+  .mobile-home-nav summary::-webkit-details-marker {display:none}
+  .mobile-home-nav nav {
+    position:absolute;inset-inline-start:0;top:calc(100% + 6px);display:grid;width:max-content;min-width:10rem;
+    padding:5px;background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);
+    border-radius:12px;box-shadow:0 6px 20px #14182930;
+  }
+  .mobile-home-nav button {background:transparent;color:inherit;border:0;text-align:start;font:inherit;min-height:44px;padding:6px 12px;cursor:pointer}
+  .mobile-home-nav button:last-child {border-block-start:1px solid var(--reading-line)}
+  .mobile-home-nav button:is(:hover,:focus-visible) {background:var(--example-fill)}
+}

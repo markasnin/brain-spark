@@ -1,5 +1,6 @@
 /* Offline translations of authored BrainSpark text. Columns: en, ru, ar, fr, uk. */
 const appTranslations = {
+  "תפריט": ["Menu","Меню","القائمة","Menu","Меню"],
   "הילחמו במפלצת": ["Fight a monster", "Сразись с монстром", "قاتلوا وحشًا", "Affronte un monstre", "Бийся з монстром"],
   "חפשו אוצר": ["Search for treasure", "Ищи сокровища", "ابحثوا عن كنز", "Cherche un trésor", "Шукай скарб"],
   "השתמשו בשיקוי ריפוי": ["Use a healing potion", "Используй лечебное зелье", "استخدموا جرعة الشفاء", "Utilise une potion de soin", "Використай зілля зцілення"],
