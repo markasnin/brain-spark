@@ -7,6 +7,17 @@ service cloud.firestore {
     function link(id) { return get(/databases/$(database)/documents/familyLinks/$(id)).data; }
     function member(l) { return own(l.parent) || own(l.child); }
     function validGrade(g) { return g in ['א','ב','ג','ד','ה','ו','ז']; }
+    match /feedback/{messageId} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['userId','kind','message','language','created'])
+        && own(request.resource.data.userId)
+        && request.resource.data.kind in ['bug','problem','idea','other']
+        && request.resource.data.language in ['he','en','ar','ru','uk','fr']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.created == request.time;
+    }
     match /users/{userId} {
       allow read: if signed();
       allow write: if own(userId);

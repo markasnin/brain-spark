@@ -1841,3 +1841,14 @@ html[data-appearance=light] #minigameScreen .festival-candle {
 html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fraction,.choice-limit) {
   color:var(--reading-ink);
 }
+
+.feedback-box {margin-block:12px;padding:14px 16px;background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);border-radius:16px;text-align:start}
+.feedback-box summary {cursor:pointer;font-weight:700}
+.feedback-box form,.feedback-box label {display:grid;gap:7px}
+.feedback-box form {margin-block-start:14px;gap:12px}
+.feedback-box :is(select,textarea,button) {min-width:0;width:100%;padding:9px;border-radius:9px;font:inherit;color:var(--reading-ink);background:var(--example-fill);border:1px solid var(--reading-line)}
+.feedback-box textarea {resize:vertical;text-align:start}
+.feedback-box button {cursor:pointer}
+.feedback-box button[type=submit] {color:white;background:#385775;font-weight:700}
+.feedback-box output:empty {display:none}
+.family-panel>[data-feedback-box] {width:min(100%,380px);margin-inline-end:auto}
