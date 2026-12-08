@@ -2009,7 +2009,9 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
   html[dir=rtl] body:has(#home.on) .header-actions {margin-left:auto}
   html[dir=ltr] body:has(#home.on) .app-brand {order:2;margin-left:auto}
   body:has(#home.on) .app-logout, #home .home-tools .sidebar-links, #home #homeLbCard > button {display:none}
-  #appLanguage .language-current, #appLanguageFlag {display:none}
+  #appLanguage .language-current {display:none}
+  .app-header .app-brand {font-size:clamp(1.12rem, 5vw, 1.5rem)}
+  .app-header :is(.language-trigger,#appearanceToggle,.mobile-home-nav) {box-sizing:border-box;height:44px;min-height:44px}
   .language-code {display:inline;font-weight:650}
   .mobile-home-nav, .drawer-close {
     width:44px;height:44px;cursor:pointer;background:var(--reading-fill);color:var(--reading-ink);
@@ -2034,7 +2036,7 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
     padding:10px 14px;min-height:44px;border:0;border-radius:10px;
     background:var(--example-fill);color:var(--reading-ink);text-align:start;font:inherit;cursor:pointer;
   }
-  #mobileHomeDrawer nav button:last-child {margin-block-start:auto;border:1px solid var(--reading-line)}
+  #mobileHomeDrawer nav button {display:flex;align-items:center;gap:10px}
   @media(prefers-reduced-motion:no-preference) {
     #mobileHomeDrawer {transition:transform .24s ease-out, display .24s allow-discrete, overlay .24s allow-discrete}
     @starting-style {#mobileHomeDrawer[open] {transform:translateX(var(--drawer-away))}}

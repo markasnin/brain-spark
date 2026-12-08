@@ -281,6 +281,7 @@ const uiTranslations = new Map(`
   return [he,translations];
 }));
 
+const mobileLanguageLabels = {he:'עב', en:'EN', ar:'عر', ru:'РУ', fr:'FR', uk:'УК'};
 const supportedLanguages = {he:'rtl', ar:'rtl', en:'ltr', ru:'ltr', fr:'ltr', uk:'ltr'};
 const translationLanguages = ['en','ru','ar','fr','uk'];
 const decodeTranslationEntities = text => text.replace(/&#(?:x([\da-f]+)|(\d+));|&(quot|apos|amp);/gi,
@@ -513,7 +514,7 @@ function setAppLanguage(language) {
         flag.src = option.querySelector('img').src;
         name.textContent = option.querySelector('bdi').textContent;
         name.lang = activeLanguage;
-        picker.querySelector('.language-code').textContent = activeLanguage.toUpperCase();
+        picker.querySelector('.language-code').textContent = mobileLanguageLabels[activeLanguage];
       }
     }
   }
