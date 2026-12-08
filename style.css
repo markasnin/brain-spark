@@ -1959,6 +1959,20 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
   #home .home-sidebar {display:contents}
   #home #hcr {grid-area:profile;gap:12px}
   #home #desktopGuideSlot:empty {display:none}
+  #home #familyBanner .family-button {flex-direction:row}
+  #home #hcr .pcard {
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+    padding:12px 14px;margin:0;
+  }
+  #home #hcr .pname {order:0;flex:1 1 auto;min-width:0;margin:0;font-size:1.2rem;line-height:1.25;overflow-wrap:anywhere}
+  #home #hcr .streak-badge {order:1;margin:0;padding:2px 7px;font-size:.74rem}
+  #home #hcr .plevel {order:2;flex-basis:100%;margin:0;line-height:1.3}
+  #home #gradeBadgeWrap {order:3;flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px}
+  #home #gradeBadgeWrap:empty {display:none}
+  #home #gradeBadgeWrap > div {margin:0!important;line-height:1.3}
+  #home #hcr .xp-outer {order:4;flex:1 1 35%;height:7px;margin:3px 0}
+  #home #hcr .xp-txt {order:5;margin:0;font-size:.75rem}
+  #home #specialScoreLbl {order:6}
   #home .home-tools #familyBanner button:last-child::before {content:"⌂";font-size:1rem;line-height:1}
   #home .home-tools #familyBanner button::after {content:none}
   #home .home-tools {display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-block:8px 14px}
