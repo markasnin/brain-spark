@@ -1,12 +1,13 @@
 /* Interface translations. Hebrew is the source language. */
 const uiTranslations = new Map(`
+הקובץ לא נשלח. אפשר להסיר אותו ולשלוח רק את ההודעה.|Upload failed. Remove the file to send just the message.|Не удалось загрузить файл. Убери его, чтобы отправить сообщение.|تعذّر رفع الملف. أزله لإرسال الرسالة وحدها.|Échec de l’envoi du fichier. Retire-le pour envoyer le message seul.|Не вдалося завантажити файл. Прибери його, щоб надіслати повідомлення.
 עיצוב טקסט|Text formatting|Форматирование текста|تنسيق النص|Mise en forme|Форматування тексту
 צירוף קובץ|Attach a file|Прикрепить файл|إرفاق ملف|Joindre un fichier|Додати файл
 הסרת הקובץ|Remove file|Убрать файл|إزالة الملف|Retirer le fichier|Прибрати файл
 מודגש|Bold|Жирный|عريض|Gras|Жирний
 נטוי|Italic|Курсив|مائل|Italique|Курсив
-צירוף קובץ (PNG, JPG, PDF · 5 MB)|Attach a file (PNG, JPG, PDF · 5 MB)|Прикрепить файл (PNG, JPG, PDF · 5 МБ)|إرفاق ملف (PNG، JPG، PDF · ٥ ميغابايت)|Joindre un fichier (PNG, JPG, PDF · 5 Mo)|Додати файл (PNG, JPG, PDF · 5 МБ)
-בחרו קובץ PNG, JPG או PDF עד 5 MB|Choose a PNG, JPG or PDF up to 5 MB.|Выберите PNG, JPG или PDF до 5 МБ.|اختر ملف PNG أو JPG أو PDF حتى ٥ ميغابايت.|Choisis un PNG, JPG ou PDF de 5 Mo maximum.|Вибери PNG, JPG або PDF до 5 МБ.
+צירוף קובץ (PNG, JPG, PDF · 750 KiB)|Attach a file (PNG, JPG, PDF · 750 KiB)|Прикрепить файл (PNG, JPG, PDF · 750 КіБ)|إرفاق ملف (PNG، JPG، PDF · ٧٥٠ كيبيبايت)|Joindre un fichier (PNG, JPG, PDF · 750 Kio)|Додати файл (PNG, JPG, PDF · 750 КіБ)
+בחרו קובץ PNG, JPG או PDF עד 750 KiB|Choose a PNG, JPG or PDF up to 750 KiB.|Выберите PNG, JPG или PDF до 750 КіБ.|اختر ملف PNG أو JPG أو PDF حتى ٧٥٠ كيبيبايت.|Choisis un PNG, JPG ou PDF de 750 Kio maximum.|Вибери PNG, JPG або PDF до 750 КіБ.
 טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
 נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
 תיבת הצעות ודיווחים|Ideas and reports|Идеи и сообщения|صندوق الأفكار والبلاغات|Idées et signalements|Ідеї та повідомлення
