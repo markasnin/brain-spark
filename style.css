@@ -1852,3 +1852,20 @@ html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fract
 .feedback-box button[type=submit] {color:white;background:#385775;font-weight:700}
 .feedback-box output:empty {display:none}
 .family-panel>[data-feedback-box] {width:min(100%,380px);margin-inline-end:auto}
+
+@media (hover:hover) {
+  :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):hover {
+    filter:brightness(1.06);
+  }
+}
+:where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):active {
+  filter:brightness(.92);
+}
+@media (prefers-reduced-motion:no-preference) {
+  :where(button, [role="button"], input[type="submit"], input[type="button"], summary) {
+    transition:filter 120ms ease, translate 100ms ease;
+  }
+  :where(button, [role="button"], input[type="submit"], input[type="button"], summary):not(:disabled, [aria-disabled="true"]):active {
+    translate:0 1px;
+  }
+}
