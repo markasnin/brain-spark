@@ -47,7 +47,7 @@
       replay=button;
       steps=(parent?[['.family-invite',9],['.family-people',10],['.family-people',11]]:
         [['#mainGrid .cg-section .cg-pill',4],['[data-group="minigames"] .cg-pill',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
-        .map(([s,m])=>['#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
+        .map(([s,m])=>[m===6 && mobileHome.matches ? '.mobile-home-nav summary' : '#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
       if(!steps.length)return;
       const oldY=scrollY;
       dialog=document.createElement('dialog');dialog.className='tour-bubble';dialog.dataset.noTranslate='';
@@ -74,6 +74,18 @@
     }
   });
   const mobileHome = matchMedia('(max-width: 700px)');
+  const getHomeMenu = () => document.querySelector('.mobile-home-nav');
+  document.addEventListener('click', event => {
+    const homeMenu = getHomeMenu();
+    if (homeMenu?.open && (!homeMenu.contains(event.target) || event.target.closest('button'))) homeMenu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    const homeMenu = getHomeMenu();
+    if (event.key === 'Escape' && homeMenu?.open) {
+      homeMenu.open = false;
+      homeMenu.querySelector('summary').focus();
+    }
+  });
   let originalLinksPosition;
   function layoutHomeTools() {
     const sidebar = document.querySelector('#home .home-sidebar');
