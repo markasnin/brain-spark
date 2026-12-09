@@ -303,16 +303,96 @@ const situationSets = {
     ]
   },
 };
+// Worksheet models for the 2026–27 grade plans.
+const gradeStorySets = {
+  // miluli-a-1-1.pdf
+  'א': {
+    tracks:["word:v0","word:v1"],
+    values:n=>[n,rnd(2,9)],
+    stem:"בקן אחד @ ביצים ובקן אחר # ביצים.|One nest holds @ eggs and another holds #.|В одном гнезде яиц: @, в другом: #.|عدد البيض في العش الأول @ وفي الثاني #.|Nombre d’œufs dans le premier nid : @. Dans le second : #.|В одному гнізді яєць: @, у другому: #.",
+    tasks:[
+      ['nest-total',(a,b)=>a+b,"כמה ביצים יש בשני הקנים יחד?|How many eggs are in the two nests together?|Сколько всего яиц в двух гнёздах?|كم بيضة في العشين معًا؟|Combien y a-t-il d’œufs dans les deux nids en tout ?|Скільки всього яєць у двох гніздах?"],
+      ['nest-hatch',(a,b)=>a+b-2,"מכל קן בקע אפרוח אחד. כמה ביצים עדיין לא בקעו?|One chick hatched in each nest. How many eggs are still unhatched?|В каждом гнезде вылупилось по птенцу. Сколько яиц осталось целыми?|فقس فرخ واحد في كل عش. كم بيضة لم تفقس بعد؟|Un poussin a éclos dans chaque nid. Combien d’œufs restent à éclore ?|У кожному гнізді вилупилося по пташеняті. Скільки яєць ще цілі?"],
+      ['nest-ten',(a,b)=>10-a,"כמה ביצים חסרות בקן הראשון כדי שיהיו בו עשר?|How many more eggs would make ten in the first nest?|Сколько яиц не хватает до десяти в первом гнезде?|كم بيضة تنقص العش الأول ليصبح فيه عشر بيضات؟|Combien d’œufs manque-t-il au premier nid pour en avoir dix ?|Скільки яєць бракує до десяти в першому гнізді?"]
+    ]
+  },
+  // miluli-comparison-2-1.pdf
+  'ב': {
+    tracks:["word:compareStory","word:c1"],
+    values:n=>[2*n+20,rnd(11,20)],
+    stem:"לקבוצה הכחולה @ נקודות ולקבוצה האדומה # נקודות.|Blue has @ points and Red has # points.|У синих @ очков, у красных # очков.|رصيد الفريق الأزرق @ نقطة ورصيد الأحمر # نقطة.|Les Bleus ont @ points et les Rouges en ont #.|У синіх @ очок, у червоних # очок.",
+    tasks:[
+      ['score-lead',(a,b)=>a-b,"בכמה נקודות מובילה הקבוצה הכחולה?|By how many points is Blue ahead?|На сколько очков синие впереди?|بكم نقطة يتقدّم الأزرق؟|De combien de points les Bleus mènent-ils ?|На скільки очок сині попереду?"],
+      ['score-pass',(a,b)=>a-b+1,"רק האדומים צוברים נקודות. כמה הם צריכים כדי להוביל בנקודה אחת?|Only Red scores now. How many points does Red need to lead by one?|Теперь очки получают только красные. Сколько им нужно, чтобы повести на одно очко?|الأحمر وحده يسجّل الآن. كم نقطة يحتاج ليتقدّم بنقطة واحدة؟|Seuls les Rouges marquent maintenant. Combien de points leur faut-il pour mener d’un point ?|Тепер очки здобувають лише червоні. Скільки їм треба, щоб повести на одне очко?"],
+      ['score-correction',(a,b)=>a-b-2,"נקודה אחת נרשמה לכחולים בטעות. מעבירים אותה לאדומים. מה ההפרש עכשיו?|One point was credited to Blue by mistake. Move it to Red. What is the gap now?|Одно очко по ошибке записали синим. Его передают красным. Какова теперь разница?|سُجّلت نقطة للأزرق بالخطأ فنُقلت إلى الأحمر. ما الفرق الآن؟|Un point attribué aux Bleus par erreur passe aux Rouges. Quel est le nouvel écart ?|Одне очко помилково записали синім. Його передають червоним. Яка тепер різниця?"]
+    ]
+  },
+  // two-step-miluli-3.pdf
+  'ג': {
+    tracks:["word:c1","word:c2"],
+    values:n=>[n+2,rnd(3,9)],
+    stem:"באולם @ שורות ובהן # כיסאות בכל שורה.|A hall has @ rows of # seats each.|Рядов в зале: @. В каждом по # мест.|في القاعة @ صفوف، وفي كل صف # مقاعد.|La salle compte @ rangées de # sièges chacune.|Рядів у залі: @. У кожному по # місць.",
+    tasks:[
+      ['hall-aisle',(a,b)=>a*(b-1),"מוציאים כיסא מכל שורה כדי ליצור מעבר. כמה כיסאות נשארים?|Remove one seat from each row for an aisle. How many seats remain?|Из каждого ряда убрали по одному стулу для прохода. Сколько стульев осталось?|أُزيل مقعد من كل صف لفتح ممر. كم مقعدًا بقي؟|On enlève un siège par rangée pour créer un passage. Combien de sièges reste-t-il ?|З кожного ряду прибрали один стілець для проходу. Скільки стільців залишилося?"],
+      ['hall-last',(a,b)=>(a-1)*b+2,"כל השורות מלאות מלבד האחרונה, שבה יושבים שני אנשים. כמה אנשים יושבים באולם?|Every row is full except the last, where two people sit. How many people are seated?|Все ряды полны, кроме последнего, где сидят двое. Сколько всего зрителей сидят в зале?|امتلأت كل الصفوف عدا الأخير الذي يجلس فيه شخصان. كم شخصًا يجلس في القاعة؟|Toutes les rangées sont pleines sauf la dernière, où deux personnes sont assises. Combien de personnes sont assises ?|Усі ряди повні, крім останнього, де сидять двоє. Скільки людей сидить у залі?"],
+      ['hall-guests',(a,b)=>a*b-5,"חמישה כיסאות שמורים לצוות. לכמה אורחים יש מקום?|Five seats are reserved for staff. How many guests can sit down?|Пять мест оставили для сотрудников. Сколько гостей смогут сесть?|حُجزت خمسة مقاعد للطاقم. كم ضيفًا يمكنه الجلوس؟|Cinq sièges sont réservés au personnel. Combien d’invités peuvent s’asseoir ?|П’ять місць залишили для працівників. Скільки гостей зможуть сісти?"]
+    ]
+  },
+  // rectangle-1-4.pdf
+  'ד': {
+    tracks:["area:v0"],
+    values:n=>[n+2,rnd(3,10)],
+    stem:"פסיפס מלבני מורכב מ־@ שורות של # אריחים ריבועיים זהים.|A rectangular mosaic has @ rows of # identical square tiles.|В прямоугольной мозаике @ рядов, в каждом по # одинаковых квадратных плиток.|تتكوّن فسيفساء مستطيلة من @ صفوف، في كل صف # بلاطات مربعة متطابقة.|Une mosaïque rectangulaire compte @ rangées de # carreaux carrés identiques.|У прямокутній мозаїці @ рядів, у кожному по # однакових квадратних плиток.",
+    tasks:[
+      ['mosaic-middle',(a,b)=>(a-2)*(b-2),"כמה אריחים אינם נוגעים בשפה החיצונית?|How many tiles do not touch the outer edge?|Сколько плиток не касаются внешнего края?|كم بلاطة لا تلامس الحافة الخارجية؟|Combien de carreaux ne touchent pas le bord extérieur ?|Скільки плиток не торкаються зовнішнього краю?"],
+      ['mosaic-frame',(a,b)=>2*a+2*b-4,"צובעים את האריחים שבשפה החיצונית. כמה אריחים צובעים?|Paint the tiles touching the outer edge. How many tiles get painted?|Закрась все плитки вдоль внешнего края. Сколько плиток будет закрашено?|نلوّن البلاطات الملامسة للحافة الخارجية. كم بلاطة نلوّن؟|On peint les carreaux du bord extérieur. Combien en peint-on ?|Зафарбуй усі плитки вздовж зовнішнього краю. Скільки плиток зафарбовано?"],
+      ['mosaic-notch',(a,b)=>a*b-4,"מסירים מפינה ריבוע של שני אריחים על שני אריחים. כמה אריחים נשארים?|Remove a two-by-two square of tiles from one corner. How many tiles remain?|Из угла убрали квадрат размером две плитки на две. Сколько плиток осталось?|نزيل من الزاوية مربعًا أبعاده بلاطتان في بلاطتين. كم بلاطة تبقى؟|On enlève dans un coin un carré de deux carreaux sur deux. Combien de carreaux reste-t-il ?|З кута прибрали квадрат розміром дві плитки на дві. Скільки плиток залишилося?"]
+    ]
+  },
+  // average-properties.pdf
+  'ה': {
+    tracks:["data:average"],
+    values:n=>[2*n+8,2*rnd(2,10)],
+    stem:"מספר המבקרים ביום ראשון היה @ וביום שני #.|Visitor counts were @ on Sunday and # on Monday.|В воскресенье посетителей было @, а в понедельник #.|كان عدد الزوار يوم الأحد @ ويوم الاثنين #.|Il y a eu @ visiteurs dimanche et # lundi.|У неділю відвідувачів було @, а в понеділок #.",
+    tasks:[
+      ['visits-redistribute',(a,b)=>(a+b)/2,"מתקנים את הרישום ומעבירים שני מבקרים מיום ראשון ליום שני. מה הממוצע היומי המתוקן?|Two visitors recorded on Sunday belong on Monday. After correcting the counts, what is the daily mean?|Двух посетителей воскресенья надо записать на понедельник. Каково среднее за день после исправления?|نُقل زائران من سجل الأحد إلى سجل الاثنين لتصحيح خطأ. ما المتوسط اليومي بعد التصحيح؟|Deux visiteurs comptés dimanche doivent figurer lundi. Quelle est la moyenne quotidienne après correction ?|Двох відвідувачів неділі слід записати на понеділок. Яке середнє за день після виправлення?"],
+      ['visits-next',(a,b)=>(a+b)/2,"כמה מבקרים צריכים לבוא ביום שלישי כדי שהממוצע לשלושת הימים יהיה זהה לממוצע של היומיים הראשונים?|How many Tuesday visitors would keep the three-day mean equal to the first two days’ mean?|Сколько посетителей должно прийти во вторник, чтобы среднее за три дня осталось таким же, как за первые два?|كم زائرًا يجب أن يأتي يوم الثلاثاء ليبقى متوسط الأيام الثلاثة مساويًا لمتوسط اليومين الأولين؟|Combien de visiteurs mardi garderaient la moyenne des trois jours égale à celle des deux premiers ?|Скільки відвідувачів має прийти у вівторок, щоб середнє за три дні залишилося таким, як за перші два?"],
+      ['visits-extra',(a,b)=>(a+b+6)/2,"עוד שישה מבקרים הגיעו ביום שני. מה הממוצע החדש ליומיים?|Six more visitors arrive on Monday. What is the new two-day mean?|В понедельник пришли ещё шесть посетителей. Каково новое среднее за два дня?|وصل ستة زوار آخرين يوم الاثنين. ما متوسط اليومين الجديد؟|Six visiteurs de plus arrivent lundi. Quelle est la nouvelle moyenne sur deux jours ?|У понеділок прийшли ще шестеро відвідувачів. Яке нове середнє за два дні?"]
+    ]
+  },
+  // percentage-miluli-6-1.pdf
+  'ו': {
+    tracks:["percent:c0","percent:c1"],
+    values:n=>[100*n,5*rnd(2,10)],
+    stem:"מחירו המקורי של אוהל הוא @ שקלים. החנות מציעה הנחה של #%.|A tent originally costs @ shekels. The shop offers #% off.|Палатка стоила @ шекелей. Магазин предлагает скидку #%.|السعر الأصلي للخيمة @ شيكل. يعرض المتجر خصمًا بنسبة #%.|Une tente coûte initialement @ shekels. Le magasin offre une remise de # %.|Намет коштував @ шекелів. Магазин пропонує знижку #%.",
+    tasks:[
+      ['tent-saved',(a,b)=>a*b/100,"כמה שקלים חוסכים בקנייה?|How many shekels do you save?|Какова экономия в шекелях?|كم شيكلًا توفّر عند الشراء؟|Combien de shekels économise-t-on ?|Скільки шекелів можна заощадити?"],
+      ['tent-receipt',(a,b)=>a-a*b/100,"מה המחיר בשקלים אחרי ההנחה?|What price in shekels goes on the receipt?|Какую цену в шекелях укажут в чеке?|ما السعر بالشيكل بعد الخصم؟|Quel prix en shekels figure sur le ticket ?|Яку ціну в шекелях буде вказано в чеку?"],
+      ['tent-delivery',(a,b)=>a*b/100-10,"משלוח עולה עשרה שקלים. בכמה שקלים המחיר לאחר ההנחה כולל המשלוח נמוך מהמחיר המקורי?|Delivery costs ten shekels. How many shekels below the original price is the discounted price with delivery?|Доставка стоит десять шекелей. На сколько шекелей цена со скидкой и доставкой ниже первоначальной?|التوصيل يكلف عشرة شواكل. بكم شيكل يقلّ السعر بعد الخصم مع التوصيل عن السعر الأصلي؟|La livraison coûte dix shekels. De combien de shekels le prix remisé avec livraison est-il inférieur au prix initial ?|Доставка коштує десять шекелів. На скільки шекелів ціна зі знижкою та доставкою нижча за початкову?"]
+    ]
+  },
+  // Ministry Grade 7 plan, May: contextual linear equations
+  'ז': {
+    tracks:["equations:c2"],
+    values:n=>{const price=rnd(2,10);return [n,price,n+price*rnd(2,12)];},
+    stem:"מחיר כניסה לסדנה הוא @ שקלים ועוד # שקלים לכל אריח שמכינים.|A workshop charges @ shekels for entry plus # shekels for each tile made.|Вход в мастерскую стоит @ шекелей, а за каждую изготовленную плитку платят ещё # шекелей.|رسم دخول الورشة @ شيكل ويضاف # شيكل لكل بلاطة تصنعها.|L’entrée à un atelier coûte @ shekels, puis chaque carreau fabriqué coûte # shekels.|Вхід до майстерні коштує @ шекелів, а за кожну виготовлену плитку платять ще # шекелів.",
+    tasks:[
+      ['tile-invoice',(a,b,c)=>(c-a)/b,"החשבון היה $ שקלים. כמה אריחים הוכנו?|The bill was $ shekels. How many tiles were made?|Счёт составил $ шекелей. Сколько плиток изготовили?|بلغت الفاتورة $ شيكل. كم بلاطة صُنعت؟|La facture est de $ shekels. Combien de carreaux ont été fabriqués ?|Рахунок становив $ шекелів. Скільки плиток виготовили?"],
+      ['tile-partners',(a,b,c)=>(c-a)/b-1,"שני חברים שילמו יחד $ שקלים, כולל דמי כניסה משותפים פעם אחת. אחד הכין אריח אחד. כמה הכין השני?|Two friends paid $ shekels together, including just one shared entry fee. One made one tile. How many did the other make?|Двое друзей заплатили вместе $ шекелей, включая одну общую плату за вход. Один сделал одну плитку. Сколько сделал другой?|دفع صديقان معًا $ شيكل بما في ذلك رسم دخول مشترك واحد. صنع الأول بلاطة واحدة. كم صنع الآخر؟|Deux amis paient ensemble $ shekels, avec un seul droit d’entrée partagé. L’un fabrique un carreau. Combien l’autre en fabrique-t-il ?|Двоє друзів разом заплатили $ шекелів, включно з однією спільною платою за вхід. Один зробив одну плитку. Скільки зробив інший?"],
+      ['tile-free',(a,b,c)=>(c-a)/b+1,"האריח הראשון חינם ודמי הכניסה נשארים כרגיל. החשבון היה $ שקלים. כמה אריחים הוכנו?|The first tile is free and the entry fee still applies. The bill was $ shekels. How many tiles were made?|Первая плитка бесплатна, вход оплачивается как обычно. Счёт составил $ шекелей. Сколько плиток изготовили?|البلاطة الأولى مجانية ورسم الدخول كالمعتاد. بلغت الفاتورة $ شيكل. كم بلاطة صُنعت؟|Le premier carreau est gratuit et l’entrée reste payante. La facture est de $ shekels. Combien de carreaux ont été fabriqués ?|Перша плитка безкоштовна, за вхід платять як завжди. Рахунок становив $ шекелів. Скільки плиток виготовили?"]
+    ]
+  }
+};
 function situationQuestion(grade,cat,diff,set){
-  const [a,b]=set.values(rnd(2,grade==='א'?6:9));
+  const [a,b,c]=set.values(rnd(2,grade==='א'?6:9));
   const [id,solve,copy]=pick(set.tasks);
   const endings=copy.split('|');
   const texts=set.stem.split('|').map((stem,i)=>{
-    const text=(stem+' '+endings[i]).replaceAll('@',a).replaceAll('#',b);
+    const text=(stem+' '+endings[i]).replaceAll('@',a).replaceAll('#',b).replaceAll('$',c);
     return i===2||i===5?inflectStoryCounts(text,i===2?'ru':'uk'):text;
   });
   return {type:'num',grade,cat,diff,dir:'auto',text:texts[0],localized:texts.slice(1,4),
-    extraLocalizations:{fr:texts[4],uk:texts[5]},answer:solve(a,b),pts:ptsForQ(cat,diff),
+    extraLocalizations:{fr:texts[4],uk:texts[5]},answer:solve(a,b,c),pts:ptsForQ(cat,diff),
     hint:{type:'text',msg:variantHint[0]},variantKey:'story:'+id};
 }
 // Number-chart steps, place-value decompositions, fraction equivalences and
@@ -359,7 +439,10 @@ function chainQuestion(grade,cat,diff,key,build){
     extraLocalizations:{fr:texts[4],uk:texts[5]},answer,variantKey:'chain:'+cat+':'+key,
     pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
 }
-function expandSkillQuestion(grade,cat,diff,key,make,edition=5){
+function expandSkillQuestion(grade,cat,diff,key,make,edition=6){
+  const storiesForGrade=gradeStorySets[grade];
+  if(edition>=6 && storiesForGrade?.tracks.includes(cat+':'+key) && rnd(0,3)===0)
+    return situationQuestion(grade,cat,diff,storiesForGrade);
   const chain=worksheetChains[cat+':'+key];
   if(edition>=5 && chain && rnd(0,3)===0)return chainQuestion(grade,cat,diff,key,chain);
   const set=situationSets[grade];
