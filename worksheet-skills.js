@@ -485,7 +485,7 @@ for(const row of Object.values(worksheetTitles)){
   const [he,...others]=row.split('|'); uiTranslations.set(he,others);
 }
 
-function worksheetChoices(grade,cat,expanded=6){
+function worksheetChoices(grade,cat,expanded=7){
   const keys=worksheetGrades[grade]?.[cat];
   if(!keys)return [];
   const choices=[];

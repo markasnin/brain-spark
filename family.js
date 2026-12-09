@@ -1,7 +1,9 @@
-import qrcode from './qrcode.js?v=124';
+import qrcode from './qrcode.js?v=125';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
+ accountMenu:'חשבון|Account|Аккаунт|الحساب|Compte|Обліковий запис',
+ childTasks:'משימות והתקדמות|Assignments and progress|Задания и прогресс|المهام والتقدم|Devoirs et progrès|Завдання й прогрес',
  changeRole:'שינוי סוג חשבון|Change account type|Сменить тип аккаунта|تغيير نوع الحساب|Changer de type de compte|Змінити тип акаунта',
  roleHelp:'הקישורים והמשימות יישמרו בתצוגה המתאימה.|Links and assignments stay saved in their matching view.|Связи и задания сохранятся в соответствующем разделе.|تظل الروابط والمهام محفوظة في الواجهة المناسبة.|Les liens et les devoirs restent disponibles dans la vue correspondante.|Зв’язки й завдання збережуться у відповідному розділі.',
  gradeRequired:'בחרו כיתה כדי להמשיך.|Choose a grade to continue.|Выбери класс, чтобы продолжить.|اختر الصف للمتابعة.|Choisis une classe pour continuer.|Обери клас, щоб продовжити.',
@@ -210,7 +212,19 @@ function panel(title, className=''){
 function familyHeading(title){
  const header=element('header');
  header.className='family-heading';
+ root.classList.toggle('parent-dashboard',role==='parent');
  header.append(element('h1',title));
+ if(role==='parent'){
+   const menu=element('details');menu.className='parent-account';
+   const summary=element('summary',label('accountMenu'));
+   const items=element('div');items.className='parent-account-items';
+   if(!parentHomeOnly())items.append(action('חזרה לבית',()=>window.goToMainScreen()));
+   items.append(action(label('changeRole'),showRoleChange),action('התנתק',()=>window.fbLogout()));
+   items.addEventListener('click',()=>{menu.open=false;});
+   menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;summary.focus();}});
+   menu.addEventListener('focusout',event=>{if(!menu.contains(event.relatedTarget))menu.open=false;});
+   menu.append(summary,items);header.append(menu);
+ }
  root.replaceChildren(header);
  return header;
 }
@@ -272,7 +286,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=124');
+   await import('./jsQR.js?v=125');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -330,8 +344,9 @@ function childInvite(){
 function render(){
  const focusedCode=document.activeElement?.id==='familyLinkCode';
  const cursor=focusedCode?document.activeElement.selectionStart:null;
+ const inviteExpanded=root.querySelector('.parent-invitation')?.open;
  const heading=familyHeading(label('family'));
- if(role)heading.append(action(label('changeRole'),showRoleChange));
+ if(role && role!=='parent')heading.append(action(label('changeRole'),showRoleChange));
  if(!role){
    const choice=panel('connect');
    choice.append(action(label('parent'),()=>choose('parent')),action(label('child'),()=>choose('child')));
@@ -350,7 +365,15 @@ function render(){
    const remove=action(label('remove'),async()=>{if(confirm(interfaceText(label('remove'))+'?'))await deleteDoc(linkRef(l.id));});
    remove.classList.add('family-secondary');card.append(remove);people.append(card);
  }
- if(role==='parent'){root.append(parentInvite(),people);window.dashboardTour(true);return;}
+ if(role==='parent'){
+   const overview=element('div');overview.className='parent-overview';
+   const invite=element('details');invite.className='parent-invitation family-section';
+   const content=parentInvite();content.querySelector('h2').remove();
+   invite.append(element('summary',label('connect')),content);
+   invite.open=inviteExpanded ?? !links.length;
+   overview.append(people,invite);root.append(overview);
+   window.dashboardTour(true);return;
+ }
  const reports=element('section');reports.className='family-section';
  const invite=childInvite();
  root.append(...(inviteFromUrl()?[invite,reports]:[reports,invite]));
@@ -361,7 +384,7 @@ function render(){
 function renderReports(host,child){
  if(!host)return;
  const previous=new Map([...host.querySelectorAll('details[data-task]')].map(d=>[d.dataset.task,{open:d.open,filter:d.querySelector('select').value}]));
- host.replaceChildren(element('h2',label('tasks')));
+ host.replaceChildren(element('h2',label(role==='parent'?'childTasks':'tasks')));
  const rows=tasks.filter(t=>t.child===child&&links.some(l=>l.accepted&&l.parent===t.parent&&l.child===child));
  if(!rows.length)host.append(element('p',label('empty')));
  for(const t of rows){
@@ -387,7 +410,7 @@ function exampleText(choice){
 }
 function field(host,title,control){const l=element('label');l.append(element('span',label(title)),control);host.append(l);return control;}
 function options(select,items){select.replaceChildren(...items.map(([v,text])=>new Option(text,v)));}
-async function editor(link){
+async function editor(link,initialView='build'){
  const session=uid;
  selected=link.child;
  const snap=await getDoc(profile(link.child));
@@ -417,14 +440,26 @@ async function editor(link){
  builder.append(action(label('add'),()=>{
    const n=Number(count.value);
    if(!Number.isInteger(n)||n<1||parts.reduce((sum,p)=>sum+p.count,n)>100){showToast(label('limit'));return;}
-   parts.push({bank:6,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
+   parts.push({bank:7,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
  }),draft,action(label('send'),async()=>{
    if(!parts.length){showToast(label('limit'));return;}
    const total=parts.reduce((sum,p)=>sum+p.count,0);
    await setDoc(taskRef({id,parent:uid,child:link.child}),{parent:uid,child:link.child,grade,parts:parts.map(({caption,...p})=>p),total,index:0,correct:0,answers:[],created:serverTimestamp(),completed:null});
-   await editor(link);
+   await editor(link,'reports');
  }));
- const reports=element('section');reports.id='familyReports';reports.className='family-section';root.append(builder,reports);renderReports(reports,selected);
+ const reports=element('section');reports.id='familyReports';reports.className='family-section';builder.id='familyBuilder';
+ const navigation=element('div');navigation.className='parent-views';
+ const views=[[builder,'build',label('build')],[reports,'reports',label('childTasks')]];
+ function showView(name){
+   for(const [section,key] of views){
+     section.hidden=key!==name;
+     navigation.querySelector('[aria-controls="'+section.id+'"]').setAttribute('aria-pressed',String(key===name));
+   }
+ }
+ for(const [section,key,title] of views){
+   const button=action(title,()=>showView(key));button.setAttribute('aria-controls',section.id);navigation.append(button);
+ }
+ root.append(navigation,builder,reports);showView(initialView);renderReports(reports,selected);
 }
 // Keep the original task seed so existing assignments can also be reviewed.
 function assignmentQuestion(task,index){

@@ -2170,3 +2170,27 @@ html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(input,select,
   #minigameScreen .arcade-grid {gap:16px}
   #minigameScreen .minigame-menu-card {padding:16px;row-gap:8px}
 }
+
+/* Parent overview and child workspace */
+#familyScreen .family-panel:has(.parent-dashboard)>nav {display:none}
+.parent-dashboard .family-heading {justify-content:flex-start}
+.parent-dashboard .family-heading h1 {margin-inline-end:auto;min-width:0;overflow-wrap:anywhere}
+.parent-account {position:relative;order:2}
+.parent-account summary,.parent-invitation>summary {cursor:pointer;font-weight:700;padding:.65rem .8rem}
+.parent-account-items {position:absolute;inset-inline-end:0;top:100%;z-index:5;display:grid;gap:.4rem;width:max-content;max-width:80vw;padding:.65rem;background:var(--reading-fill);border:1px solid var(--reading-line);border-radius:12px;box-shadow:0 6px 18px #10182733}
+.parent-overview {display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1rem;align-items:start}
+.parent-overview>.family-section {margin:0}
+#familyScreen .parent-invitation {padding:.55rem}
+#familyScreen .parent-invitation .family-invite {display:grid;grid-template-columns:minmax(0,1fr);border:0;background:transparent;box-shadow:none;margin:0;padding:.8rem}
+.parent-dashboard .family-person-info {flex:1}
+.parent-views {display:flex;gap:.5rem;flex-wrap:wrap}
+#familyScreen .parent-views button[aria-pressed=true] {box-shadow:inset 0 -3px currentColor;font-weight:800}
+#familyBody.parent-dashboard [hidden] {display:none}
+@media(max-width:700px){
+  .parent-overview {grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .parent-dashboard .family-heading {gap:.3rem .6rem;padding:1rem}
+  .parent-dashboard .family-heading h1 {flex-basis:100%;margin-block:0 .25rem}
+  .parent-dashboard .family-person {flex-wrap:wrap;gap:.5rem}
+  .parent-dashboard .family-person-info {flex:1 1 55%}
+  .parent-dashboard .parent-views button {flex:1;white-space:normal}
+}
