@@ -2221,7 +2221,8 @@ html[data-appearance=light] :is(.picture-quantity,.factor-group,.picture-apple,.
 html[data-appearance=light] :is(.visual-controls,.algebra-board) [aria-pressed=true],
 html[data-appearance=light] .shape-explore[aria-pressed=true] {background:#c4e1d5;border-color:#4b7968;color:#154233}
 html[data-appearance=light] :is(.picture-symbol,.picture-quantity small,.fraction-model .math-fraction,.visual-feedback) {color:var(--practice-ink)}
-html[data-appearance=light] .ten-frame i,html[data-appearance=light] .fraction-tiles i {background:#edf1f3;border-color:#8b9aa7}
+html[data-appearance=light] .ten-frame i:not(.filled) {background:#fffdf8;box-shadow:inset 0 0 0 1px #778893}
+html[data-appearance=light] .fraction-tiles i {background:#edf1f3;border-color:#8b9aa7}
 html[data-appearance=light] .ten-frame i.filled,html[data-appearance=light] .fraction-tiles .is-filled {background:#598e82;border-color:#436d62}
 html[data-appearance=light] :is(.practice-plot,.shape-diagram,.geometry-figure) text {fill:var(--practice-ink)}
 html[data-appearance=light] :is(.coordinate-tick,.plot-coordinate) {stroke:var(--practice-paper)}
