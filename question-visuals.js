@@ -163,7 +163,7 @@ function mountQuestionVisual(container, q) {
   } else if (q.visual?.kind === 'algebra') {
     mountAlgebra(container, q.visual);
   } else if (q.visual?.kind === 'shape') {
-    mountShape(container, q.visual, q.cat !== 'angles' && q.visual.body.includes('data-outline'));
+    mountShape(container, q.visual, q.cat !== 'angles' && !q.visual.interactiveGrid && q.visual.body.includes('data-outline'));
   } else if (q.shapeHtml) {
     container.innerHTML = q.shapeHtml;
     if (['shapes','area','angles','measurement','volume','circle'].includes(q.cat)) {
@@ -179,7 +179,7 @@ function mountQuestionVisual(container, q) {
           svg.setAttribute('viewBox', [bounds.x+(bounds.width-width)/2,bounds.y+(bounds.height-height)/2,width,height].join(' '));
         }
       }
-      if (svg && q.cat !== 'angles') addShapeExplorer(container, svg);
+      if (svg && ['shapes','area','volume','circle'].includes(q.cat)) addShapeExplorer(container, svg);
     }
   } else {
     const picture = arithmeticPictureData(q);
@@ -502,7 +502,7 @@ function coordinatePicture(points, {firstQuadrant=false, hideLabels=false, markO
     const anchor = firstQuadrant ? 'start' : a<0 ? 'end' : 'start';
     const labelX = x(a)+(anchor==='end'?-8:8);
     const labelY = y(b)+(b<0 && y(b)<214 ? 15 : -8);
-    return `<circle ${i===0?'data-outline':''} class="diagram-point" cx="${x(a)}" cy="${y(b)}" r="4.8"/>`+
+    return `<circle class="diagram-point" cx="${x(a)}" cy="${y(b)}" r="4.8"/>`+
       (hideLabels?'':`<text class="plot-coordinate" x="${labelX}" y="${labelY}" text-anchor="${anchor}">(${a}, ${b})</text>`);
   }).join('');
   let line = '';
