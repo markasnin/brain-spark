@@ -383,6 +383,79 @@ const gradeStorySets = {
     ]
   }
 };
+// Models follow the local grade worksheets and the Grade 7 coordinate-plane plan.
+const appliedWorksheetSets = {
+  // sequences-1-1.pdf
+  'א': {
+    tracks:["place:sequence"],
+    values:n=>[n,rnd(1,2)],
+    stem:"צפרדע עומדת על המספר @. כל קפיצה היא # צעדים קדימה.|A frog stands on number @. Each jump moves it forward # spaces.|Лягушка стоит на числе @. Длина прыжка вперёд: #.|يقف ضفدع عند العدد @. طول كل قفزة إلى الأمام # خانات.|Une grenouille est sur le nombre @. Chaque saut avance de # cases.|Жабка стоїть на числі @. Довжина стрибка вперед: #.",
+    tasks:[
+      ['frog-third',(a,b)=>a+3*b,"על איזה מספר תנחת אחרי שלוש קפיצות?|Which number will it land on after three jumps?|На какое число она попадёт после трёх прыжков?|عند أي عدد ستهبط بعد ثلاث قفزات؟|Sur quel nombre arrivera-t-elle après trois sauts ?|На яке число вона потрапить після трьох стрибків?"],
+      ['frog-before',(a,b)=>a-b,"היא הגיעה למספר הזה בקפיצה אחת. על איזה מספר עמדה לפני הקפיצה?|It reached its current number in one jump. Which number was it on just before that jump?|Она попала на своё нынешнее число одним прыжком. На каком числе она стояла перед прыжком?|وصل إلى عدده الحالي بقفزة واحدة. عند أي عدد كان قبل القفزة؟|Elle est arrivée sur son nombre actuel en un saut. Sur quel nombre était-elle juste avant ?|Вона потрапила на своє теперішнє число одним стрибком. На якому числі вона стояла перед стрибком?"]
+    ]
+  },
+  // data-2-2.pdf
+  'ב': {
+    tracks:["data:totalTable"],
+    values:n=>[n+10,rnd(3,10)],
+    stem:"בסקר כיתתי כל ילד הצביע פעם אחת. לציור @ קולות ולשירה # קולות.|In a class poll everyone voted once. Drawing got @ votes and singing got #.|В классе каждый голосовал один раз. За рисование: @, за пение: #.|صوّت كل طفل مرة واحدة. أصوات الرسم: @، وأصوات الغناء: #.|Chaque élève a voté une fois. Dessin : @ voix. Chant : # voix.|У класі кожен голосував один раз. За малювання: @, за спів: #.",
+    tasks:[
+      ['poll-pairs',(a,b)=>Math.floor((a+b)/2),"בדיאגרמה כל כוכב שלם מייצג שני קולות. כמה כוכבים שלמים אפשר לצייר לכל הקולות יחד? השאירו קול בודד בצד אם צריך.|Each whole star in a chart represents two votes. How many whole stars can show the combined votes? Leave a single vote aside if needed.|Одна целая звезда обозначает два голоса. Сколько целых звёзд получится из всех голосов? Непарный голос оставь отдельно.|تمثّل كل نجمة كاملة صوتين. كم نجمة كاملة ترسم لجميع الأصوات معًا؟ اترك الصوت المنفرد جانبًا إن لزم.|Une étoile entière représente deux voix. Combien d’étoiles entières peut-on tracer pour l’ensemble des voix ? Laisse de côté une voix isolée si nécessaire.|Одна ціла зірка позначає два голоси. Скільки цілих зірок вийде з усіх голосів? Непарний голос залиш окремо."],
+      ['poll-transfer',(a,b)=>a-b-2,"קול אחד עובר מציור לשירה. בכמה קולות הציור מוביל עכשיו?|One vote moves from drawing to singing. By how many votes does drawing now lead?|Один голос перенесли от рисования к пению. На сколько голосов рисование теперь впереди?|انتقل صوت واحد من الرسم إلى الغناء. بكم صوت يتقدّم الرسم الآن؟|Une voix passe du dessin au chant. De combien de voix le dessin est-il maintenant en tête ?|Один голос перенесли від малювання до співу. На скільки голосів малювання тепер попереду?"]
+    ]
+  },
+  // distributive-3.pdf
+  'ג': {
+    tracks:["mul:distribute"],
+    values:n=>[n,rnd(2,7)],
+    stem:"על כל אחד מ־@ מגשים יש # חרוזים כחולים ושלושה חרוזים לבנים.|Each of @ trays holds # blue beads and three white beads.|Лотков: @. В каждом синих бусин: #, а белых три.|عدد الصواني @. في كل صينية # خرزات زرقاء وثلاث خرزات بيضاء.|Il y a @ plateaux. Chacun contient # perles bleues et trois blanches.|Лотків: @. У кожному синіх намистин: #, а білих три.",
+    tasks:[
+      ['tray-combine',(a,b)=>a*(b+3),"כמה חרוזים יש בסך הכול בשני הצבעים?|How many beads of both colours are on all the trays?|Сколько всего бусин обоих цветов на всех лотках?|كم خرزة من اللونين على الصواني كلها؟|Combien de perles des deux couleurs y a-t-il en tout ?|Скільки всього намистин обох кольорів на всіх лотках?"],
+      ['tray-repack',(a,b)=>a*(b+2),"מוציאים חרוז לבן אחד מכל מגש. כמה חרוזים נשארים בכל המגשים יחד?|Remove one white bead from every tray. How many beads remain across all trays?|С каждого лотка сняли одну белую бусину. Сколько всего бусин осталось?|أزل خرزة بيضاء واحدة من كل صينية. كم خرزة تبقى على الصواني كلها؟|On retire une perle blanche de chaque plateau. Combien de perles reste-t-il en tout ?|З кожного лотка зняли одну білу намистину. Скільки всього намистин залишилося?"]
+    ]
+  },
+  // miluli-fractions-1-4.pdf
+  'ד': {
+    tracks:["fractions:wholeTimes","word:c2"],
+    values:n=>{const groups=rnd(3,9);return [n*groups,groups];},
+    stem:"מחלקים @ שתילים שווה בשווה בין # ערוגות.|Share @ seedlings equally among # garden beds.|Рассаду распределили поровну. Всего растений: @. Грядок: #.|وُزّعت @ شتلة بالتساوي على # أحواض.|On partage @ plants à parts égales entre # plates-bandes.|Розсаду розподілили порівну. Усього рослин: @. Грядок: #.",
+    tasks:[
+      ['beds-two',(a,b)=>2*a/b,"כמה שתילים יש בשתי ערוגות יחד?|How many seedlings are in two beds together?|Сколько растений на двух грядках вместе?|كم شتلة في حوضين معًا؟|Combien de plants y a-t-il dans deux plates-bandes réunies ?|Скільки рослин на двох грядках разом?"],
+      ['beds-remaining',(a,b)=>a-a/b,"השקו ערוגה אחת בלבד. כמה שתילים עדיין צריך להשקות?|Only one bed has been watered. How many seedlings still need water?|Полили только одну грядку. Сколько растений ещё надо полить?|سُقي حوض واحد فقط. كم شتلة ما زالت بحاجة إلى الري؟|Une seule plate-bande a été arrosée. Combien de plants reste-t-il à arroser ?|Полили лише одну грядку. Скільки рослин ще треба полити?"]
+    ]
+  },
+  // perimeter-area-5.pdf
+  'ה': {
+    tracks:["area:perimeter"],
+    values:n=>[n+2,rnd(3,10)],
+    stem:"שני מלבנים זהים שאורכי צלעותיהם @ ס״מ ו־# ס״מ מוצמדים לאורך צלע שלמה שאורכה # ס״מ.|Two identical rectangles measure @ cm by # cm. They are joined along a whole side of length # cm.|Два одинаковых прямоугольника размером @ см на # см соединяют вдоль целой стороны длиной # см.|مستطيلان متطابقان أبعادهما @ سم و# سم. نصل بينهما على امتداد ضلع كامل طوله # سم.|Deux rectangles identiques de @ cm sur # cm sont accolés le long d’un côté entier de # cm.|Два однакові прямокутники розміром @ см на # см з’єднують уздовж цілої сторони завдовжки # см.",
+    tasks:[
+      ['joined-outline',(a,b)=>4*a+2*b,"מה היקף הצורה החדשה בסנטימטרים?|What is the outside perimeter in centimetres?|Каков внешний периметр в сантиметрах?|ما المحيط الخارجي بالسنتيمترات؟|Quel est le périmètre extérieur en centimètres ?|Який зовнішній периметр у сантиметрах?"],
+      ['joined-saving',(a,b)=>2*b,"בכמה סנטימטרים קטן ההיקף החיצוני מסכום ההיקפים של שני המלבנים הנפרדים?|How many centimetres shorter is the outside perimeter than the sum of the two separate perimeters?|На сколько сантиметров внешний периметр меньше суммы двух отдельных периметров?|بكم سنتيمتر يقلّ المحيط الخارجي عن مجموع محيطي المستطيلين المنفصلين؟|De combien de centimètres le périmètre extérieur est-il inférieur à la somme des deux périmètres séparés ?|На скільки сантиметрів зовнішній периметр менший за суму двох окремих периметрів?"]
+    ]
+  },
+  // box-volume.pdf
+  'ו': {
+    tracks:["volume:c0"],
+    values:n=>[n,rnd(3,12),rnd(2,8)],
+    stem:"בתיבה יש @ שכבות זהות של קוביות יחידה. בכל שכבה # שורות ובכל שורה $ קוביות.|A box holds @ identical layers of unit cubes. Each layer has # rows of $ cubes.|В коробке @ одинаковых слоёв единичных кубиков. Рядов в слое: #. Кубиков в ряду: $.|في صندوق @ طبقات متطابقة من مكعبات الوحدة. في كل طبقة # صفوف وفي كل صف $ مكعبات.|Une boîte contient @ couches identiques de cubes unités. Chaque couche a # rangées de $ cubes.|У коробці @ однакових шарів одиничних кубиків. Рядів у шарі: #. Кубиків у ряду: $.",
+    tasks:[
+      ['box-remove',(a,b,c)=>(a-1)*b*c,"מסירים את השכבה העליונה. כמה קוביות נשארות?|Remove the top layer. How many cubes remain?|Сняли верхний слой. Сколько кубиков осталось?|نزيل الطبقة العليا. كم مكعبًا يبقى؟|On retire la couche du dessus. Combien de cubes reste-t-il ?|Зняли верхній шар. Скільки кубиків залишилося?"],
+      ['box-deepen',(a,b,c)=>a*b,"מאריכים כל שורה בקובייה אחת בכל השכבות. כמה קוביות צריך להוסיף בסך הכול?|Extend every row in every layer by one cube. How many cubes must be added altogether?|Каждый ряд в каждом слое удлинили на один кубик. Сколько всего кубиков добавили?|نضيف مكعبًا واحدًا إلى كل صف في كل طبقة. كم مكعبًا نضيف إجمالًا؟|On prolonge chaque rangée de chaque couche d’un cube. Combien faut-il ajouter de cubes au total ?|Кожен ряд у кожному шарі подовжили на один кубик. Скільки всього кубиків додали?"]
+    ]
+  },
+  // Ministry Grade 7 coordinate-plane plan
+  'ז': {
+    tracks:["coordinates:c1","coordinates:c2"],
+    values:n=>[n,rnd(2,12)],
+    stem:"רובוט נמצא @ יחידות משמאל לציר האנכי ו־# יחידות מעל הציר האופקי.|A robot is @ units left of the vertical axis and # units above the horizontal axis.|Робот находится на @ ед. левее вертикальной оси и на # ед. выше горизонтальной.|يقع روبوت على بُعد @ وحدات يسار المحور الرأسي و# وحدات فوق المحور الأفقي.|Un robot se trouve à @ unités à gauche de l’axe vertical et à # unités au-dessus de l’axe horizontal.|Робот перебуває на @ од. ліворуч від вертикальної осі та на # од. вище горизонтальної.",
+    tasks:[
+      ['robot-mirror',(a,b)=>a,"משקפים את מיקומו ביחס לציר האנכי. מהו שיעור ה־x של דמותו?|Reflect its position across the vertical axis. What is the new x-coordinate?|Отрази положение робота относительно вертикальной оси. Чему равна новая координата x?|اعكس موقعه حول المحور الرأسي. ما الإحداثي السيني الجديد؟|On réfléchit sa position par rapport à l’axe vertical. Quelle est la nouvelle abscisse ?|Відобрази положення робота симетрично відносно вертикальної осі. Чому дорівнює нова координата x?"],
+      ['robot-return',(a,b)=>a+b,"הוא מגיע לראשית הצירים במסלול הקצר ביותר לאורך קווי הרשת בלבד. כמה יחידות עבר?|It takes a shortest route to the origin using only horizontal and vertical grid lines. How many units does it travel?|Робот идёт к началу координат кратчайшим путём только по линиям сетки. Сколько единиц он пройдёт?|يسلك أقصر طريق إلى نقطة الأصل على خطوط الشبكة الأفقية والرأسية فقط. ما طول الطريق بالوحدات؟|Il rejoint l’origine par le plus court chemin en suivant uniquement les lignes du quadrillage. Combien d’unités parcourt-il ?|Робот іде до початку координат найкоротшим шляхом лише по лініях сітки. Скільки одиниць він пройде?"]
+    ]
+  }
+};
 function situationQuestion(grade,cat,diff,set){
   const [a,b,c]=set.values(rnd(2,grade==='א'?6:9));
   const [id,solve,copy]=pick(set.tasks);
@@ -439,7 +512,10 @@ function chainQuestion(grade,cat,diff,key,build){
     extraLocalizations:{fr:texts[4],uk:texts[5]},answer,variantKey:'chain:'+cat+':'+key,
     pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
 }
-function expandSkillQuestion(grade,cat,diff,key,make,edition=6){
+function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
+  const appliedSet=appliedWorksheetSets[grade];
+  if(edition>=7 && appliedSet?.tracks.includes(cat+':'+key) && rnd(0,3)===0)
+    return situationQuestion(grade,cat,diff,appliedSet);
   const storiesForGrade=gradeStorySets[grade];
   if(edition>=6 && storiesForGrade?.tracks.includes(cat+':'+key) && rnd(0,3)===0)
     return situationQuestion(grade,cat,diff,storiesForGrade);

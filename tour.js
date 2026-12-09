@@ -44,6 +44,9 @@
     const key='brainspark.tour.v1.'+(window._fbUser?.uid||'guest')+(parent?'.parent':'.child');
     function start(){
       if(dialog?.open || !screen.classList.contains('on'))return;
+      const invite=parent && screen.querySelector('.parent-invitation');
+      const expandInvite=invite && !invite.open;
+      if(expandInvite)invite.open=true;
       replay=button;
       steps=(parent?[['.family-invite',9],['.family-people',10],['.family-people',11]]:
         [['#mainGrid .cg-section .cg-pill',4],['[data-group="minigames"] .cg-pill',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
@@ -56,7 +59,7 @@
       ring=document.createElement('div');ring.className='tour-ring';document.body.append(ring,dialog);
       const skip=dialog.querySelector('.tour-skip');skip.textContent=words()[1];skip.onclick=()=>dialog.close();
       dialog.querySelector('.tour-next').onclick=()=>{if(++index===steps.length)dialog.close();else display();};
-      dialog.onclose=()=>{ring.remove();dialog.remove();dialog=null;scrollTo({top:oldY,behavior:'instant'});replay.focus({preventScroll:true});};
+      dialog.onclose=()=>{if(expandInvite)invite.open=false;ring.remove();dialog.remove();dialog=null;scrollTo({top:oldY,behavior:'instant'});replay.focus({preventScroll:true});};
       index=0;dialog.showModal();display();dialog.querySelector('.tour-next').focus({preventScroll:true});
       try{localStorage.setItem(key,'1');}catch{}
     }
