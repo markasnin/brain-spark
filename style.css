@@ -237,7 +237,7 @@ html,body{min-height:100vh;font-family:'Rubik',sans-serif;background:var(--bg);c
 .bskip{background:rgba(255,255,255,.08);color:var(--txt2);}
 .bnext{background:linear-gradient(135deg,var(--a4),var(--a5));color:#fff;box-shadow:0 4px 18px rgba(30,144,255,.3);}
 .bmore{background:linear-gradient(135deg,var(--a6),var(--a1));color:#fff;box-shadow:0 4px 18px rgba(255,99,72,.3);}
-.pts-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,var(--card),var(--card2));border:3px solid var(--a2);border-radius:20px;padding:20px 36px;text-align:center;z-index:1000;transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+.pts-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);background:linear-gradient(135deg,var(--card),var(--card2));border:3px solid var(--a2);border-radius:20px;padding:20px 36px;text-align:center;z-index:1000;transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
 .pts-pop.on{transform:translate(-50%,-50%) scale(1);}
 .pts-val{font-family:'Fredoka',sans-serif;font-weight:700;font-size:3.2rem;color:var(--a2);}
 .lvup-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:2000;}
@@ -1976,8 +1976,9 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
     gap:8px 14px;padding:16px 18px;margin:0;
   }
   #home #hcr .pname {min-width:0;margin:0;font-size:1.2rem;line-height:1.35;overflow-wrap:anywhere}
-  #home #hcr :is(.nickname-badge,.special-badge,.plevel,#streakBadge,#specialScoreLbl),
+  #home #hcr :is(.nickname-badge,.special-badge,#streakBadge,#specialScoreLbl),
   #home #gradeBadgeWrap > :not(.grade-chip) {display:none!important}
+  #home #hcr .plevel {grid-column:1/-1;grid-row:2;margin:0;font-size:.87rem;line-height:1.4;overflow-wrap:anywhere}
   #home #gradeBadgeWrap {min-width:0;max-width:9rem;overflow-wrap:anywhere}
   #home #gradeBadgeWrap:empty {display:none}
   #home #hcr #gradeBadgeWrap .grade-chip {
@@ -2195,3 +2196,9 @@ html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(input,select,
   .parent-dashboard .family-person-info {flex:1 1 55%}
   .parent-dashboard .parent-views button {flex:1;white-space:normal}
 }
+/* Light practice surfaces pair warm points accents with dark, readable ink. */
+html[data-appearance=light] :is(.qscore,.pts-badge,.pts-pop) {
+  background:#fff3d5;color:#62400e;border:1px solid #c7a66a;
+}
+html[data-appearance=light] .qscore {border-radius:99px;padding:3px 9px}
+html[data-appearance=light] .pts-pop {--a2:#62400e;--a1:#8b2831;--txt2:#514331}
