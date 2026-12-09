@@ -2090,3 +2090,41 @@ html[data-appearance=light] #fprofile-scr .profile-stat {background:var(--exampl
 html[data-appearance=light] :is(#friends-scr,#fprofile-scr) :is(input,button):focus-visible {
   outline:2px solid #386784;outline-offset:2px;
 }
+
+/* Family dashboards and their dialogs share the light reading palette. */
+html[data-appearance=light] :is(#familyScreen .family-panel,.family-scanner) {
+  color:var(--reading-ink);color-scheme:light;
+}
+html[data-appearance=light] #familyScreen .family-section,
+html[data-appearance=light] .family-scanner {
+  background:var(--reading-fill);border-color:var(--reading-line);
+}
+html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(h1,h2,label,.answer-review summary) {
+  color:var(--reading-ink);
+}
+html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(p,time) {color:var(--reading-muted)}
+html[data-appearance=light] #familyScreen :is(.family-row,.study-question,.answer-review .choice-preview) {
+  background:var(--example-fill);color:var(--reading-ink);border-color:var(--reading-line);
+}
+html[data-appearance=light] #familyScreen :is(.family-status,.family-report-topics span) {
+  background:var(--rule-fill);color:#2c5645;border-color:#aac4b6;
+}
+html[data-appearance=light] #familyScreen .family-row progress {accent-color:#397358}
+html[data-appearance=light] #familyScreen .answer-review li {border-color:var(--reading-line)}
+html[data-appearance=light] #familyScreen .answer-right {color:#245c47}
+html[data-appearance=light] #familyScreen .answer-wrong {color:#96394b}
+html[data-appearance=light] :is(#familyBody,.family-scanner) :is(input,select),
+html[data-appearance=light] #familyScreen :is(#familyAnswer,.family-link-form input) {
+  background:#fffdf9;color:var(--reading-ink);border-color:#978e81;
+}
+html[data-appearance=light] #familyScreen input::placeholder {color:var(--reading-muted);opacity:1}
+html[data-appearance=light] :is(#familyScreen,.family-scanner) .family-button {
+  background:#385a73;color:white;border-color:#345069;
+}
+html[data-appearance=light] #familyScreen :is(.family-secondary,nav button,.tour-replay),
+html[data-appearance=light] .family-role-actions button:first-child {
+  background:#f0ede8;color:#31455d;border-color:#afa99e;
+}
+html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(input,select,button,summary):focus-visible {
+  outline:2px solid #386784;outline-offset:2px;
+}
