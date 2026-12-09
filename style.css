@@ -2202,3 +2202,51 @@ html[data-appearance=light] :is(.qscore,.pts-badge,.pts-pop) {
 }
 html[data-appearance=light] .qscore {border-radius:99px;padding:3px 9px}
 html[data-appearance=light] .pts-pop {--a2:#62400e;--a1:#8b2831;--txt2:#514331}
+
+/* Shared question artwork and input controls on paper surfaces. */
+html[data-appearance=light] {
+  --practice-paper:#fffcf6;
+  --practice-ink:#243950;
+  --practice-edge:#a4b1bd;
+  --practice-wash:#eef3f4;
+}
+html[data-appearance=light] :is(.question-visual:not([hidden]),.expr-wrap,.fraction-model) {
+  background:var(--practice-wash);border-color:var(--practice-edge);color:var(--practice-ink);
+  --txt2:#465a6b;--a2:#785513;--a3:#24604b;--a4:#285779;--a5:#574579;--a1:#933549;
+}
+html[data-appearance=light] :is(.picture-quantity,.factor-group,.picture-apple,.pizza-tray,.mg,
+.visual-controls button,.algebra-board button,.shape-explore,.practice-plot,.shape-diagram,.geometry-figure) {
+  background:var(--practice-paper);color:var(--practice-ink);border-color:var(--practice-edge);
+}
+html[data-appearance=light] :is(.visual-controls,.algebra-board) [aria-pressed=true],
+html[data-appearance=light] .shape-explore[aria-pressed=true] {background:#c4e1d5;border-color:#4b7968;color:#154233}
+html[data-appearance=light] :is(.picture-symbol,.picture-quantity small,.fraction-model .math-fraction,.visual-feedback) {color:var(--practice-ink)}
+html[data-appearance=light] .ten-frame i,html[data-appearance=light] .fraction-tiles i {background:#edf1f3;border-color:#8b9aa7}
+html[data-appearance=light] .ten-frame i.filled,html[data-appearance=light] .fraction-tiles .is-filled {background:#598e82;border-color:#436d62}
+html[data-appearance=light] :is(.practice-plot,.shape-diagram,.geometry-figure) text {fill:var(--practice-ink)}
+html[data-appearance=light] :is(.coordinate-tick,.plot-coordinate) {stroke:var(--practice-paper)}
+html[data-appearance=light] .plot-grid {stroke:#8599aa;stroke-opacity:.45}
+html[data-appearance=light] .plot-axis {stroke:#405973;stroke-opacity:1}
+html[data-appearance=light] :is(.plot-series,.coordinate-segment) {stroke:#42649f}
+html[data-appearance=light] .plot-guide {stroke:#267563}
+html[data-appearance=light] :is(.plot-dot,.coordinate-plot .diagram-point) {fill:#4769a2;stroke:#fff}
+html[data-appearance=light] .plot-dot.is-selected {fill:#19735d}
+html[data-appearance=light] .coordinate-plot .pythagoras-legs {stroke:#596e80}
+html[data-appearance=light] .geometry-figure [stroke^="#fff" i] {stroke:#405973}
+html[data-appearance=light] .geometry-figure [stroke="#ffd32a" i] {stroke:#93640e}
+html[data-appearance=light] :is(#q-scr,#exam-scr,#familyScreen) :is(.ans-inp,.expr-num-inp,.word-inp,#familyAnswer) {
+  background:var(--practice-paper);color:var(--practice-ink);border-color:#8093a3;color-scheme:light;
+}
+html[data-appearance=light] :is(#q-scr,#exam-scr,#familyScreen) :is(.ans-inp,.expr-num-inp,.word-inp,#familyAnswer)::placeholder {color:#597084;opacity:1}
+html[data-appearance=light] :is(#q-scr,#exam-scr,#familyScreen) :is(.ans-inp,.expr-num-inp,.word-inp,#familyAnswer):focus-visible {outline:2px solid #466e89;outline-offset:2px}
+html[data-appearance=light] :is(#q-scr,#exam-scr) .ans-inp.ok {background:#ddf0e4;border-color:#417659}
+html[data-appearance=light] :is(#q-scr,#exam-scr) .ans-inp.bad {background:#fae5e6;border-color:#a14753}
+html[data-appearance=light] :is(#q-scr,#exam-scr) :is(.back,.bskip,.bmore) {background:#f4efe7;color:#35495b;border:1px solid #a7a198}
+html[data-appearance=light] :is(#qCard,.exam-question) .bhint {background:#fff0cb;color:#654716;border-color:#b89253!important}
+html[data-appearance=light] :is(#qCard,.exam-question) .bhint:disabled {opacity:1;background:#f1ede6;color:#625e57;border-color:#c9c1b4!important}
+html[data-appearance=light] .mul-table {background:var(--practice-paper);color:var(--practice-ink)}
+html[data-appearance=light] .mul-table td {border-color:var(--practice-edge)}
+html[data-appearance=light] .mul-table .mhl {background:#f7dfa5;color:#634413}
+html[data-appearance=light] .expr-display {border-color:var(--practice-edge)}
+html[data-appearance=light] :is(#qCard,.exam-question) .fb-ok {background:#e0efe6;color:#204b39;--a3:#245d42;--txt2:#345544}
+html[data-appearance=light] :is(#qCard,.exam-question) .fb-bad {background:#f7e4e6;color:#702c3d;--a1:#92394a;--txt2:#694250}
