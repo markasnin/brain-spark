@@ -137,6 +137,10 @@ function updateHome() {
     else document.getElementById('streakBadge').innerHTML = `🔥 <span id="streakCount">${st.streak}</span> ברצף!`;
   } else document.getElementById('streakBadge').style.display = 'none';
 
+  const streakBadge = document.getElementById('streakBadge');
+  const scoreLabel = document.getElementById('specialScoreLbl');
+  streakBadge.classList.toggle('duplicate-streak', scoreLabel?.textContent === streakBadge.textContent);
+
   if (st.dailyDone) { document.getElementById('dailyBanner').classList.add('done'); document.getElementById('dailyDesc').textContent='✅ המשימה היומית הושלמה! 🎉'; }
   else { document.getElementById('dailyBanner').classList.remove('done'); document.getElementById('dailyDesc').textContent='2 שאלות מיוחדות מחכות לך'; }
 

@@ -2296,3 +2296,45 @@ html[data-appearance=light] #settings-scr #setGradeGrid :is(.rgc-name,.rgc-sub) 
 html[data-appearance=light] #settings-scr #setGradeGrid .reg-grade-card.selected {
   background:#cbe6f4;border-color:#457996;box-shadow:0 3px 0 #42637b
 }
+
+
+/* Desktop dashboard */
+.sidebar-tools {display:contents}
+@media (min-width:900px) {
+  #home .home-sidebar,#home #hcr {gap:14px}
+  #home #hcr .pcard {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:16px}
+  #home .pcard .pname {font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+  #home .pcard :is(.nickname-badge,.special-badge,.duplicate-streak),
+  #home #gradeBadgeWrap > :not(.grade-chip) {display:none!important}
+  #home #gradeBadgeWrap {grid-area:1/2;max-width:7rem;overflow-wrap:anywhere}
+  #home #gradeBadgeWrap .grade-chip {margin:0;padding:3px 8px;font-size:.76rem;white-space:normal}
+  #home .pcard .plevel {grid-area:2/1/3/-1;margin:0;font-size:.85rem;line-height:1.4}
+  #home .pcard .xp-outer {grid-area:3/1/4/-1;margin:5px 0 1px;height:7px}
+  #home .pcard .xp-txt {grid-area:4/1;margin:0;line-height:1.4}
+  #home .pcard #specialScoreLbl {grid-area:4/2;justify-self:end;margin:0!important;font-size:.9rem!important}
+  #home .pcard .streak-badge {justify-self:end;margin:0;padding:3px 7px;font-size:.76rem}
+  #home .pcard:not(:has(#specialScoreLbl)) .streak-badge {grid-area:4/2}
+  #home #homeLbCard,#home #desktopGuideSlot .cg-section {padding:14px}
+  html[data-appearance] #home #recommendBox {background:transparent;border:0;box-shadow:none;padding:3px 8px;gap:8px}
+  #home #recommendText {font-size:.84rem;line-height:1.5;color:var(--reading-ink)}
+  #home .sidebar-tools {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+    background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);
+    border-radius:18px;padding:6px 10px;min-width:0;
+  }
+  html[data-appearance] #home .sidebar-tools .sidebar-links,
+  #home .sidebar-tools .tour-replay,#home .sidebar-tools .feedback-box {
+    background:transparent;border:0;box-shadow:none;margin:0;padding:0;
+  }
+  #home .sidebar-tools .sidebar-links {gap:2px}
+  #home .sidebar-tools .sidebar-links button {padding:4px;text-align:center}
+  #home .sidebar-tools .sidebar-links span {color:var(--reading-muted)}
+  #home .sidebar-tools .tour-replay {grid-area:1/2;width:36px;height:38px;font-size:0;color:var(--reading-ink)}
+  #home .sidebar-tools .tour-replay::before {content:'ⓘ';font:600 1.15rem/1 sans-serif}
+  #home .sidebar-tools [data-feedback-box] {grid-column:1/-1;min-width:0;border-top:1px solid var(--reading-line);margin-top:4px;padding-top:10px}
+  #home .sidebar-tools .beta-note {font-size:.79rem;padding-inline:6px}
+  #home .sidebar-tools summary {padding:10px 6px;font-size:.9rem}
+  #home .sidebar-tools details[open] {padding-bottom:10px}
+  #home .sidebar-tools .feedback-inbox {border-top:1px solid var(--reading-line);border-radius:0}
+  #home .sidebar-tools :is(summary,button):hover {background:var(--example-fill);border-radius:9px}
+}
