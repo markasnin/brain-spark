@@ -1,9 +1,12 @@
-const RELEASE = '135';
+const RELEASE = '136';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
 const ASSETS = [
   'manifest.json',
+  'favicon.svg',
+  'favicon.ico',
+  'apple-touch-icon.png',
   'style.css',
   'special-users.js',
   'i18n.js',
