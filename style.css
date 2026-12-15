@@ -1141,23 +1141,23 @@ html[dir="rtl"] .arcade-play > span { display:inline-block; transform:scaleX(-1)
 @media(max-width:620px){#settings-scr{padding-inline:12px}.settings-grid{grid-template-columns:minmax(0,1fr);gap:12px}#setGradeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .settings-stack {display:grid;gap:var(--section-gap,16px);min-width:0}
-.settings-stack #setGradeGrid {grid-template-columns:repeat(auto-fit,minmax(min(5.25rem,100%),1fr))}
-.settings-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
-#settings-scr .settings-toolbar .appearance-setting {
-  display:inline-flex;align-items:center;gap:8px;margin:0;padding:0;background:transparent;color:var(--reading-ink);
-  font-size:.9rem;font-weight:600;
+#settings-scr .settings-stack {align-self:stretch;grid-template-rows:auto 1fr}
+#settings-scr .settings-appearance {padding-block:16px}
+.theme-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.theme-options label {
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;
+  min-height:52px;padding:8px;cursor:pointer;text-align:center;overflow-wrap:anywhere;
+  border:1px solid var(--reading-line);border-radius:12px;background:var(--example-fill);
+  color:var(--reading-ink);font-size:.87rem;font-weight:600;
 }
-#settings-scr .appearance-setting select {
-  max-width:100%;min-height:44px;padding:.5rem .7rem;background:var(--reading-fill);color:var(--reading-ink);
-  border:1px solid var(--reading-line);border-radius:11px;font:inherit;
-}
-#settingsContent .settings-actions {justify-content:center}
-#settings-scr #savePracticeSettings {width:min(100%,22rem);min-height:50px;font-size:1.05rem}
-@media(max-width:620px) {
-  .settings-toolbar {width:100%;justify-content:space-between}
-  #settings-scr #savePracticeSettings {width:100%}
-}
-
+.theme-options input {margin:0;accent-color:#356c88;width:16px;height:16px}
+.theme-options label:has(:checked) {background:#cbe6f4;color:#183b53;border-color:#457996;box-shadow:0 2px 0 #42637b}
+.theme-options label:has(:focus-visible) {outline:2px solid var(--reading-ink);outline-offset:3px}
+html[data-appearance=dark] .theme-options label:has(:checked) {background:#365976;color:#fff;border-color:#9ccce7;box-shadow:0 2px 0 #152339}
+#settings-scr #setGradeGrid .reg-grade-card {min-height:112px;padding:12px 5px}
+#settings-scr #setGradeGrid .rgc-name {font-size:1rem}
+#settings-scr #setGradeGrid .rgc-sub {font-size:.8rem}
+#settings-scr #savePracticeSettings {width:100%;min-height:56px;font-size:1.15rem;border-radius:15px}
 .settings-wide{grid-column:1/-1}
 .settings-streak,.settings-management-grid{display:grid;gap:12px}
 .settings-streak{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1535,9 +1535,8 @@ body:has(#practiceGuide[open]){overflow:hidden}
 .scr :is(.ans-inp,.word-inp,.pgate-inp)::placeholder {color:#c8d2e3;opacity:1}
 .scr :is(.study-example,.choice-example,.hist-q,.qtxt) .math-token {color:#23476b}
 
-#appearanceToggle,.appearance-setting select {background:#293b52;color:#f4f7fa;border:1px solid #8294ab;border-radius:.65rem;padding:.45rem .65rem;font:inherit;cursor:pointer}
+#appearanceToggle {background:#293b52;color:#f4f7fa;border:1px solid #8294ab;border-radius:.65rem;padding:.45rem .65rem;font:inherit;cursor:pointer}
 #appearanceToggle {min-width:36px;min-height:36px;font-size:1.15rem}
-.appearance-setting {display:flex;align-items:center;gap:1rem;width:fit-content;margin-block:0 1rem;padding:.6rem 1rem;background:#293b52;color:#f4f7fa;border-radius:.85rem}
 html[data-appearance=light] {
   --canvas-start-tint:#e6bf8659; --canvas-end-tint:#ddae9952; --canvas-dot:#85634226;
 }
@@ -1681,7 +1680,7 @@ html[data-appearance] .scr :is(.hint-box,.fb-part) {
   background:var(--hint-fill); color:var(--hint-ink); border-color:var(--hint-ink);
 }
 html[data-appearance] .scr :is(.hint-box .hint-title,.fb-part .fb-title) {color:var(--hint-ink)}
-html[data-appearance=light] :is(#appearanceToggle,.appearance-setting,.appearance-setting select) {
+html[data-appearance=light] #appearanceToggle {
   background:#eeeaf3; color:#34435c; border-color:#9da8b9;
 }
 html[data-appearance] .study-guide,
@@ -2288,4 +2287,12 @@ html[data-appearance=light] :is(#qCard,.exam-question) .fb-bad {background:#f7e4
   .parent-overview .family-people {grid-area:2/1}
   .parent-overview .parent-invitation {grid-area:2/2/5/3}
   .family-panel:has(.parent-overview)>[data-feedback-box] {grid-area:3/1;width:100%;margin-block-start:1rem}
+}
+
+html[data-appearance=light] #settings-scr #setGradeGrid .reg-grade-card {
+  color:var(--reading-ink);background:var(--example-fill);border-color:var(--reading-line)
+}
+html[data-appearance=light] #settings-scr #setGradeGrid :is(.rgc-name,.rgc-sub) {color:var(--reading-ink)}
+html[data-appearance=light] #settings-scr #setGradeGrid .reg-grade-card.selected {
+  background:#cbe6f4;border-color:#457996;box-shadow:0 3px 0 #42637b
 }
