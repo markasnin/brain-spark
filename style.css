@@ -1140,7 +1140,24 @@ html[dir="rtl"] .arcade-play > span { display:inline-block; transform:scaleX(-1)
 @media(max-width:850px){#setGradeGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:620px){#settings-scr{padding-inline:12px}.settings-grid{grid-template-columns:minmax(0,1fr);gap:12px}#setGradeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-#settingsContent .settings-grid{align-items:stretch}
+.settings-stack {display:grid;gap:var(--section-gap,16px);min-width:0}
+.settings-stack #setGradeGrid {grid-template-columns:repeat(auto-fit,minmax(min(5.25rem,100%),1fr))}
+.settings-toolbar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
+#settings-scr .settings-toolbar .appearance-setting {
+  display:inline-flex;align-items:center;gap:8px;margin:0;padding:0;background:transparent;color:var(--reading-ink);
+  font-size:.9rem;font-weight:600;
+}
+#settings-scr .appearance-setting select {
+  max-width:100%;min-height:44px;padding:.5rem .7rem;background:var(--reading-fill);color:var(--reading-ink);
+  border:1px solid var(--reading-line);border-radius:11px;font:inherit;
+}
+#settingsContent .settings-actions {justify-content:center}
+#settings-scr #savePracticeSettings {width:min(100%,22rem);min-height:50px;font-size:1.05rem}
+@media(max-width:620px) {
+  .settings-toolbar {width:100%;justify-content:space-between}
+  #settings-scr #savePracticeSettings {width:100%}
+}
+
 .settings-wide{grid-column:1/-1}
 .settings-streak,.settings-management-grid{display:grid;gap:12px}
 .settings-streak{grid-template-columns:repeat(3,minmax(0,1fr))}
