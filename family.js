@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=132';
+import qrcode from './qrcode.js?v=133';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -338,7 +338,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=132');
+   await import('./jsQR.js?v=133');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -463,7 +463,7 @@ function render(){
    const invite=element('details');invite.className='parent-invitation family-section';
    const content=parentInvite();content.querySelector('h2').remove();
    invite.append(element('summary',label('connect')),content);
-   invite.open=inviteExpanded ?? !links.length;
+   invite.open=inviteExpanded ?? true;
    overview.append(people,invite);root.append(overview);
    window.dashboardTour(true);return;
  }

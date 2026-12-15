@@ -1849,6 +1849,8 @@ html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fract
 }
 
 .feedback-box {margin-block:12px;padding:14px 16px;background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);border-radius:16px;text-align:start}
+[data-feedback-box] > .beta-note {margin:0;color:var(--reading-muted);font-size:.875rem;font-weight:600;line-height:1.45}
+[data-feedback-box] > .beta-note + details {margin-block-start:6px}
 .feedback-box summary {cursor:pointer;font-weight:700}
 .feedback-box form,.feedback-box label {display:grid;gap:7px}
 .feedback-box form {margin-block-start:14px;gap:12px}
@@ -2257,3 +2259,16 @@ html[data-appearance=light] .mul-table .mhl {background:#f7dfa5;color:#634413}
 html[data-appearance=light] .expr-display {border-color:var(--practice-edge)}
 html[data-appearance=light] :is(#qCard,.exam-question) .fb-ok {background:#e0efe6;color:#204b39;--a3:#245d42;--txt2:#345544}
 html[data-appearance=light] :is(#qCard,.exam-question) .fb-bad {background:#f7e4e6;color:#702c3d;--a1:#92394a;--txt2:#694250}
+
+@media (min-width:701px) {
+  .family-panel:has(.parent-overview) {
+    display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+    grid-template-rows:auto auto auto 1fr;gap:0 1rem;align-items:start;
+  }
+  .family-panel:has(.parent-overview) #familyBody,
+  .family-panel:has(.parent-overview) .parent-overview {display:contents}
+  .family-panel:has(.parent-overview) .family-heading {grid-area:1/1/2/-1;margin-block:1rem}
+  .parent-overview .family-people {grid-area:2/1}
+  .parent-overview .parent-invitation {grid-area:2/2/5/3}
+  .family-panel:has(.parent-overview)>[data-feedback-box] {grid-area:3/1;width:100%;margin-block-start:1rem}
+}

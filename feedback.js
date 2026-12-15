@@ -1,7 +1,8 @@
 /* The dashboard and family page share one letterbox implementation. */
 (() => {
   for (const box of document.querySelectorAll('[data-feedback-box]')) {
-    box.innerHTML = `<details class="feedback-box">
+    box.innerHTML = `<p class="beta-note">BrainSpark עדיין בגרסת בטא.</p>
+    <details class="feedback-box">
       <summary><span aria-hidden="true">📮</span> תיבת הצעות ודיווחים</summary>
       <form>
         <label>על מה תרצו לכתוב?
