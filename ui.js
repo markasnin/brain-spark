@@ -603,7 +603,9 @@ window.updateHome = updateHome;
     if (toggle) {
       toggle.setAttribute('aria-pressed',String(dark));
       toggle.textContent = dark ? '☾' : '☀';
-      document.getElementById('appearanceSelect').value = preference;
+      document.querySelectorAll('.theme-options input').forEach(input => {
+        input.checked = input.value === preference;
+      });
     }
   }
   function choose(value) {
@@ -617,6 +619,6 @@ window.updateHome = updateHome;
     refresh();
     document.getElementById('appearanceToggle').onclick = () =>
       choose(document.documentElement.dataset.appearance === 'dark' ? 'light' : 'dark');
-    document.getElementById('appearanceSelect').onchange = event => choose(event.target.value);
+    document.querySelector('.theme-options').onchange = event => choose(event.target.value);
   });
 })();
