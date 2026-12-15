@@ -119,7 +119,7 @@
         row.replaceWith(friends);
       }
       originalLinksPosition.after(links);
-      if (tour) sidebar.append(tour);
+      if (tour) sidebar.querySelector('.sidebar-tools').append(tour);
     }
   }
   document.addEventListener('DOMContentLoaded',layoutHomeTools);
