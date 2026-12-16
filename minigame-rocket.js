@@ -359,10 +359,10 @@ window.RocketGame = (function () {
     setTimeout(initCanvas,50);
   }
 
-  function exit(){
+  function exit(toArcade=false){
     clearTimer();
     if(st.animFrame){cancelAnimationFrame(st.animFrame);st.animFrame=null;}
-    if(window.show) window.show('home');
+    if(toArcade) window.openMinigames(); else window.show('home');
   }
 
   function open(){

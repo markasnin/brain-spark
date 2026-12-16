@@ -159,10 +159,11 @@ window.ChefGame = (function () {
     };
     st.customers.push(entry);
     render();
-    const cid = entry.id;
+
     const timer = setInterval(() => {
-      const c = st.customers.find(x=>x.id===cid);
+      const c = st.customers.find(x=>x===entry);
       if (!c) { clearInterval(timer); return; }
+      if(st.phase==="question") return;
       c.patienceLeft--;
       if (c.patienceLeft <= 0) {
         clearInterval(timer);
@@ -177,6 +178,7 @@ window.ChefGame = (function () {
   }
 
   function startSpawning() {
+    if(st.phase!=='bakery'||!document.getElementById('chefWrap'))return;
     if (st.spawnTimer) clearInterval(st.spawnTimer);
     const interval = Math.max(4000, 9000 - st.day * 500);
     spawnCustomer();
@@ -240,9 +242,10 @@ window.ChefGame = (function () {
     render(); setTimeout(startSpawning, 800);
   }
 
-  function exit() {
+  function exit(toArcade=false) {
+    st.customers=[];st.phase='closed';
     if (st.spawnTimer) clearInterval(st.spawnTimer);
-    if (window.show) window.show('home');
+    if(toArcade) window.openMinigames(); else window.show('home');
   }
 
   function open() {
@@ -251,7 +254,7 @@ window.ChefGame = (function () {
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     wrap.classList.add('on');
     const saved = mgLoad();
-    if (saved && saved.day > 1) { st.coins = saved.coins || 0; st.day = saved.day || 1; }
+    if (saved && saved.day > 1) { st.phase="bakery"; st.coins = saved.coins || 0; st.day = saved.day || 1; }
     else { restart(); return; }
     render(); setTimeout(startSpawning, 800);
   }

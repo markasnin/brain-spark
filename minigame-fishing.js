@@ -192,14 +192,14 @@ window.FishingGame = (function () {
     setTimeout(() => { line.style.height = '160px'; hook.style.top = '150px'; }, 50);
     setTimeout(() => {
       const f = state.hookedFish;
-      if (!f) return;
+      if (!f || !line.isConnected) return;
       const catch_ = document.getElementById('fishCatch');
       if (catch_) { catch_.textContent = f.emoji; catch_.style.opacity = '1'; }
       if (f.rarity === 'trash') {
-        setTimeout(() => { state.phase = 'idle'; render(); showToast('&#x1F605; רק זבל הפעם...'); }, 1500);
+        setTimeout(() => { if(!line.isConnected)return; state.phase = 'idle'; render(); showToast('&#x1F605; רק זבל הפעם...'); }, 1500);
       } else {
         state.phase = 'question';
-        setTimeout(() => { render(); startFishTimer(); }, 1200);
+        setTimeout(() => { if(line.isConnected){ render(); startFishTimer(); } }, 1200);
       }
     }, 800);
   }
@@ -255,7 +255,7 @@ window.FishingGame = (function () {
 
   function showAquarium() { state.phase = 'aquarium'; render(); }
   function backToFishing() { state.phase = 'idle'; render(); }
-  function exit() { if (window.show) window.show('home'); }
+  function exit(toArcade=false) { clearFishTimer(); state.phase="idle"; state.hookedFish=null; if(toArcade) window.openMinigames(); else window.show('home'); }
   function showToast(msg) { if (window.showToast) window.showToast(msg); }
 
   function open() {
