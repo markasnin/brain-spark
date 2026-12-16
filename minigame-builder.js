@@ -213,7 +213,7 @@ window.BuilderGame = (function () {
     render();
   }
 
-  function exit() { if(window.show) window.show('home'); }
+  function exit(toArcade=false) { if(toArcade) window.openMinigames(); else window.show('home'); }
 
   function open() {
     const wrap = document.getElementById('minigameScreen'); if (!wrap) return;

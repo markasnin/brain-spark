@@ -161,7 +161,6 @@ const CAT_GROUPS = [
   { id:'algebra', label:'אלגברה', emoji:'𝑥', color:'#69dbad', colorRgb:'105,219,173', cats:['algebra','equations'] },
   { id:'geometry',  label:'הנדסה ומדידה',  emoji:'📐', color:'#c77dff', colorRgb:'199,125,255', cats:['shapes','measurement','clock','angles','area','circle','volume','transforms','coordinates','pythagoras'] },
   { id:'data',      label:'נתונים',         emoji:'📊', color:'#ffd32a', colorRgb:'255,211,42',  cats:['data','probability','graphs'] },
-  { id:'minigames', label:'מיני משחקים',   emoji:'🎮', color:'#ff6348', colorRgb:'255,99,72',   cats:['minigames'] },
   { id:'exam',      label:'מבחן ותרגול',   emoji:'📝', color:'#00d2d3', colorRgb:'0,210,211',   cats:['exam','mistakes'] },
   { id:'study', label:'מדריך הלימוד', emoji:'📚', cats:['learn'] },
 ];
@@ -183,6 +182,7 @@ function placeHomeGuide() {
 desktopGuideLayout.addEventListener('change', placeHomeGuide);
 
 function buildGrid() {
+  window.refreshArcadeTile?.();
   document.getElementById('desktopGuideSlot').replaceChildren();
   const gc       = window.GRADE_CONFIG;
   const available= gc ? gc.availableCategories : ['add','sub','mul','word'];

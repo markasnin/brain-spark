@@ -49,7 +49,7 @@
       if(expandInvite)invite.open=true;
       replay=button;
       steps=(parent?[['.family-invite',9],['.family-people',10],['.family-people',11]]:
-        [['#mainGrid .cg-section .cg-pill',4],['[data-group="minigames"] .cg-pill',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
+        [['#mainGrid .cg-section .cg-pill',4],['#minigamesBtn',5],['.sidebar-links button:last-child',6],['[data-group="study"] .cg-pill',7]])
         .map(([s,m])=>[m===6 && mobileHome.matches ? '.mobile-home-nav' : '#'+screen.id+' '+s,m]).filter(([s])=>document.querySelector(s)?.getClientRects().length);
       if(!steps.length)return;
       const oldY=scrollY;
