@@ -1865,7 +1865,7 @@ html[data-appearance=light] .skill-picker .skill-row :is(.math-token,.math-fract
 }
 
 .feedback-box {margin-block:12px;padding:14px 16px;background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);border-radius:16px;text-align:start}
-[data-feedback-box] > .beta-note {margin:0;color:var(--reading-muted);font-size:.875rem;font-weight:600;line-height:1.45}
+[data-feedback-box] > .beta-note {margin:0;text-align:center;color:var(--reading-muted);font-size:.875rem;font-weight:600;line-height:1.45}
 [data-feedback-box] > .beta-note + details {margin-block-start:6px}
 .feedback-box summary {cursor:pointer;font-weight:700}
 .feedback-box form,.feedback-box label {display:grid;gap:7px}
