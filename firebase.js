@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=140";
+import "./family.js?v=141";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -45,7 +45,10 @@ function resetInbox(user) {
     const panel = document.createElement('details');
     panel.className = 'feedback-box feedback-inbox';
     const title = document.createElement('summary');
-    title.textContent = '📬 תיבת הדיווחים שלי';
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent = '📬';
+    title.append(icon,' תיבת הדיווחים שלי');
     const more = document.createElement('button');
     more.textContent = 'הצגת הודעות נוספות';
     panel.append(title,more);

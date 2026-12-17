@@ -10,6 +10,8 @@ const uiTranslations = new Map(`
 בחרו קובץ PNG, JPG או PDF עד 750 KiB|Choose a PNG, JPG or PDF up to 750 KiB.|Выберите PNG, JPG или PDF до 750 КіБ.|اختر ملف PNG أو JPG أو PDF حتى ٧٥٠ كيبيبايت.|Choisis un PNG, JPG ou PDF de 750 Kio maximum.|Вибери PNG, JPG або PDF до 750 КіБ.
 טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
 נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
+תיבת הדיווחים שלי|Reports inbox|Входящие сообщения|صندوق البلاغات|Boîte de réception|Вхідні повідомлення
+הצגת הודעות נוספות|Show more messages|Показать ещё сообщения|عرض المزيد من الرسائل|Voir plus de messages|Показати більше повідомлень
 תיבת הצעות ודיווחים|Ideas and reports|Идеи и сообщения|صندوق الأفكار والبلاغات|Idées et signalements|Ідеї та повідомлення
 על מה תרצו לכתוב?|What would you like to share?|О чём хочешь написать?|عن ماذا تريد أن تكتب؟|De quoi veux-tu nous parler ?|Про що хочеш написати?
 בחרו נושא|Choose a topic|Выбери тему|اختر موضوعًا|Choisis un sujet|Вибери тему
@@ -142,7 +144,7 @@ const uiTranslations = new Map(`
 רמת קושי:|Difficulty|Сложность|الصعوبة
 התחל מבחן!|Start test!|Начать тест!|ابدأ الاختبار!
 מבחן|Test|Тест|اختبار
-היסטוריה|History|История|السجل
+היסטוריה|History|История|السجل|Historique|Історія
 הכל|All|Все|الكل
 נכון|Correct|Верно|صحيح
 שגוי|Incorrect|Неверно|خطأ
@@ -198,7 +200,7 @@ const uiTranslations = new Map(`
 מיני משחקים|Minigames|Мини-игры|ألعاب مصغّرة
 מיני-משחקים|Minigames|Мини-игры|ألعاب مصغّرة
 מבחן ותרגול|Tests and review|Тесты и повторение|الاختبارات والمراجعة
-הגדרות|Settings|Настройки|الإعدادات
+הגדרות|Settings|Настройки|الإعدادات|Paramètres|Налаштування
 טעויות|Mistakes|Ошибки|الأخطاء
 תזכורת|Quick reference|Памятка|تذكير
 חיבור|Addition|Сложение|الجمع
