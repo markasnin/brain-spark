@@ -11,12 +11,21 @@
     vault:'כספת המספרים|Number vault|Числовой сейф|خزنة الأعداد|Coffre à nombres|Числовий сейф',
     fishingGoal:'מצאו זוגות דגים שסכומם שווה למטרה.|Catch pairs that add up to the target.|Лови пары рыб с нужной суммой.|اصطد أزواجًا مجموعها يساوي الهدف.|Attrape les paires qui donnent la somme visée.|Лови пари риб із потрібною сумою.',
     rocketGoal:'בחרו דחיפה אחת מכל עמודה כדי לנחות בדיוק על היעד.|Pick one boost per column to land exactly on target.|Выбери ускорение в каждом столбце, чтобы попасть в цель.|اختر دفعة من كل عمود للوصول إلى الهدف بدقة.|Choisis une poussée par colonne pour atteindre la cible.|Вибери прискорення в кожному стовпці, щоб влучити в ціль.',
-    trailGoal:'פתרו וסדרו את האבנים מהערך הקטן לגדול.|Tap the stones from smallest result to largest.|Нажимай на камни от меньшего результата к большему.|اختر الحجارة من أصغر ناتج إلى أكبر ناتج.|Touche les pierres du plus petit résultat au plus grand.|Натискай на камені від найменшого результату до найбільшого.',
     builderGoal:'בנו כל מגדל לגובה המסומן. השתמשו בכל החלקים.|Build each tower to its marked height. Use every block.|Дострой башни до отметок. Используй все блоки.|ابنِ كل برج إلى الارتفاع المحدد واستعمل كل القطع.|Atteins la hauteur indiquée de chaque tour avec tous les blocs.|Добудуй вежі до позначок. Використай усі блоки.',
-    lightsGoal:'הדליקו את כל הנרות. כל לחיצה מחליפה את מצב הנר ושכניו.|Light all eight. Each tap flips a candle and its neighbors.|Зажги все свечи. Нажатие переключает свечу и её соседей.|أضئ الشموع الثماني. كل ضغطة تعكس حال الشمعة وجارتيها.|Allume les huit bougies. Chaque touche inverse une bougie et ses voisines.|Запали всі свічки. Натискання перемикає свічку та її сусідів.',
-    vaultGoal:'נחשו את המספר הסודי. כל ניחוש מצמצם את הטווח.|Find the secret number. Each guess narrows the range.|Угадай число. Каждая попытка сужает диапазон.|خمّن العدد السري. كل محاولة تضيّق النطاق.|Devine le nombre secret. Chaque essai réduit l’intervalle.|Вгадай число. Кожна спроба звужує діапазон.',
-    dungeonGoal:'עברו ממשבצת למשבצת לפי גודל הצעד עד לדלת.|Follow the step size to reach the castle door.|Иди к двери замка, прибавляя указанный шаг.|أضف مقدار الخطوة للوصول إلى باب القلعة.|Ajoute le pas indiqué pour atteindre la porte du château.|Іди до дверей замку, додаючи вказаний крок.',
-    chefGoal:'כאן המתכון למגש אחד. כמה צריך לכל המגשים?|This recipe makes one tray. How much for all the trays?|Рецепт на один противень. Сколько нужно на все?|هذه وصفة صينية واحدة. كم نحتاج لكل الصواني؟|Voici la recette pour une plaque. Combien pour toutes les plaques ?|Рецепт на одне деко. Скільки потрібно на всі?',
+    trailGoal:'גררו או הקישו על האבנים לפי סדר התוצאות, מהקטנה לגדולה.|Drag or tap the stones in order from the smallest result to the largest.|Перетащи или нажми на камни по порядку от меньшего результата к большему.|اسحب الحجارة أو اضغط عليها بالترتيب من أصغر ناتج إلى أكبر ناتج.|Glisse ou touche les pierres du plus petit résultat au plus grand.|Перетягни або натисни на камені від найменшого результату до найбільшого.',
+    bank:'בנק התרגילים|Stone bank|Камни|بنك الحجارة|Réserve de pierres|Камені',
+    position:'מקום|Position|Место|الموضع|Position|Місце',
+    smallest:'הכי קטן|Smallest|Меньше|الأصغر|Plus petit|Найменше',
+    largest:'הכי גדול|Largest|Больше|الأكبر|Plus grand|Найбільше',
+    reorder:'בדקו את שתי האבנים המסומנות. אפשר לגרור כדי להחליף ביניהן.|Check the marked pair. Drag one onto the other to swap.|Проверь отмеченную пару. Перетащи один камень на другой, чтобы поменять их местами.|راجع الحجرين المحددين. اسحب أحدهما فوق الآخر لتبديلهما.|Vérifie la paire indiquée. Glisse une pierre sur l’autre pour les échanger.|Перевір позначену пару. Перетягни один камінь на інший, щоб поміняти їх місцями.',
+    retry:'כמעט! נסו שוב.|Almost! Try again.|Почти! Попробуй ещё.|اقتربت! حاول مجددًا.|Presque ! Réessaie.|Майже! Спробуй ще.',
+    lightsGoal:'פתרו את החידה והדליקו את הנר עם מספר התשובה.|Solve the clue and light the candle with that number.|Реши задачу и зажги свечу с номером ответа.|حل اللغز وأضئ الشمعة التي تحمل رقم الإجابة.|Trouve la réponse et allume la bougie qui porte ce nombre.|Розв’яжи завдання й запали свічку з номером відповіді.',
+    dungeonGoal:'פתרו כל חידה ועברו לחדר הסמוך עם התשובה עד שתגיעו לדלת.|Solve each clue and step into the neighboring room with the answer to reach the door.|Решай задачи и переходи в соседнюю комнату с ответом, чтобы дойти до двери.|حلّ كل لغز وانتقل إلى الغرفة المجاورة التي تحمل الإجابة حتى تصل إلى الباب.|Résous chaque énigme et avance dans la case voisine avec la réponse pour atteindre la porte.|Розв’язуй завдання й переходь до сусідньої кімнати з відповіддю, щоб дістатися дверей.',
+    vaultGoal:'פתרו את הרמז כדי לפתוח את הכספת. כל ניחוש מצמצם את הטווח.|Solve the clue to unlock the vault. Each guess narrows the range.|Реши задачу, чтобы открыть сейф. Каждая попытка сужает диапазон.|حل اللغز لفتح الخزنة. كل محاولة تضيّق النطاق.|Résous l’énigme pour ouvrir le coffre. Chaque essai réduit l’intervalle.|Розв’яжи завдання, щоб відкрити сейф. Кожна спроба звужує діапазон.',
+    chefGoal:'השלימו את המתכון. כמה צריך מכל מרכיב?|Complete the recipe. How much of each ingredient do you need?|Дополни рецепт. Сколько нужно каждого ингредиента?|أكمل الوصفة. ما الكمية اللازمة من كل مكوّن؟|Complète la recette. Quelle quantité faut-il de chaque ingrédient ?|Доповни рецепт. Скільки потрібно кожного інгредієнта?',
+    chefOne:'כמה עוד צריך להוסיף כדי למלא את המגש?|How many more do you need to fill the tray?|Сколько ещё нужно, чтобы заполнить противень?|كم تحتاج لإكمال الصينية؟|Combien faut-il en ajouter pour remplir la plaque ?|Скільки ще треба, щоб заповнити деко?',
+    chefSix:'ביחס בין מספר המגשים לכמות המרכיב, מצאו את הכמות החסרה.|Each ratio is trays to ingredient quantity. Find the missing quantity.|В каждой паре сначала число противней, затем количество ингредиента. Найди пропуск.|كل نسبة هي عدد الصواني إلى كمية المكوّن. أوجد الكمية الناقصة.|Chaque rapport indique les plaques puis la quantité. Trouve la quantité manquante.|У кожній парі спершу кількість дек, потім кількість інгредієнта. Знайди пропуск.',
+    chefSeven:'בכל מגש יש כמות שווה ועוד כמה נשארו בצד. מצאו כמה יש במגש אחד (x).|Each tray holds the same amount, with a few left over. Find the amount per tray (x).|На каждом противне поровну, ещё несколько штук осталось. Найди количество на одном противне (x).|في كل صينية نفس الكمية مع بضع قطع متبقية. أوجد الكمية في الصينية الواحدة (x).|Chaque plaque en contient autant, avec quelques pièces en plus. Trouve la quantité par plaque (x).|На кожному деку порівну, ще кілька штук залишилося. Знайди кількість на одному деку (x).',
     arcade:'משחקים|Games|Игры|الألعاب|Jeux|Ігри',
     home:'חזרה לבית|Home|На главную|الرئيسية|Accueil|На головну',
     classic:'המשחק המקורי|Classic mode|Классический режим|الوضع الأصلي|Mode classique|Класичний режим',
@@ -26,8 +35,6 @@
     low:'צריך יותר|Go higher|Нужно больше|جرّب أكبر|Plus haut|Потрібно більше',
     high:'צריך פחות|Go lower|Нужно меньше|جرّب أصغر|Plus bas|Потрібно менше',
     range:'בחרו מספר שלם בטווח|Pick a whole number in range|Выбери целое число в диапазоне|اختر عددًا صحيحًا ضمن النطاق|Choisis un entier dans l’intervalle|Вибери ціле число в діапазоні',
-    smaller:'יש תוצאה קטנה יותר|There’s a smaller result|Есть результат меньше|هناك ناتج أصغر|Il y a un résultat plus petit|Є менший результат',
-    step:'הוסיפו את הצעד למספר הנוכחי|Add the step to your number|Прибавь шаг к своему числу|أضف الخطوة إلى عددك|Ajoute le pas à ton nombre|Додай крок до свого числа',
     route:'הדרך הזו מובילה למבוי סתום. נסו שוב!|That leads to a dead end. Try again!|Тут тупик. Попробуй ещё!|هذا طريق مسدود. حاول مجددًا!|C’est une impasse. Réessaie !|Тут глухий кут. Спробуй ще!',
     good:'כל הכבוד!|Nice work!|Молодец!|أحسنت!|Bravo !|Молодець!',
     next:'לשלב הבא|Next stage|Дальше|المرحلة التالية|Étape suivante|Наступний етап',
@@ -49,8 +56,9 @@
   };
   const earned=key=>prizes[key].slice(0,stars(key)).join('');
   const screen=document.getElementById('minigameScreen');
-  const {signed}=SparkRounds;
-  const grade=()=>('אבגדהוז'.indexOf(window.GRADE_CONFIG?.gradeId||'ב')+1)||2;
+
+  const grade=()=>'אבגדהוז'.indexOf(arcadeGradeId()||'-')+1;
+  const gradeLabel=()=>interfaceText('כיתה '+arcadeGradeId());
   const storageKey=()=>`brainspark.arcade.${window._fbUser?.uid||'guest'}.${grade()}`;
   function stars(id){
     try{return Math.min(3,Math.max(0,parseInt(localStorage.getItem(storageKey()+'.'+id),10)||0))}catch{return 0}
@@ -60,24 +68,29 @@
   const score=()=>ids.reduce((n,id)=>n+stars(id),0);
   function homeTile(){
     const b=document.getElementById('minigamesBtn');
-    if(b)b.innerHTML=`<span class="spark-pad" aria-hidden="true">🎮</span><strong>${t('arcade')}</strong><bdi dir="ltr">⭐ ${score()} / 24</bdi>`;
+    if(!b)return;
+    b.disabled=!grade();
+    b.innerHTML=`<span class="spark-pad" aria-hidden="true">🎮</span><strong>${t('arcade')}</strong><bdi dir="ltr">⭐ ${score()} / 24</bdi>`;
   }
   let id,stage,board,hint,message,won;
   function hub(){
+    if(!grade())return;
+    stopDrag();
     id=null;
     screen.style.removeProperty('padding');
     screen.style.removeProperty('overflow-y');
     screen.style.removeProperty('align-items');
     show('minigameScreen');
     screen.innerHTML=`<section class="spark spark-hub" data-no-translate>
-      <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / 24</bdi></h1><p>${t('pick')}</p></div>
+      <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / 24</bdi></h1><p>${gradeLabel()} · ${t('pick')}</p></div>
       <button data-action="home">${t('home')}</button></header>
       <div class="spark-grid">${ids.map(key=>`<button data-game="${key}">
-        ${art(key)}<strong>${t(key)}</strong><span class="spark-desc">${t(key+'Goal')}</span>
+        ${art(key)}<strong>${t(key)}</strong><span class="spark-desc">${instruction(key)}</span>
         <span class="spark-foot">${medal(stars(key))}<span class="stickers" aria-hidden="true">${earned(key)}</span><span class="spark-play" aria-hidden="true">▶</span></span></button>`).join('')}</div></section>`;
     window.scrollTo(0,0);
   }
   function start(key,level){
+    if(!grade())return;
     id=key;stage=level;
     board=SparkRounds[id](grade(),stage);
     won=false;hint=null;message='';
@@ -87,65 +100,183 @@
   const action=(i,label,disabled=false,selected=false,active=true)=>`<button data-move="${i}" class="${active&&i===hint?'suggested':''} ${selected?'chosen':''}" ${disabled?'disabled':''}>${label}</button>`;
   const row=html=>`<div class="spark-row">${html}</div>`;
   const goal=html=>`<div class="spark-goal">${html}</div>`;
+  // The bank keeps fixed positions while tiles move, so a drop never shifts
+  // the next target under the player's finger. Math runs left to right in RTL too.
+  function renderTrail(b){
+    const count=b.tiles.length;
+    const mismatch=message==='reorder'?b.slots.findIndex((v,j)=>j>0&&b.tiles[b.slots[j-1]].n>b.tiles[v].n):-1;
+    const selected=hint===null?-1:b.hintSlot();
+    const tile=(i,slot)=>{
+      const inBank=slot===undefined;
+      const filled=i!==null;
+      const marked=!inBank&&mismatch>0&&(slot===mismatch||slot===mismatch-1);
+      const name=filled?b.tiles[i].label:'';
+      const label=inBank?name:`${t('position')} ${slot+1} ${name}`;
+      return `<button type="button" class="trail-tile ${filled?'stone':'open-slot'} ${filled&&i===hint?'suggested':''} ${slot===selected?'destination':''} ${marked?'inverted':''}"
+        ${inBank?'':`data-slot="${slot}"`} ${filled?`data-stone="${i}"`:'disabled'} aria-label="${label}">
+        ${inBank?'':`<small aria-hidden="true">${slot+1}</small>`}${name}</button>`;
+    };
+    return `<div class="trail-activity" data-count="${count}">
+      ${b.x!==null?goal('x = '+mathNumber(b.x)):''}
+      <div class="trail-label"><span dir="auto">${t('bank')}</span><span>${count-b.path.length} / ${count}</span></div>
+      <div class="trail-list trail-bank" data-bank>${b.tiles.map((_,i)=>b.slots.includes(i)?'<span class="trail-shadow" aria-hidden="true"></span>':tile(i)).join('')}</div>
+      <div class="trail-label"><span dir="auto">🥾 ${t('smallest')}</span><span class="trail-line"></span><span dir="auto">${t('largest')} 🏁</span></div>
+      <div class="trail-list trail-slots">${b.slots.map((v,i)=>tile(v,i)).join('')}</div>
+      <button class="trail-check" data-action="check" ${b.slots.includes(null)?'disabled':''}>${t('check')} ✓</button>
+    </div>`;
+  }
+  function placeTile(i,to){
+    board.place(i,to);
+    message='';hint=null;
+    render();
+    const landed=screen.querySelector(`[data-stone="${i}"]`);
+    if(landed&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      landed.animate([{transform:'scale(.93)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:225,easing:'ease-out'});
+    }
+    const focus=screen.querySelector('.trail-bank [data-stone]')||screen.querySelector('.trail-check');
+    focus?.focus({preventScroll:true});
+  }
+  let drag=null;
+  function stopDrag(){
+    if(!drag)return;
+    drag.preview?.remove();
+    drag.tile.classList.remove('lifting');
+    drag.over?.classList.remove('over');
+    drag=null;
+  }
+  function dropTarget(e){
+    return document.elementFromPoint(e.clientX,e.clientY)?.closest('.trail-list [data-slot],.trail-list[data-bank]');
+  }
+  screen.addEventListener('pointerdown',e=>{
+    const tile=e.target.closest('[data-stone]');
+    if(!tile||drag||!e.isPrimary||e.button!==0)return;
+    tile.setPointerCapture(e.pointerId);
+    drag={tile,pointer:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  screen.addEventListener('pointermove',e=>{
+    if(!drag||drag.pointer!==e.pointerId)return;
+    if(!drag.preview){
+      if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+      const preview=document.createElement('span');
+      preview.dir='ltr';
+      preview.className='trail-preview';
+      preview.textContent=board.tiles[Number(drag.tile.dataset.stone)].label;
+      document.body.append(preview);
+      drag.preview=preview;
+      drag.tile.classList.add('lifting');
+    }
+    drag.preview.style.left=e.clientX+'px';
+    drag.preview.style.top=e.clientY+'px';
+    drag.over?.classList.remove('over');
+    drag.over=dropTarget(e);
+    drag.over?.classList.add('over');
+  });
+  screen.addEventListener('pointerup',e=>{
+    if(!drag||drag.pointer!==e.pointerId)return;
+    const {tile,preview}=drag;
+    const target=dropTarget(e);
+    stopDrag();
+    if(!preview)return; // Ordinary taps use the same click path as the keyboard.
+    // Re-render even on a cancelled drop so the old button cannot also fire a click.
+    if(!target){render();return}
+    placeTile(Number(tile.dataset.stone),target.hasAttribute('data-bank')?null:Number(target.dataset.slot));
+  });
+  for(const type of ['lostpointercapture','pointercancel']){
+    screen.addEventListener(type,e=>{if(drag?.pointer===e.pointerId) stopDrag()});
+  }
+  screen.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&drag){stopDrag();render()}
+  });
+  window.addEventListener('blur',stopDrag);
+  const mathNumber=n=>String(n).replace('-','−');
+  const solve=label=>label.includes('x')?`${label} <span class="spark-unknown">x = ?</span>`:`${label} = ?`;
+  const targetLabel=label=>label.startsWith('−')?'('+label+')':label;
+  const instruction=key=>t(key==='chef'?({1:'chefOne',6:'chefSix',7:'chefSeven'}[grade()]||'chefGoal'):key+'Goal');
+  function trayPicture(order,food){
+    if(!order.groups)return '';
+    return `<div class="tray-picture" aria-hidden="true">${order.groups.map(({have,total})=>
+      `<span>${Array.from({length:total},(_,i)=>i<have?food:'<i></i>').join('')}</span>`).join('')}</div>`;
+  }
   const views={
-    fishing:b=>goal(`🎯 ${b.target} &nbsp; · &nbsp; ${b.first===null?'?':b.fish[b.first]} + ? = ${b.target}`)+
-      `<div class="shoal">${b.fish.map((n,i)=>action(i,b.caught.has(i)?'✓':`<span>${['🐠','🐟','🐡'][i%3]}</span> ${n}`,b.caught.has(i),i===b.first)).join('')}</div>`,
-    trail:b=>goal('🥾 '+b.tiles.map((_,i)=>b.path.length>i?'●':'○').join(' ')+' 🏁')+
-      row(b.tiles.map(({label},i)=>action(i,b.path.includes(i)?'✓ '+label:label,b.path.includes(i))).join('')),
-    dungeon:b=>goal(`🗝️ ${b.tiles[b.route.at(-1)]} + ${b.step} = ?`)+
-      `<div class="castle" style="--cols:${b.side}">${b.tiles.map((n,i)=>action(i,(b.route.at(-1)===i?'🗝️':i===b.end?'🚪':b.route.includes(i)?'✓':'')+n,b.route.includes(i),b.route.at(-1)===i)).join('')}</div>`,
-    rocket:b=>goal(`🚀 ${b.current()} &nbsp; → &nbsp; 🪐 ${b.target}`)+
-      `<div class="boosts">${b.lanes.map((lane,j)=>`<div>${j===b.moves.length?'🚀':j<b.moves.length?'✓':'·'}${lane.map((n,i)=>action(i,signed(n),j!==b.moves.length,b.moves[j]===n,j===b.moves.length)).join('')}</div>`).join('')}</div>`,
-    builder:b=>`<div class="skyline">${b.built.map((v,i)=>`<div class="${i===b.tower()?'building':''}"><b>${i===b.tower()?'🏗️ ':''}${v}/${b.heights[i]}</b><div style="height:${100*b.heights[i]/Math.max(...b.heights)}px"><i style="height:${100*v/b.heights[i]}%"></i></div></div>`).join('')}</div>`+
-      row(b.pieces.map((n,i)=>action(i,'+'+n,b.used.includes(i))).join('')),
+    fishing:b=>goal(`🎯 ${b.first===null?'?':targetLabel(b.cards[b.first].label)} + ? = ${b.format(b.target)}`)+
+      `<div class="shoal">${b.cards.map(({label},i)=>action(i,b.caught.has(i)?'✓':`<span>${['🐠','🐟','🐡'][i%3]}</span> ${label}`,b.caught.has(i),i===b.first)).join('')}</div>`,
+    trail:renderTrail,
+    dungeon:b=>goal('🗝️ '+solve(b.clue()))+
+      `<div class="castle" style="--cols:${b.side}">${b.tiles.map((n,i)=>action(i,(b.route.at(-1)===i?'🗝️':i===b.end?'🚪':b.route.includes(i)?'✓':'')+mathNumber(n),b.route.includes(i),b.route.at(-1)===i)).join('')}</div>`,
+    rocket:b=>goal(`🚀 ${b.format(b.current())} &nbsp; → &nbsp; 🪐 ${b.format(b.target)}`)+
+      `<div class="boosts" data-columns="${b.lanes.length}">${b.cards.map((lane,j)=>`<div>${j===b.moves.length?'🚀':j<b.moves.length?'✓':'·'}${lane.map(({n,label},i)=>action(i,label.replace('×',' × ').replace(/ +/g,' '),j!==b.moves.length,b.moves[j]===n,j===b.moves.length)).join('')}</div>`).join('')}</div>`,
+    builder:b=>(b.x?goal('x = '+b.x):'')+`<div class="skyline">${b.built.map((v,i)=>`<div class="${i===b.tower()?'building':''}"><b>${i===b.tower()?'🏗️ ':''}${b.format(v)} → ${b.format(b.heights[i])}</b><div style="height:${100*b.heights[i]/Math.max(...b.heights)}px"><i style="height:${100*v/b.heights[i]}%"></i></div></div>`).join('')}</div>`+
+      row(b.blocks.map(({label},i)=>action(i,label,b.used.includes(i))).join('')),
     chef:b=>{
       const food=['🥚','🍓','🍫'],i=b.served.length;
-      return goal(b.orders.map((o,j)=>o.x+' '+food[j]).join(' + '))+
-        `<div dir="auto" class="trays">${t('tray')}: ${b.trays}</div>`+
-        goal(b.orders.map((o,j)=>`${food[j]} × ${b.served[j]??(j===i?'?':'…')}`).join(' &nbsp; '))+
+      return `<div class="spark-order">${b.orders.map((o,j)=>`<span class="${j===i?'needed':''}">${food[j]} ${b.served[j]??'?'}${j<i?' ✓':''}</span>`).join('')}</div>`+
+        (grade()===1?'':`<div dir="auto" class="trays">${t('tray')}: ${b.trays}</div>`)+
+        trayPicture(b.orders[i],food[i])+goal(food[i]+' '+b.orders[i].label)+
         row(b.orders[i].choices.map((n,k)=>action(k,food[i]+' '+n)).join(''));
     },
-    lights:b=>goal('🕎 '+b.on.filter(Boolean).length+' / 8')+
-      `<div class="candlestand">${b.on.map((lit,i)=>action(i,`<span role="img" aria-label="${t(lit?'on':'off')}" class="wax ${lit?'burning':''}"></span>${i+1}`)).join('')}</div>`,
-    vault:b=>goal(`${b.lo} ≤ 🔐 ≤ ${b.hi}`)+
+    lights:b=>goal(solve(b.clue()))+
+      `<div class="candlestand">${b.on.map((lit,i)=>action(i,`<span role="img" aria-label="${t(lit?'on':'off')}" class="wax ${lit?'burning':''}"></span>${i+1}`,lit)).join('')}</div>`,
+    vault:b=>goal(solve(b.label))+`<div class="vault-range">${mathNumber(b.lo)} … 🔐 … ${mathNumber(b.hi)}</div>`+
       `<form class="dial"><input dir="ltr" type="number" inputmode="${b.lo<0?'text':'numeric'}" required aria-label="${t('vault')}" value="${hint??''}"><button>${t('check')}</button></form>
-       <div class="guesses">${b.guesses.slice(-5).map(n=>`<b>${n} ${n<b.lo?'↑':'↓'}</b>`).join('')}</div>`
+       <div class="guesses">${b.guesses.slice(-5).map(n=>`<b>${mathNumber(n)} ${n<b.lo?'↑':'↓'}</b>`).join('')}</div>`
   };
-  // Recap the player's actual solution, including any alternative route.
   function recap(b){
     switch(id){
       case 'fishing':{
-        const values=[...b.caught].map(i=>b.fish[i]);
-        return values.flatMap((v,i)=>i%2?[]:[`${v} + ${values[i+1]} = ${b.target}`]);
+        const values=[...b.caught].map(i=>targetLabel(b.cards[i].label));
+        return values.flatMap((v,i)=>i%2?[]:[`${v} + ${values[i+1]} = ${b.format(b.target)}`]);
       }
-      case 'chef':return b.orders.map(o=>`${o.x} × ${b.trays} = ${o.correct}`);
-      case 'dungeon':return [b.route.map(i=>b.tiles[i]).join(' → ')];
-      case 'trail':return [b.path.map(i=>b.tiles[i].label).join(' < ')];
-      case 'rocket':return [`${b.target-b.moves.reduce((a,v)=>a+v,0)} ${b.moves.map(signed).join(' ')} = ${b.target}`];
-      case 'vault':return ['🔓 '+b.guesses.at(-1)];
-      case 'lights':return ['🕎 8 / 8'];
+      case 'chef':return b.orders.map(o=>o.recap);
+      case 'dungeon':return b.route.slice(1).map(i=>solution(b.clues[i],b.tiles[i]));
+      case 'trail':return [b.path.map(i=>b.format(b.tiles[i].n)).join(' < '),
+        ...b.path.map(i=>b.tiles[i].label+' = '+b.format(b.tiles[i].n))];
+      case 'rocket':return [b.format(b.start)+b.moves.map(v=>(v<0?' − ':' + ')+b.format(Math.abs(v))).join('')+' = '+b.format(b.target)];
+      case 'vault':return ['🔓 '+solution(b.label,b.guesses.at(-1))];
+      case 'lights':return b.order.map((v,i)=>solution(b.clues[i],v+1));
       case 'builder':{
-        const pieces=b.used.map(i=>b.pieces[i]);
+        let used=0;
         return b.heights.map(h=>{
-          let rest=h;
           const tower=[];
-          while(rest>0){const n=pieces.shift();tower.push(n);rest-=n}
-          return tower.join(' + ')+' = '+h;
+          let total=0;
+          while(total<h){
+            const i=b.used[used++];
+            tower.push(b.blocks[i].label);
+            total+=b.pieces[i];
+          }
+          return tower.join(' + ')+' = '+b.format(h);
         });
       }
     }
   }
+  function solution(label,n){
+    return label+(label.includes('x')?' → x = ':' = ')+mathNumber(n);
+  }
+  function progress(){
+    // Vault guesses can take any number of moves. Its range is its progress indicator.
+    let complete,total;
+    switch(id){
+      case 'trail':complete=board.path.length;total=board.tiles.length;break;
+      case 'rocket':complete=board.moves.length;total=board.lanes.length;break;
+      case 'builder':complete=board.used.length;total=board.blocks.length;break;
+      case 'lights':complete=board.on.filter(Boolean).length;total=8;break;
+      case 'fishing':complete=board.caught.size;total=board.cards.length;break;
+      case 'chef':complete=board.served.length;total=board.orders.length;break;
+      default:return '';
+    }
+    return `<div class="spark-meter" aria-hidden="true"><i style="width:${100*complete/total}%"></i></div>`;
+  }
   function render(){
+    stopDrag();
     const selected=document.activeElement?.dataset.move;
     const raw=screen.querySelector('.dial input')?.value;
     screen.innerHTML=`<section class="spark spark-game" data-no-translate>
       <header><button data-action="hub">🎮 ${t('arcade')}</button><h1>${t(id)}</h1>${medal(won?stage+1:stage)}</header>
       <div class="spark-frame" data-world="${id}">
-        ${art(id,board)}
+        ${art(id,board)}${progress()}
         ${won?`<div class="spark-won"><div aria-label="${t('prize')}">${prizes[id][stage]}</div><h2>${t(stage===2?'complete':'good')}</h2>
-          <div dir="ltr" class="spark-recap">${recap(board).map(line=>`<b>${line}</b>`).join('')}</div>
+          <div dir="ltr" class="spark-recap">${board.x?`<b>x = ${mathNumber(board.x)}</b>`:''}${recap(board).map(line=>`<b>${line}</b>`).join('')}</div>
           ${medal(stage+1)}<button data-action="next">${t(stage===2?'replay':'next')}</button></div>`:
-        `<div class="spark-task"><b>${t('stage')} <bdi dir="ltr">${stage+1} / 3</bdi> · ${prizes[id][stage]}</b><p>${t(id+'Goal')}</p></div>
+        `<div class="spark-task"><b>${gradeLabel()} · ${t('stage')} <bdi dir="ltr">${stage+1} / 3</bdi> · ${prizes[id][stage]}</b><p>${instruction(id)}</p></div>
         <div dir="ltr" class="spark-board">${views[id](board)}</div>
         <output role="status" class="${message==='good'?'positive':''}">${message?t(message):hint!==null?'💡 '+t('hint'):''}</output>
         <div class="spark-tools"><button data-action="hint">💡 ${t('hint')}</button><button data-action="reset">↻ ${t('reset')}</button></div>`}
@@ -170,7 +301,7 @@
   function move(i){
     if(won)return;
     hint=null;
-    message=board.play(i)||'';
+    message=(id==='trail'?board.check():board.play(i))||'';
     if(message==='win'){
       won=true;
       try{localStorage.setItem(storageKey()+'.'+id,Math.max(stage+1,stars(id)))}catch{}
@@ -188,15 +319,25 @@
     const btn=e.target.closest('.spark button');
     if(!btn||btn.disabled)return;
     const data=btn.dataset;
+    if(data.stone!==undefined){
+      const i=Number(data.stone);
+      const dest=i===hint?board.hintSlot():board.slots.includes(i)?null:board.slots.indexOf(null);
+      if(dest!==-1)placeTile(i,dest);
+      return;
+    }
     if(data.stage!==undefined)return start(id,Number(data.stage));
     if(data.game)return start(data.game,stars(data.game)%3);
     if(data.move!==undefined)return move(Number(data.move));
     switch(data.action){
+      case 'check':move();break;
       case 'home':show('home');break;
       case 'hub':hub();break;
       case 'next':start(id,(stage+1)%3);break;
       case 'reset':board.reset();hint=null;message='';render();break;
       case 'hint':
+        if(id==='trail'&&board.hintSlot()===-1){
+          screen.querySelector('.trail-check').focus();return;
+        }
         hint=board.hint();message='';render();
         screen.querySelector('.dial input')?.focus({preventScroll:true});
         break;
