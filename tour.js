@@ -10,6 +10,13 @@
   };
   let dialog, ring, index, steps, replay;
   const words = () => copy[document.documentElement.lang] || copy.he;
+  function labelReplay(button) {
+    const icon=document.createElement('span');
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent='ⓘ';
+    button.title=words()[0];
+    button.replaceChildren(icon,' '+button.title);
+  }
   function position() {
     if (!dialog?.open) return;
     const target = document.querySelector(steps[index][0]);
@@ -40,7 +47,7 @@
       host.append(button);
     }
     button.dataset.noTranslate='';
-    button.textContent='ⓘ '+words()[0];
+    labelReplay(button);
     const key='brainspark.tour.v1.'+(window._fbUser?.uid||'guest')+(parent?'.parent':'.child');
     function start(){
       if(dialog?.open || !screen.classList.contains('on'))return;
@@ -63,13 +70,12 @@
       index=0;dialog.showModal();display();dialog.querySelector('.tour-next').focus({preventScroll:true});
       try{localStorage.setItem(key,'1');}catch{}
     }
-    button.title=words()[0];
     button.onclick=start;
     if (!parent) layoutHomeTools();
     try{if(!localStorage.getItem(key))requestAnimationFrame(start);}catch{}
   }
   document.addEventListener('brainspark-language-change',()=>{
-    document.querySelectorAll('.tour-replay').forEach(button=>{button.textContent='ⓘ '+words()[0];button.title=words()[0];});
+    document.querySelectorAll('.tour-replay').forEach(button=>{labelReplay(button);});
     if(dialog?.open){
       dialog.setAttribute('aria-label',words()[0]);
       dialog.querySelector('.tour-skip').textContent=words()[1];
@@ -119,7 +125,7 @@
         row.replaceWith(friends);
       }
       originalLinksPosition.after(links);
-      if (tour) sidebar.querySelector('.sidebar-tools').append(tour);
+      if (tour) links.after(tour);
     }
   }
   document.addEventListener('DOMContentLoaded',layoutHomeTools);

@@ -2315,26 +2315,103 @@ html[data-appearance=light] #settings-scr #setGradeGrid .reg-grade-card.selected
   #home .pcard .streak-badge {justify-self:end;margin:0;padding:3px 7px;font-size:.76rem}
   #home .pcard:not(:has(#specialScoreLbl)) .streak-badge {grid-area:4/2}
   #home #homeLbCard,#home #desktopGuideSlot .cg-section {padding:14px}
-  html[data-appearance] #home #recommendBox {background:transparent;border:0;box-shadow:none;padding:3px 8px;gap:8px}
-  #home #recommendText {font-size:.84rem;line-height:1.5;color:var(--reading-ink)}
+  /* Keep the practice tip separate from navigation, even when it wraps. */
+  /* Keep the practice tip separate from navigation, even when it wraps. */
+  /* Keep the practice tip separate from navigation, even when it wraps. */
+  /* Keep the practice tip separate from navigation, even when it wraps. */
+  html[data-appearance] #home #recommendBox {
+    margin:0;padding:10px 13px;gap:10px;border-radius:15px;
+    background:color-mix(in srgb,var(--hint-fill) 68%,var(--reading-fill));
+    border:1px solid color-mix(in srgb,var(--hint-ink) 24%,var(--hint-fill));
+    box-shadow:none;
+  }
+  #home #recommendBox .recommend-icon {font-size:1.25rem;line-height:1}
+  html[data-appearance] #home #recommendText {
+    font-size:.875rem;line-height:1.5;color:var(--hint-ink);text-wrap:pretty;
+  }
+  html[data-appearance] #home #recommendText strong {color:inherit;font-weight:750}
+
   #home .sidebar-tools {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-    background:var(--reading-fill);color:var(--reading-ink);border:1px solid var(--reading-line);
-    border-radius:18px;padding:6px 10px;min-width:0;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;
+    container:shortcuts / inline-size;
+    min-width:0;padding:12px;background:var(--reading-fill);color:var(--reading-ink);
+    border:1px solid var(--reading-line);border-radius:18px;box-shadow:0 3px 9px #18243910;
+    --shortcut-blue:#305c85;--shortcut-green:#226653;--shortcut-purple:#645084;
   }
-  html[data-appearance] #home .sidebar-tools .sidebar-links,
-  #home .sidebar-tools .tour-replay,#home .sidebar-tools .feedback-box {
-    background:transparent;border:0;box-shadow:none;margin:0;padding:0;
+  html[data-appearance=dark] #home .sidebar-tools {
+    --shortcut-blue:#acd9ff;--shortcut-green:#9ee5cd;--shortcut-purple:#d4c3ff;
   }
-  #home .sidebar-tools .sidebar-links {gap:2px}
-  #home .sidebar-tools .sidebar-links button {padding:4px;text-align:center}
-  #home .sidebar-tools .sidebar-links span {color:var(--reading-muted)}
-  #home .sidebar-tools .tour-replay {grid-area:1/2;width:36px;height:38px;font-size:0;color:var(--reading-ink)}
-  #home .sidebar-tools .tour-replay::before {content:'ⓘ';font:600 1.15rem/1 sans-serif}
-  #home .sidebar-tools [data-feedback-box] {grid-column:1/-1;min-width:0;border-top:1px solid var(--reading-line);margin-top:4px;padding-top:10px}
-  #home .sidebar-tools .beta-note {font-size:.79rem;padding-inline:6px}
-  #home .sidebar-tools summary {padding:10px 6px;font-size:.9rem}
-  #home .sidebar-tools details[open] {padding-bottom:10px}
-  #home .sidebar-tools .feedback-inbox {border-top:1px solid var(--reading-line);border-radius:0}
-  #home .sidebar-tools :is(summary,button):hover {background:var(--example-fill);border-radius:9px}
+  #home .sidebar-tools .sidebar-links {display:contents}
+  html[data-appearance] #home .sidebar-tools :is(.sidebar-links button,.tour-replay) {
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:6px;margin:0;padding:10px 3px;min-width:0;min-height:64px;place-self:stretch;
+    background:color-mix(in srgb,var(--shortcut) 10%,var(--reading-fill));
+    color:var(--reading-ink);border:0;box-shadow:none;border-radius:12px;
+    text-align:center;font:600 .81rem/1.25 Rubik,sans-serif;overflow-wrap:anywhere;
+  }
+  /* Allow room for longer names and keep icons level when a label wraps. */
+  #home .sidebar-tools:lang(uk) {grid-template-columns:1fr 1.55fr 1fr}
+  #home .sidebar-tools:lang(fr) {grid-template-columns:1fr 1.2fr 1fr}
+  @container shortcuts (max-width:260px) {
+    html[data-appearance] #home .sidebar-tools:is(:lang(ru),:lang(fr),:lang(uk)) :is(.sidebar-links button,.tour-replay) {
+      grid-column:1/-1;flex-direction:row;justify-content:flex-start;min-height:40px;
+      padding:7px 12px;gap:10px;
+    }
+  }
+  #home .sidebar-tools .sidebar-links button:first-child {
+    --shortcut:var(--shortcut-blue);
+    --symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v5h5M3.6 9a9 9 0 1 1 .4 7M12 7v5l3 2'/%3E%3C/svg%3E");
+  }
+  #home .sidebar-tools .sidebar-links button:last-child {
+    --shortcut:var(--shortcut-green);
+    --symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3.3'/%3E%3Cpath d='M10 2h4l.7 2.6 2.4 1.4 2.6-.7 2 3.4-1.9 1.9v2.8l1.9 1.9-2 3.4-2.6-.7-2.4 1.4L14 22h-4l-.7-2.6L6.9 18l-2.6.7-2-3.4 1.9-1.9v-2.8L2.3 8.7l2-3.4 2.6.7 2.4-1.4z'/%3E%3C/svg%3E");
+  }
+  #home .sidebar-tools .tour-replay {
+    --shortcut:var(--shortcut-purple);
+    --symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m16.5 7.5-2.8 6.2-6.2 2.8 2.8-6.2z'/%3E%3C/svg%3E");
+  }
+  #home .sidebar-tools :is(.sidebar-links button,.tour-replay,.feedback-box > summary) > [aria-hidden=true] {display:none}
+  #home .sidebar-tools :is(.sidebar-links button,.tour-replay,.feedback-box > summary)::before {
+    content:"";width:21px;height:21px;flex:none;background:var(--shortcut);
+    -webkit-mask:var(--symbol) center/contain no-repeat;mask:var(--symbol) center/contain no-repeat;
+  }
+  #home .sidebar-tools [data-feedback-box] {grid-column:1/-1;min-width:0;margin-top:6px}
+  #home .sidebar-tools .beta-note {
+    display:flex;align-items:center;gap:10px;margin:0 2px 8px;
+    text-align:center;font-size:.79rem;font-weight:500;line-height:1.4;
+  }
+  #home .sidebar-tools .beta-note::before,#home .sidebar-tools .beta-note::after {
+    content:"";flex:1;height:1px;background:var(--reading-line);opacity:.7;
+  }
+  #home .sidebar-tools .feedback-box {
+    margin:0;padding:0;background:transparent;border:0;border-radius:10px;
+    box-shadow:none;overflow-wrap:anywhere;
+  }
+  #home .sidebar-tools .feedback-box > summary {
+    display:flex;align-items:center;gap:10px;min-height:44px;padding:9px 8px;
+    list-style:none;border-radius:10px;font-size:.9rem;line-height:1.4;font-weight:600;
+    --shortcut:var(--shortcut-blue);
+    --symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18l-4 3V6q0-3 3-3h12q3 0 3 3v9q0 3-3 3zM8 9h8m-8 4h5'/%3E%3C/svg%3E");
+  }
+  #home .sidebar-tools .feedback-inbox summary {
+    --shortcut:var(--shortcut-purple);
+    --symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2 13l4-9h12l4 9v5q0 2-2 2H4q-2 0-2-2zM2 13h6l2 3h4l2-3h6'/%3E%3C/svg%3E");
+  }
+  #home .sidebar-tools .feedback-box > summary::-webkit-details-marker {display:none}
+  #home .sidebar-tools .feedback-box > summary::after {
+    content:"";flex:none;width:7px;height:7px;margin-inline:auto 4px;
+    border:solid var(--reading-muted);border-width:0 2px 2px 0;transform:rotate(-45deg);
+  }
+  #home .sidebar-tools .feedback-box > summary:dir(rtl)::after {transform:rotate(135deg)}
+  #home .sidebar-tools details.feedback-box[open] > summary::after {transform:rotate(45deg)}
+  #home .sidebar-tools details.feedback-box[open] {padding-bottom:10px}
+  #home .sidebar-tools details.feedback-box[open] > summary,#home .sidebar-tools .feedback-box > summary:hover {background:var(--example-fill)}
+  @media (hover:hover) {
+    html[data-appearance] #home .sidebar-tools :is(.sidebar-links button,.tour-replay):hover {
+      background:color-mix(in srgb,var(--shortcut) 18%,var(--reading-fill));
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #home .sidebar-tools .feedback-box > summary::after {transition:transform .18s ease}
+  }
 }
