@@ -2415,3 +2415,64 @@ html[data-appearance=light] #settings-scr #setGradeGrid .reg-grade-card.selected
     #home .sidebar-tools .feedback-box > summary::after {transition:transform .18s ease}
   }
 }
+
+/* Light account screens. Keep shared form controls elsewhere independent. */
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr,#termsModal) {
+  color-scheme:light;
+  --a2:var(--reading-ink);--a3:#226653;--a4:#305c85;--a5:#574480;
+  --txt2:var(--reading-muted);--card:var(--reading-fill);--card2:var(--reading-fill);
+  --auth-edge:#8799ad;--auth-selected:#e5def3;
+}
+html[data-appearance=light] #auth-scr .auth-tabs {
+  padding:4px;gap:4px;background:#ede9f3;border:1px solid #c8bfd9;box-shadow:none;border-radius:15px;
+}
+html[data-appearance=light] #auth-scr .auth-tab {
+  color:#534a69;background:transparent;border:1px solid transparent;border-radius:11px;box-shadow:none;
+}
+html[data-appearance=light] #auth-scr .auth-tab:hover {background:#f7f4fc}
+html[data-appearance=light] #auth-scr .auth-tab.active {
+  background:white;color:#433261;border-color:#b5a5d1;box-shadow:0 2px 4px #5037771c;
+}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) :is(.auth-inp,#regRole) {
+  background:#fffefa;color:var(--reading-ink);border:1.5px solid var(--auth-edge);
+  box-shadow:inset 0 1px 3px #23344c0a;border-radius:12px;min-height:46px;font-size:1rem;
+}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) .auth-inp::placeholder {color:#627186;opacity:1}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) :is(.auth-inp,#regRole):focus {
+  border-color:#705694;outline:3px solid #70569430;outline-offset:1px;
+}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) :is(.auth-btn,.reg-next-btn) {
+  color:#302343;background:#c9b8e6;border:1.5px solid #9079b0;box-shadow:0 3px 0 #776492;
+}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) :is(.auth-btn,.reg-next-btn):enabled:hover {background:#bda6e2}
+html[data-appearance=light] :is(#auth-scr,#username-setup-scr) .auth-err {
+  background:#fff0ed;color:#932c39;border-color:#d49499;
+}
+html[data-appearance=light] #auth-scr :is(.auth-label,.reg-step-title,.terms-text,.rgc-name,.gender-label) {
+  color:var(--reading-ink);
+}
+html[data-appearance=light] #auth-scr .auth-label {font-weight:500;font-size:.88rem}
+html[data-appearance=light] #auth-scr :is(.reg-step-sub,.rgc-sub) {color:var(--reading-muted)}
+html[data-appearance=light] #auth-scr :is(.reg-back-link,.terms-text a) {color:#51417b;font-weight:600}
+html[data-appearance=light] #auth-scr :is(.reg-grade-card,.gender-btn,.terms-row,.reg-step-dot) {
+  background:var(--example-fill);color:var(--reading-muted);border:1px solid var(--reading-line);box-shadow:none;
+}
+html[data-appearance=light] #auth-scr :is(.reg-grade-card,.gender-btn,.terms-row):hover {border-color:#78629b}
+html[data-appearance=light] #auth-scr :is(.reg-grade-card.selected,.gender-btn.selected,.reg-step-dot.active) {
+  color:#403058;background:var(--auth-selected);border-color:#705591;box-shadow:inset 0 0 0 1px #705591;
+}
+html[data-appearance=light] #auth-scr .reg-step-line {background:var(--reading-line)}
+html[data-appearance=light] #auth-scr .reg-step-line.done {background:#47836e}
+html[data-appearance=light] #auth-scr :is(.terms-row.accepted,.reg-step-dot.done) {
+  color:#225944;background:var(--rule-fill);border-color:#60957f;
+}
+html[data-appearance=light] #auth-scr .terms-chk {background:white;border-color:var(--auth-edge)}
+html[data-appearance=light] #auth-scr .accepted .terms-chk {background:#28664f;border-color:#28664f}
+html[data-appearance=light] #auth-scr #regUsernameBadge {color:var(--reading-ink)!important;background:var(--example-fill)!important}
+html[data-appearance=light] #auth-scr .reg-grade-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-appearance=light] #auth-scr :is(.gender-btn,.reg-grade-card) {min-width:0;overflow-wrap:anywhere}
+@media(max-width:440px) {
+  html[data-appearance=light] #auth-scr .auth-card {padding:22px 16px}
+  html[data-appearance=light] #auth-scr :is(.gender-btn,.reg-grade-card) {padding-inline:4px}
+}
+html[data-appearance=light] #auth-scr .email-note {color:var(--reading-muted);opacity:1}
