@@ -272,29 +272,30 @@ function curriculumQuestion(grade, cat, diff, n = rnd(2, 9)) {
   return question;
 }
 
+// Don't silently substitute another grade while an account or grade is loading.
+function arcadeGradeId(){
+  const id=window._grade || window.GRADE_CONFIG?.gradeId;
+  return typeof id==='string' && /^[אבגדהוז]$/.test(id) ? id : null;
+}
+
 function minigameQuestion(diff) {
-  const grade = window.GRADE_CONFIG?.gradeId || 'ב';
-  if(worksheetGrades[grade]){
-    const cats=Object.keys(worksheetGrades[grade]);
-    for(const cat of worksheetShuffle(cats)){
-      const q=worksheetQuestion(grade,cat,diff);
-      if(!q.visual && !q.shapeHtml && !q.fraction) return q;
+  const grade=arcadeGradeId();
+  if(!grade)throw new Error('A learner grade is required for games');
+  const fits=q=>q && q.text && Number.isFinite(q.answer) &&
+    (!q.grade || q.grade===grade) && !q.visual && !q.shapeHtml && !q.fraction;
+  // Classic games have a single numeric input and cannot show a worksheet diagram.
+  if(window.GRADE_CONFIG?.gradeId===grade){
+    const worksheet=worksheetGrades[grade];
+    const topics=worksheet || curriculum[grade];
+    for(const cat of worksheetShuffle(Object.keys(topics))){
+      const q=worksheet?worksheetQuestion(grade,cat,diff):genQ(cat,diff);
+      if(fits(q))return {...q,grade};
     }
-    return makeQuestionVariant(grade,'word','easy',0);
   }
-  const categories = Object.keys(curriculum[grade] || curriculum['ב']);
-  const actualGrade = curriculum[grade] ? grade : 'ב';
-  const questions = categories.flatMap(cat => [
-    curriculumQuestion(actualGrade,cat,diff), genQ(cat,diff),
-  ]);
-  const textQuestions = questions.filter(q => !q.shapeHtml && !q.visual
-    && !(q.cat === 'coordinates' && q.diff === 'easy'));
-  const quickQuestions = textQuestions.filter(q => q.text.length <= 115);
-  const available = window.GRADE_CONFIG?.availableCategories || [];
-  const arithmetic = ['add','sub','mul','div'].filter(cat => available.includes(cat) && !categories.includes(cat));
-  const pool = quickQuestions.length ? quickQuestions : textQuestions;
-  if (arithmetic.length) pool.push(genQ(pick(arithmetic), diff));
-  return pick(pool);
+  const stage=Math.max(0,['easy','medium','hard'].indexOf(diff));
+  const puzzle=SparkRounds.vault('אבגדהוז'.indexOf(grade)+1,stage);
+  const text=puzzle.label+(grade==='ז'?'   x = ?':' = ?');
+  return {grade,diff,text,answer:puzzle.answer,type:'num',dir:'ltr'};
 }
 
 function numericAnswer(value, fraction) {

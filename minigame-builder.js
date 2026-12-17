@@ -222,6 +222,7 @@ window.BuilderGame = (function () {
     wrap.classList.add('on');
     const _sv = mgLoad();
     if (_sv && _sv.turn > 0) {
+      st.phase="city"; st.activeQ=null; st.selectedBuilding=null;
       st.score=_sv.score||0; st.resources=_sv.resources||20; st.turn=_sv.turn||0; st.population=_sv.population||0;
       if(_sv.grid) st.grid=_sv.grid.map(r=>r.map(c=>c||null));
       render();

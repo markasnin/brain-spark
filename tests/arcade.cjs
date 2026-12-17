@@ -8,12 +8,93 @@ let seed = 139;
 math.random = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 2**32);
 const source = fs.readFileSync(path.join(__dirname,'../arcade-rounds.js'),'utf8');
 const games = vm.runInNewContext(source+';SparkRounds',{Math:math});
+// Evaluate the displayed notation independently of the integer-unit solvers.
+// Deliberately limited to the symbols used on the arcade boards.
+function readMath(label,x){
+  const s=label.replace(/\s/g,'').replaceAll('−','-').replaceAll('÷','/').replaceAll('×','*').replace(/(\d)(?=[x(])/g,'$1*');
+  let i=0;
+  function atom(){
+    if(s[i]==='-'){i++;return -atom()}
+    if(s[i]==='+'){i++;return atom()}
+    let v;
+    if(s[i]==='('){i++;v=expression();assert.equal(s[i++],')',label)}
+    else if(s[i]==='x'){v=x;i++}
+    else {
+      const n=s.slice(i).match(/^\d+(?:\.\d+)?/);
+      assert(n,label);v=Number(n[0]);i+=n[0].length;
+    }
+    if(s[i]==='²'){v=v*v;i++}
+    if(s[i]==='%'){v/=100;i++}
+    return v;
+  }
+  function product(){
+    let v=atom();
+    while(s[i]==='*'||s[i]==='/')v=s[i++]==='*'?v*atom():v/atom();
+    return v;
+  }
+  function expression(){
+    let v=product();
+    while(s[i]==='+'||s[i]==='-')v=s[i++]==='+'?v+product():v-product();
+    return v;
+  }
+  const result=expression();
+  assert.equal(i,s.length,label);return result;
+}
+function close(a,b,label){
+  assert(Math.abs(a-b)<1e-8,label+' '+a+' != '+b);
+}
+function verifyClue(question,answer,grade){
+  if(grade===7)assert(question.includes('x'),question);
+  if(grade===1)assert(!/[x×÷.%]/.test(question)&&Math.max(...question.match(/\d+/g).map(Number))<=20,question);
+  const sides=question.replace('?',answer).split('=');
+  if(sides.length===2)close(readMath(sides[0],answer),readMath(sides[1]),question);
+  else close(readMath(question),answer,question);
+}
+function verifyBoard(id,b,g){
+  if(id==='trail'){
+    const sorted=b.tiles.map((q,i)=>{
+      const v=readMath(q.label,b.x);close(v,q.n/b.scale,q.label);
+      if(g===1)verifyClue(q.label,v,g);
+      return {v,i};
+    }).sort((a,b)=>a.v-b.v);
+    assert(sorted.every(({v},i)=>i===0||v>sorted[i-1].v+1e-8));
+    sorted.forEach(({i},j)=>b.place(i,j));
+    assert.equal(b.check(),'win');
+    b.place(sorted[0].i,1);
+    assert.equal(b.check(),'reorder');
+    assert.equal(b.hintSlot(),0);
+    b.place(b.hint(),b.hintSlot());
+    assert.equal(b.check(),'win');
+    b.place(sorted[0].i,null);
+    assert.equal(b.path.length,sorted.length-1);
+    b.reset();
+  }
+  if(id==='fishing')b.cards.forEach(({n,label})=>close(readMath(label),readMath(b.format(n)),label));
+  if(id==='builder')b.blocks.forEach(({n,label})=>close(readMath(label,b.x),readMath(b.format(n)),label));
+  if(id==='rocket')b.cards.flat().forEach(({n,label})=>close(readMath(label),readMath(b.format(n)),label));
+  if(id==='lights')b.clues.forEach((c,i)=>verifyClue(c,b.order[i]+1,g));
+  if(id==='dungeon')b.clues.forEach((c,i)=>verifyClue(c,b.tiles[i],g));
+  if(id==='vault'){
+    verifyClue(b.label,b.answer,g);
+    assert.equal(b.play(b.answer),'win');b.reset();
+  }
+  if(id==='chef')for(const o of b.orders){
+    assert.equal(new Set(o.choices).size,3);
+    if(g===6){
+      const [a,v,c]=o.label.split(/[:=]/).map(Number);
+      close(v*c/a,o.correct,o.label);
+    }else verifyClue(o.label,o.correct,g);
+  }
+}
+
+
 let boards = 0;
 for (const id of ['chef','rocket','fishing','trail','lights','builder','vault','dungeon']) {
   for(let grade=1;grade<=7;grade++) for(let stage=0;stage<3;stage++) {
     for(let sample=0;sample<80;sample++) {
       const board=games[id](grade,stage);
       const label=[id,grade,stage,sample].join('/');
+      verifyBoard(id,board,grade);
       const initial=JSON.stringify(board);
       for(let pass=0;pass<2;pass++) {
         if(pass) {

@@ -1,7 +1,9 @@
-// Each board is generated with a solution. A hint suggests one legal next move.
+// Values used by solvers are integers. Fraction and decimal boards format those
+// integers in a shared unit so that equivalent answers compare exactly.
 const SparkRounds = (() => {
   const int = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
   const range = n => Array.from({length:n},(_,i)=>i);
+  const pick = a => a[int(0,a.length-1)];
   function shuffle(items) {
     const a = [...items];
     for(let i=a.length-1;i>0;i--){
@@ -11,17 +13,61 @@ const SparkRounds = (() => {
     return a;
   }
   const sum = a => a.reduce((x,y)=>x+y,0);
-  const signed = x => x>0?'+'+x:String(x).replace('-','−');
-  function alternatives(g,stage) {
-    const max = [0,10,20,50,100,150,250,300][g];
-    return Math.max(6,Math.floor(max*(stage+2)/4));
+  const num = n => String(n).replace('-','−');
+  const term = n => n<0?'('+num(n)+')':num(n);
+  const signed = n => n>0?'+'+n:num(n);
+  const decimal = scale => n => num(n/scale);
+  const fraction = d => n => n%d===0?num(n/d):n+'/'+d;
+  const exercise = (n,label) => ({n,label});
+  const product = (a,b) => exercise(a*b,`${a} × ${b}`);
+  const percent = (a,b) => exercise(a*b/100,`${a}% × ${b}`);
+  function equation(n,s){
+    const a=int(2,5+s), b=int(2,9), sign=pick([1,-1]);
+    return s===2 ? `${a}(x ${signed(b*sign)}) = ${num(a*(n+b*sign))}` :
+      `${a}x ${signed(b*sign)} = ${num(a*n+b*sign)}`;
+  }
+  // Construct clues backwards for a known answer (a candle, room or safe code).
+  function clue(g,s,n){
+    const k=int(2,5+s*2);
+    switch(g){
+      case 1:{
+        const a=int(1,Math.max(1,n-1));
+        const b=Math.min(20-n,k);
+        return n>1 && (b===0||int(0,1))?`${a} + ${n-a}`:`${n+b} − ${b}`;
+      }
+      case 2:{
+        const b=int(12,Math.min(49,100-n)), a=int(11,Math.max(11,n-9));
+        return n>25&&int(0,1)?`${n-a} + ${a}`:`${n+b} − ${b}`;
+      }
+      case 3:return `${n*k} ÷ ${k}`;
+      case 4:return `(${n*k+12} − 12) ÷ ${k}`;
+      case 5:{
+        const a=int(0,n-1)*10+int(1,9);
+        return `${a/10} + ${(n*10-a)/10}`;
+      }
+      case 6:{
+        const p=pick([10,20,25,50]);
+        return percent(p,n*100/p).label;
+      }
+      case 7:return equation(n,s);
+    }
   }
   function fishing(g,s) {
-    const target=int(6,alternatives(g,s));
-    const pairs=range(3+s).flatMap(()=>{const n=int(1,target-1);return [n,target-n]});
-    const fish=shuffle(pairs), caught=new Set();
+    const size=3+s;
+    const target=[0,int(8+s*2,10+s*5),int(42,68+15*s),int(25,32+s*9),
+      12+2*s,int(18,36+s*12),20,int(-12,-2)][g];
+    const format=g===4?fraction(target):g===5?decimal(10):g===6?fraction(20):num;
+    let candidates;
+    if(g===3){
+      candidates=range(8).map(i=>product(i+2,int(2,Math.min(9,Math.floor((target-1)/(i+2))))));
+    }else{
+      const pool=g===7?range(18).map(i=>i+2):range(Math.floor(target/2)).map(i=>i+1);
+      candidates=shuffle(pool).map(n=>exercise(n,g===6?(5*n)+'%':format(n)));
+    }
+    const pairs=candidates.slice(0,size).flatMap(q=>[q,exercise(target-q.n,format(target-q.n))]);
+    const cards=shuffle(pairs), fish=cards.map(q=>q.n), caught=new Set();
     let first=null;
-    return {reset(){first=null;caught.clear()},fish,target,caught,get first(){return first},
+    return {reset(){first=null;caught.clear()},fish,cards,target,format,caught,get first(){return first},
       hint(){
         if(first===null) return fish.findIndex((_,i)=>!caught.has(i));
         return fish.findIndex((n,i)=>i!==first&&!caught.has(i)&&n+fish[first]===target);
@@ -37,25 +83,72 @@ const SparkRounds = (() => {
       }};
   }
   function trail(g,s) {
-    const count=4+s, start=int(g===7?-15:1,alternatives(g,s)-count+1);
-    const values=shuffle(range(count).map(i=>start+i));
-    const tiles=values.map(n=>{
-      const k=int(1,Math.min(8,Math.abs(n)||1));
-      if(g>=5 && s===2)return {n,label:(n*2+1)+' / 2'};
-      if(g>=3 && s>0)return {n,label:(n*k)+' ÷ '+k};
-      return {n,label:int(0,1)&&n>k?(n-k)+' + '+k:(n+k)+' − '+k};
-    });
-    const path=[];
-    const hint=()=>values.indexOf(start+path.length);
-    return {reset(){path.length=0},tiles,path,hint,play(i){
-      if(i!==hint())return 'smaller';
-      path.push(i);
-      return path.length===count?'win':'good';
-    }};
+    const count=4+s, x=pick([-3,-2,2,3,4]), d=pick([8,10,12]);
+    const scale=g===4?d:g===5?100:1;
+    function stone(i){
+      const a=int(2,9), b=int(2,9);
+      switch(g){
+        case 1:{
+          const n=int(2,[10,15,20][s]);
+          return exercise(n,clue(g,s,n));
+        }
+        case 2:{
+          const n=int(20,[48,75,86][s]);
+          return exercise(n,clue(g,s,n));
+        }
+        case 3:return (i+s)%2?exercise(a,`${a*b} ÷ ${b}`):product(a,b);
+        case 4:{
+          const n=int(1,d-1), p=int(1,d-n);
+          return exercise(n,i%2&&n>1?`1/${d} + ${n-1}/${d}`:`${n+p}/${d} − ${p}/${d}`);
+        }
+        case 5:{
+          const n=int(1,99);
+          if(i%3===0)return exercise(n,n+'%');
+          if(i%3===1)return exercise(n,num(n/100));
+          return exercise(a*10,a+'/10');
+        }
+        case 6:{
+          if(i%2===0)return percent(pick([15,25,35,45,60,75]),20*b);
+          return exercise(a*b,`${a/10} × ${b*10}`);
+        }
+        case 7:{
+          if(s===0)return i%2?exercise(-a*b,`(−${a}) × ${b}`):exercise(a-b,`−${b} + ${a}`);
+          if(s===1)return i%2?exercise(a*a-b,`${a}² − ${b}`):exercise(b-a*a,`${b} − ${a}²`);
+          return i%2?exercise(a*x-b,`${a}x − ${b}`):exercise(a-b*x,`${a} − ${b}x`);
+        }
+      }
+    }
+    const unique=new Map();
+    while(unique.size<count){
+      const q=stone(unique.size);
+      if(!unique.has(q.n))unique.set(q.n,q);
+    }
+    const tiles=shuffle(unique.values());
+    const order=range(count).sort((i,j)=>tiles[i].n-tiles[j].n);
+    if(order.every((v,i)=>v===i)){tiles.reverse();order.reverse();}
+    const slots=range(count).map(()=>null);
+    function place(i,j){
+      const from=slots.indexOf(i);
+      if(from!==-1)slots[from]=j===null?null:slots[j];
+      if(j!==null)slots[j]=i;
+    }
+    const next=()=>order.findIndex((v,i)=>slots[i]!==v);
+    function check(){
+      if(slots.includes(null))return;
+      return next()===-1?'win':'reorder';
+    }
+    return {tiles,slots,scale,format:g===4?fraction(d):decimal(scale),x:g===7&&s===2?x:null,place,check,
+      get path(){return slots.filter(v=>v!==null)},
+      reset(){slots.fill(null)},
+      hint:()=>order[next()],hintSlot:next,
+      play(i){
+        if(slots.includes(i))place(i,null);
+        else if(slots.includes(null))place(i,slots.indexOf(null));
+        if(!slots.includes(null))return check();
+      }};
   }
   function dungeon(g,s) {
     const side=s===2?4:3, count=side*side;
-    const step=g===1?1:int(2,g+2), start=g===7?int(-30,-5):int(0,g*2);
     const path=[int(0,count-1)];
     const adjacent=i=>range(count).filter(j=>Math.abs(i%side-j%side)+Math.abs(Math.floor(i/side)-Math.floor(j/side))===1);
     function extend(){
@@ -69,23 +162,51 @@ const SparkRounds = (() => {
       return false;
     }
     extend();
-    const numbers=shuffle(range(count).slice(path.length)).map(i=>start+i*step);
-    const tiles=range(count).map(i=>path.includes(i)?start+step*path.indexOf(i):numbers.pop());
+    const pool=[null,[1,20],[20,85],null,[10,79],[1,40],[3,52],[-18,18]];
+    let tiles,clues;
+    if(g===3){
+      const products=new Map();
+      for(let i=2;i<=10;i++)for(let j=2;j<=10;j++)products.set(i*j,product(i,j));
+      tiles=shuffle(products.keys()).slice(0,count);
+      clues=tiles.map(n=>products.get(n).label);
+    }else{
+      const [min,max]=pool[g];
+      tiles=shuffle(range(max-min+1).map(i=>i+min)).slice(0,count);
+      clues=tiles.map(n=>clue(g,s,n));
+    }
     const route=[path[0]];
     const hint=()=>path[route.length];
-    return {reset(){route.length=1},tiles,side,step,route,end:path.at(-1),hint,play(i){
-      if(i!==hint())return 'step';
-      route.push(i);
-      return route.length===path.length?'win':'good';
-    }};
+    return {reset(){route.length=1},tiles,side,clues,route,end:path.at(-1),hint,
+      clue:()=>clues[hint()],
+      play(i){
+        if(i!==hint())return 'retry';
+        route.push(i);
+        return route.length===path.length?'win':'good';
+      }};
   }
   function rocket(g,s) {
-    const n=3+s, max=g===1?2:g*2;
-    const start=g===7?int(-12,0):g===1?0:int(max,max*2);
-    const lanes=range(n).map((_,i)=>{
-      const a=int(1,max), b=g===1?3-a:(i===0||g>=7?-int(1,max):a+int(1,4));
-      return shuffle([a,b]);
+    const n=3+s;
+    const start=g===7?int(-12,-2):g===2?int(26,35):0;
+    const format=g===4?fraction(12):g===5?decimal(10):num;
+    function boost(negative){
+      const a=int(2,6);
+      switch(g){
+        case 1:{const v=int(1,4);return exercise(v,signed(v))}
+        case 2:{const v=int(5,12)*(negative?-1:1);return exercise(v,signed(v))}
+        case 3:return product(a,int(2,5));
+        case 4:{const v=int(1,5);return exercise(v,'+'+format(v))}
+        case 5:{const v=int(2,29);return exercise(v,'+'+format(v))}
+        case 6:return percent(pick([10,20,25,50]),20*int(1,4));
+        case 7:{const b=pick([-4,-3,-2,2,3]);return exercise(-a*b,`−${a}×${term(b)}`)}
+      }
+    }
+    const cards=range(n).map(i=>{
+      const subtract=i%2===1;
+      const a=boost(subtract); let b=boost(subtract);
+      while(b.n===a.n)b=boost(subtract);
+      return [a,b];
     });
+    const lanes=cards.map(row=>row.map(q=>q.n));
     const target=start+sum(lanes.map(row=>row[int(0,1)]));
     const moves=[];
     const current=()=>start+sum(moves);
@@ -94,7 +215,7 @@ const SparkRounds = (() => {
       return lanes[i].some(v=>solve(i+1,at+v));
     }
     const hint=()=>lanes[moves.length].findIndex(v=>solve(moves.length+1,current()+v));
-    return {reset(){moves.length=0},lanes,moves,current,target,hint,play(i){
+    return {reset(){moves.length=0},start,lanes,cards,format,moves,current,target,hint,play(i){
       const v=lanes[moves.length][i];
       if(!solve(moves.length+1,current()+v))return 'route';
       moves.push(v);
@@ -102,12 +223,38 @@ const SparkRounds = (() => {
     }};
   }
   function chef(g,s) {
-    const trays=g<3?2+s:int(2,Math.min(g+2+s,10));
-    const recipe=range(s===2?3:2).map(()=>int(1,g===1?2:g+1));
-    const orders=recipe.map((x,i)=>{
-      const correct=x*trays;
-      const choices=shuffle([correct,correct+int(1,trays),correct-int(1,trays-1)]);
-      return {x,choices,correct};
+    const trays=[0,1,2+s,int(4+s,10),int(3,6+s),pick([4,6,8]),int(5,9),int(3,7)][g];
+    const base=g===6?pick([2,3,4]):1;
+    const orders=range(s===2?3:2).map(()=>{
+      let correct,label,recap,groups;
+      const unit=int(2,6+s);
+      if(g===1){
+        const have=int(1,4+s*2);
+        correct=int(1,5+s*3);
+        groups=[{have,total:have+correct}];
+        label=`${have} + ? = ${have+correct}`;
+        recap=`${have} + ${correct} = ${have+correct}`;
+      }else if(g===7){
+        const extra=int(2,6+s);
+        correct=int(3,8+3*s);
+        label=`${trays}x + ${extra} = ${trays*correct+extra}`;
+        recap=label+' → x = '+correct;
+      }else if(g===6){
+        const per=unit/2;
+        const batch=per*base;
+        correct=per*trays;
+        label=`${base} : ${batch} = ${trays} : ?`;
+        recap=label.replace('?',correct);
+      }else{
+        const per=g===4?int(12,25+s*10):g===5?unit/4:unit;
+        correct=per*trays;
+        if(g===2)groups=range(trays).map(()=>({have:per,total:per}));
+        label=g===2?Array(trays).fill(per).join(' + '):`${per} × ${trays}`;
+        recap=label+' = '+correct;
+      }
+      const gap=g===6||g===5?0.5:1;
+      const choices=shuffle([correct,correct+gap*int(1,3),correct-gap]);
+      return {label,choices,correct,recap,groups};
     });
     const served=[];
     const hint=()=>orders[served.length].choices.indexOf(orders[served.length].correct);
@@ -119,9 +266,22 @@ const SparkRounds = (() => {
     }};
   }
   function builder(g,s) {
-    // Partition a shared supply of floors between three towers.
-    const pieces=shuffle(range(6+s).map(()=>int(1,g===1?4:g+3)));
-    const plan=shuffle(pieces);
+    // Each block can be used once. Reject placements that strand a later tower.
+    const x=int(2,5);
+    const format=g===4?fraction(12):g===5?decimal(10):num;
+    const blocks=range(6+s).map(()=>{
+      const k=int(2,8);
+      switch(g){
+        case 1:{const n=int(1,5);return exercise(n,num(n))}
+        case 2:{const n=int(10,31);return exercise(n,num(n))}
+        case 3:return product(k,int(2,9));
+        case 4:{const n=int(1,5);return exercise(n,format(n))}
+        case 5:{const n=int(4,55);return exercise(n,format(n))}
+        case 6:return percent(pick([15,20,25,40]),int(1,5)*20);
+        case 7:return exercise(k*x+1,`${k}x + 1`);
+      }
+    });
+    const pieces=blocks.map(b=>b.n),plan=shuffle(pieces);
     const heights=range(3).map(i=>sum(plan.filter((_,j)=>j%3===i)));
     const built=[0,0,0], used=[];
     function fits(left,gaps){
@@ -135,38 +295,53 @@ const SparkRounds = (() => {
       gaps[tower()]-=pieces[i];
       return gaps[tower()]>=0 && fits(pieces.filter((_,j)=>j!==i&&!used.includes(j)),gaps);
     }
-    return {reset(){used.length=0;built.fill(0)},pieces,heights,built,used,tower,hint:()=>pieces.findIndex((_,i)=>!used.includes(i)&&possible(i)),play(i){
-      if(used.includes(i))return;
-      if(!possible(i))return pieces[i]>heights[tower()]-built[tower()]?'high':'route';
-      built[tower()]+=pieces[i]; used.push(i);
-      return used.length===pieces.length?'win':'good';
-    }};
+    return {reset(){used.length=0;built.fill(0)},pieces,blocks,format,x:g===7?x:null,heights,built,used,tower,
+      hint:()=>pieces.findIndex((_,i)=>!used.includes(i)&&possible(i)),play(i){
+        if(used.includes(i))return;
+        if(!possible(i))return pieces[i]>heights[tower()]-built[tower()]?'high':'route';
+        built[tower()]+=pieces[i]; used.push(i);
+        return used.length===pieces.length?'win':'good';
+      }};
   }
   function lights(g,s) {
-    // Reversible switches. Generating backwards guarantees all eight can be lit.
-    const on=range(8).map(()=>true), pending=new Set();
-    function toggle(i){
-      for(const j of [i-1,i,i+1]) if(j>=0&&j<8)on[j]=!on[j];
-      if(pending.has(i)) pending.delete(i); else pending.add(i);
-    }
-    shuffle(range(8)).slice(0,s+1+Math.floor(g/3)).forEach(toggle);
-    const original=on.slice(),initial=[...pending];
-    return {reset(){on.splice(0,8,...original);pending.clear();initial.forEach(i=>pending.add(i))},on,hint:()=>pending.values().next().value,play(i){
-      toggle(i);
-      if(on.every(Boolean))return 'win';
-    }};
+    // Each solution lights a candle. The remaining clues lead to different candles.
+    const order=shuffle(range(8)).slice(0,4+2*s);
+    const clues=order.map(i=>clue(g,s,i+1));
+    const on=range(8).map(i=>!order.includes(i));
+    let step=0;
+    const hint=()=>order[step];
+    return {on,clues,order,hint,clue:()=>clues[step],
+      reset(){step=0;order.forEach(i=>on[i]=false)},
+      play(i){
+        if(i!==hint())return 'retry';
+        on[i]=true;
+        return ++step===order.length?'win':'good';
+      }};
   }
   function vault(g,s) {
-    const max=[0,10,30,100,200,500,1000,1000][g]*(s+1);
-    let lo=g===7?-max:0,hi=max;
-    const secret=int(lo,hi), guesses=[];
-    return {reset(){lo=g===7?-max:0;hi=max;guesses.length=0},max,guesses,get lo(){return lo},get hi(){return hi},hint:()=>Math.floor((lo+hi)/2),play(i){
-      if(!Number.isInteger(i)||i<lo||i>hi)return 'range';
-      guesses.push(i);
-      if(i===secret)return 'win';
-      if(i<secret){lo=i+1;return 'low'}
-      hi=i-1;return 'high';
-    }};
+    const min=g===7?-30:0, max=[0,10+s*5,50+20*s,100,400,100,200,30][g];
+    let lo=min,hi=max;
+    const guesses=[];
+    const secret=g===3?int(2+s,10)*int(2+s,10):int(g===7?min:Math.ceil(max/3),max);
+    let label;
+    if(g===3){
+      const a=pick(range(9).map(i=>i+2).filter(i=>secret%i===0&&secret/i<=10));
+      label=`${a} × ${secret/a}`;
+    }else if(g===4){
+      const divisor=int(3,7);
+      label=`${secret*divisor} ÷ ${divisor}`;
+    }else if(g===5){
+      const part=int(0,secret-1)*100+int(1,99);
+      label=`${part/100} + ${(secret*100-part)/100}`;
+    }else label=clue(g,s,secret);
+    return {reset(){lo=min;hi=max;guesses.length=0},max,label,answer:secret,guesses,get lo(){return lo},get hi(){return hi},
+      hint:()=>Math.floor((lo+hi)/2),play(i){
+        if(!Number.isInteger(i)||i<lo||i>hi)return 'range';
+        guesses.push(i);
+        if(i===secret)return 'win';
+        if(i<secret){lo=i+1;return 'low'}
+        hi=i-1;return 'high';
+      }};
   }
-  return {fishing,trail,dungeon,rocket,chef,builder,lights,vault,signed};
+  return {fishing,trail,dungeon,rocket,chef,builder,lights,vault};
 })();
