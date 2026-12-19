@@ -1,4 +1,5 @@
 const skillText = [
+  ['הכול','All','Все','الكل','Tous','Усі'],
   ['כל הרמות','All levels','Все уровни','كل المستويات','Tous les niveaux','Усі рівні'],
   ['דוגמה','Example','Пример','مثال','Exemple','Приклад'],
   ['התחילו לתרגל','Start practice','Начать','ابدأ التدريب','Commencer','Почати'],
@@ -372,8 +373,18 @@ function buildPracticeChoices(choices) {
     for (const key of ['all', ...available]) {
       const tab = document.createElement('button');
       tab.type = 'button';
-      if (key !== 'all') tab.dataset.level = key;
-      tab.textContent = key === 'all' ? 'כל הרמות' : levels[key];
+      if (key === 'all') {
+        const full = document.createElement('span');
+        full.className = 'filter-full';
+        full.textContent = 'כל הרמות';
+        const short = document.createElement('span');
+        short.className = 'filter-short';
+        short.textContent = 'הכול';
+        tab.append(full,short);
+      } else {
+        tab.dataset.level = key;
+        tab.textContent = levels[key];
+      }
       tab.setAttribute('aria-pressed', String(key === 'all'));
       tab.onclick = () => {
         for (const item of list.children) item.hidden = key !== 'all' && item.dataset.level !== key;
