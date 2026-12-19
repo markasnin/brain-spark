@@ -238,3 +238,61 @@
   .tray-picture span {font-size:.95rem}
   .spark-board .castle button {font-size:.86rem}
 }
+
+/* Daily challenge and its earned-day badge */
+#dailyBanner .daily-copy {min-width:0;overflow-wrap:anywhere}
+#dailyBanner .daily-description {line-height:1.35}
+.day-badge {
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;flex:none;padding:8px 13px;border-radius:16px;
+  background:linear-gradient(125deg,#fff7da,#ffdfb7);
+  color:#783408;border:1px solid #e2ab5e;box-shadow:0 2px 0 #98531338;
+  font:600 .83rem/1.1 Rubik,sans-serif;
+}
+html[data-appearance=dark] .day-badge {
+  background:linear-gradient(125deg,#513832,#472e33);
+  border-color:#b27550;color:#ffe1ac;box-shadow:0 2px 0 #100a1644;
+}
+#dailyBanner .day-badge {margin-inline-start:auto}
+.day-flame {display:block;width:32px;height:38px;flex:none;transform-origin:50% 90%}
+.day-badge bdi {font:700 1.65rem/1 Fredoka,Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.day-label {max-width:8em;text-align:start}
+.day-total {display:grid;justify-items:center;text-align:center;gap:2px}
+#dailyQLbl {color:var(--reading-ink);font-size:.92rem;font-weight:600;margin-bottom:5px}
+#dailyResult {
+  display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;
+  margin:12px auto;padding:12px;border-radius:16px;
+  color:var(--reading-ink);background:var(--hint-fill);font:600 1rem/1.4 Rubik,sans-serif;
+}
+#dailyResult[hidden],#nextBtns [hidden] {display:none!important}
+.day-bonus {white-space:nowrap;color:var(--hint-ink);font-weight:700}
+@media(max-width:1050px) {
+  #home .home-highlights #dailyBanner {flex-wrap:wrap;gap:8px 10px}
+  #dailyBanner .daily-copy {flex:1 1 130px}
+  #dailyBanner .day-badge {margin-inline-start:0}
+  .day-total {display:flex;flex-direction:row-reverse;align-items:center;gap:6px}
+  .day-badge {padding:4px 10px;gap:5px;border-radius:20px;font-size:.8rem}
+  .day-badge bdi {font-size:1.18rem}
+  .day-flame {width:21px;height:25px}
+}
+@media(max-width:700px) {
+  #home .home-highlights #dailyBanner .daily-icon {display:none}
+  #home .home-highlights #dailyBanner {flex-direction:column;align-items:flex-start;justify-content:center;padding:12px}
+  #dailyBanner .daily-copy {flex:none}
+  #dailyBanner .day-badge {max-width:100%}
+  #dailyBanner .day-total {min-width:0}
+  #dailyBanner .day-label {overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .day-badge.earned {animation:day-award .68s cubic-bezier(.22,.8,.25,1)}
+  .day-badge.earned .day-flame {animation:day-ignite .82s ease-out}
+  .day-badge.earned::before,.day-badge.earned::after {
+    content:"";position:absolute;width:10px;height:12px;top:15%;left:13%;
+    background:#ffad22;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+    animation:day-spark 850ms 180ms ease-out both;
+  }
+  .day-badge.earned::after {left:82%;animation-delay:290ms;--drift:13px}
+  @keyframes day-award {0%{transform:scale(.82)}40%{transform:scale(1.09)}68%{transform:scale(.97)}100%{transform:scale(1)}}
+  @keyframes day-ignite {0%{transform:scale(.5)}35%{transform:scale(1.28) rotate(-9deg)}62%{transform:rotate(8deg)}100%{transform:none}}
+  @keyframes day-spark {0%{opacity:0;transform:scale(.1)}32%{opacity:1}100%{opacity:0;transform:translate(var(--drift,-13px),-22px) scale(1.4) rotate(55deg)}}
+}

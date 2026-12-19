@@ -3,17 +3,17 @@
 <head>
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="favicon.ico?v=142" sizes="16x16 32x32 48x48">
-<link rel="icon" href="favicon.svg?v=142" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=142" sizes="180x180">
-<link rel="manifest" href="manifest.json?v=142">
+<link rel="icon" href="favicon.ico?v=143" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=143" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=143" sizes="180x180">
+<link rel="manifest" href="manifest.json?v=143">
 <meta name="theme-color" content="#1f1c2b">
 <meta charset="UTF-8">
-<meta name="brainspark-release" content="142">
+<meta name="brainspark-release" content="143">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Spark ⚡</title>
-<link rel="stylesheet" href="style.css?v=142">
-<link rel="stylesheet" href="arcade.css?v=142">
+<link rel="stylesheet" href="style.css?v=143">
+<link rel="stylesheet" href="arcade.css?v=143">
 <!-- Grade config loader slot -->
 <script id="gradeScript"></script>
 <!-- ══ LOAD ORDER ══
@@ -25,7 +25,7 @@
   6. ui.js             — show, updateHome, buildGrid, settings, friends UI
   7. firebase.js       — Firebase init + all async Firebase functions (module)
 -->
-<link rel="modulepreload" href="firebase.js?v=142">
+<link rel="modulepreload" href="firebase.js?v=143">
 <script>
 try {
   const theme = localStorage.getItem('brainspark-appearance');
@@ -43,22 +43,23 @@ try {
   <script>
     setTimeout(() => { const retry = document.querySelector('#startup button'); if (retry) retry.hidden = false; }, 12000);
   </script>
-<script src="special-users.js?v=142"></script>
-<script src="translations.js?v=142"></script>
-<script src="i18n.js?v=142"></script>
-<script src="config.js?v=142"></script>
-<script src="question-visuals.js?v=142"></script>
-<script src="curriculum.js?v=142"></script>
-<script src="question-variants.js?v=142"></script>
-<script src="worksheet-extensions.js?v=142"></script>
-<script src="worksheet-skills.js?v=142"></script>
-<script src="practice-skills.js?v=142"></script>
-<script src="questions.js?v=142"></script>
-<script src="game.js?v=142"></script>
-<script src="lessons.js?v=142"></script>
-<script src="tour.js?v=142"></script>
-<script src="ui.js?v=142"></script>
-<script type="module" src="firebase.js?v=142"></script>
+<script src="special-users.js?v=143"></script>
+<script src="translations.js?v=143"></script>
+<script src="i18n.js?v=143"></script>
+<script src="config.js?v=143"></script>
+<script src="question-visuals.js?v=143"></script>
+<script src="curriculum.js?v=143"></script>
+<script src="question-variants.js?v=143"></script>
+<script src="worksheet-extensions.js?v=143"></script>
+<script src="worksheet-skills.js?v=143"></script>
+<script src="practice-skills.js?v=143"></script>
+<script src="questions.js?v=143"></script>
+<script src="daily-streak.js?v=143"></script>
+<script src="game.js?v=143"></script>
+<script src="lessons.js?v=143"></script>
+<script src="tour.js?v=143"></script>
+<script src="ui.js?v=143"></script>
+<script type="module" src="firebase.js?v=143"></script>
 
   <header class="app-header">
     <button class="mobile-home-nav" type="button" aria-haspopup="dialog" aria-controls="mobileHomeDrawer" aria-label="תפריט">☰</button>
@@ -67,17 +68,17 @@ try {
       <button type="button" id="appearanceToggle" aria-label="מצב כהה" title="מצב כהה" aria-pressed="false">☾</button>
       <details class="language-control" id="appLanguage">
         <summary class="language-trigger" aria-label="שפה">
-          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=142" alt="">
+          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=143" alt="">
           <bdi class="language-code" data-no-translate>עב</bdi>
           <bdi class="language-current" id="appLanguageName" lang="he" data-no-translate>עברית</bdi>
         </summary>
         <div class="language-options">
-          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=142" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
-          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=142" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
-          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=142" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
-          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=142" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
-          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=142" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
-          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=142" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
+          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=143" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
+          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=143" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
+          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=143" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
+          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=143" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
+          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=143" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
+          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=143" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
         </div>
       </details>
       <button class="logout-btn app-logout" onclick="fbLogout()">התנתק</button>
@@ -212,13 +213,20 @@ try {
   <div class="home-layout">
     <main class="home-practice" aria-labelledby="practiceTitle">
       <h1 id="practiceTitle">מה מתרגלים היום?</h1>
-      <div class="home-tools"><div id="familyBanner"></div></div><div class="home-highlights"><button type="button" class="daily-banner" id="dailyBanner" onclick="startDaily()">
+      <div class="home-tools"><div id="familyBanner"></div></div><div class="home-highlights"><button type="button" class="daily-banner" id="dailyBanner" data-no-translate onclick="startDaily()">
         <span class="daily-icon" aria-hidden="true">🏆</span>
-        <div>
+        <div class="daily-copy">
           <div class="daily-title">משימה יומית!</div>
           <div class="daily-description" id="dailyDesc">2 שאלות מיוחדות מחכות לך</div>
         </div>
-        <span class="daily-spark" aria-hidden="true"><span>✦</span><span>+</span><span>×</span></span>
+        <span class="day-badge" data-no-translate>
+          <svg class="day-flame" viewBox="0 0 36 42" aria-hidden="true">
+            <path fill="#ec5020" d="M18 41C7 41 1 34 2 24c.4-5 3-9 7-13-.4 5 1 7 3 8C17 14 19 7 16 1c9 4 14 13 12 21 2-1 4-4 4-6 6 11 2 25-14 25Z"/>
+            <path fill="#ff9820" d="M18 39C9 39 5 32 7 23l4 4c1-6 8-10 10-17 5 7 5 12 3 17l5-4c2 9-2 16-11 16Z"/>
+            <path fill="#fff29a" d="M18 39c-7 0-9-8-4-13 0 3 2 4 2 4 3-3 4-6 3-9 9 8 7 18-1 18Z"/>
+          </svg>
+          <span class="day-total"><bdi>0</bdi><span class="day-label"></span></span>
+        </span>
       </button>
         <button type="button" id="minigamesBtn" data-no-translate onclick="openMinigames()">🎮</button>
       </div>
@@ -314,7 +322,7 @@ try {
       <span class="pts-badge">+<span id="qPtsPreview">5</span> נקודות</span>
     </div>
     <div class="q-game-label" id="qGameLabel"></div>
-    <div style="font-size:.82rem;color:var(--txt2);text-align:center;margin-bottom:4px;" id="dailyQLbl"></div>
+    <div id="dailyQLbl" data-no-translate></div>
     <div class="question-progress" id="questionProgress" aria-label="התקדמות בתרגול"></div>
     <div class="qtxt" id="qTxt"></div>
     <div class="question-visual" id="shapeCanvas" hidden></div>
@@ -354,7 +362,6 @@ try {
     </div>
     <div class="atts" id="attsRow">
       <span style="color:var(--txt2);font-size:.82rem">ניסיונות:</span>
-      <div class="adot" id="ad0"></div><div class="adot" id="ad1"></div><div class="adot" id="ad2"></div>
     </div>
     <div class="hint-box" id="hintBox"><div class="hint-title">💡 רמז</div><div id="hintContent"></div><div style="font-size:.78rem;color:var(--a1);margin-top:6px">עלות: -2 נקודות</div></div>
     <div class="fb-box" id="fbBox"><div class="fb-title" id="fbTitle"></div><div id="fbText"></div></div>
@@ -363,8 +370,21 @@ try {
       <button class="qbtn bhint" id="hintBtn" onclick="useHint()" disabled>💡 רמז (<span id="hintTmr">3:00</span>)</button>
       <button class="qbtn bskip" onclick="skipQ()">⏭️ דלג</button>
     </div>
+    <div id="dailyResult" role="status" data-no-translate hidden>
+      <span class="day-badge" data-no-translate>
+          <svg class="day-flame" viewBox="0 0 36 42" aria-hidden="true">
+            <path fill="#ec5020" d="M18 41C7 41 1 34 2 24c.4-5 3-9 7-13-.4 5 1 7 3 8C17 14 19 7 16 1c9 4 14 13 12 21 2-1 4-4 4-6 6 11 2 25-14 25Z"/>
+            <path fill="#ff9820" d="M18 39C9 39 5 32 7 23l4 4c1-6 8-10 10-17 5 7 5 12 3 17l5-4c2 9-2 16-11 16Z"/>
+            <path fill="#fff29a" d="M18 39c-7 0-9-8-4-13 0 3 2 4 2 4 3-3 4-6 3-9 9 8 7 18-1 18Z"/>
+          </svg>
+          <span class="day-total"><bdi>0</bdi><span class="day-label"></span></span>
+        </span>
+      <span class="day-complete"></span>
+      <bdi class="day-bonus" dir="ltr">+20 ⭐</bdi>
+    </div>
     <div class="qbtns" id="nextBtns" style="display:none">
-      <button class="qbtn bnext" onclick="nextQ()">➡️ הבא</button>
+      <button class="qbtn bnext" id="nextQuestion" onclick="nextQ()">➡️ הבא</button>
+      <button class="qbtn bnext" id="dailyReturn" data-no-translate onclick="exitToHome()" hidden></button>
       <button class="qbtn bmore" id="moreBtn" style="display:none" onclick="genMore()">✨ צור עוד</button>
     </div>
   </div>
@@ -653,18 +673,18 @@ try {
   load();
   createStars();
 </script>
-<script src="profile-fields.js?v=142"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=142');}</script>
-  <script src="minigame-fishing.js?v=142"></script>
-  <script src="minigame-dungeon.js?v=142"></script>
-  <script src="minigame-rocket.js?v=142"></script>
-  <script src="minigame-chef.js?v=142"></script>
-  <script src="minigame-builder.js?v=142"></script>
-  <script src="minigame-puzzles.js?v=142"></script>
-  <script src="minigames.js?v=142"></script>
-  <script src="arcade-art.js?v=142"></script>
-  <script src="arcade-rounds.js?v=142"></script>
-  <script src="arcade.js?v=142"></script>
+<script src="profile-fields.js?v=143"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=143');}</script>
+  <script src="minigame-fishing.js?v=143"></script>
+  <script src="minigame-dungeon.js?v=143"></script>
+  <script src="minigame-rocket.js?v=143"></script>
+  <script src="minigame-chef.js?v=143"></script>
+  <script src="minigame-builder.js?v=143"></script>
+  <script src="minigame-puzzles.js?v=143"></script>
+  <script src="minigames.js?v=143"></script>
+  <script src="arcade-art.js?v=143"></script>
+  <script src="arcade-rounds.js?v=143"></script>
+  <script src="arcade.js?v=143"></script>
 <script>
 // Shared screen navigation for classic games
 window.show = function(id) {
@@ -674,8 +694,8 @@ window.show = function(id) {
   if (id === 'home' && window.updateHome) window.updateHome();
 };
 </script>
-  <script src="geometry.js?v=142"></script>
+  <script src="geometry.js?v=143"></script>
   <footer class="site-credit"><p class="beta-note">BrainSpark עדיין בגרסת בטא.</p><span lang="en" dir="ltr" data-no-translate>Made by <strong>MindUp™</strong></span></footer>
-<script src="feedback.js?v=142"></script>
+<script src="feedback.js?v=143"></script>
 </body>
 </html>

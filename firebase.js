@@ -1,13 +1,13 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=142";
+import "./family.js?v=143";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
   reauthenticateWithCredential, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { Bytes, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
+import { Bytes, runTransaction, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
   collection, getDocs, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -133,6 +133,9 @@ const initialConfig=structuredClone(cfg);
 let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
+  DailyStreak.clear();
+  qs.isDaily=false;
+  qs.dailyResult=null;
   resetInbox(null);
   document.querySelectorAll('[data-feedback-box] form').forEach(form => {
     form.reset();
@@ -206,12 +209,23 @@ window.fbLoad = async function(uid) {
       if (d.gender)       window._gender       = d.gender;
       if (d.contactEmail) window._contactEmail = d.contactEmail;
       if (d.termsAccepted)window._termsAccepted= d.termsAccepted;
-      if (d.st)  Object.assign(st, d.st);
+      // Never include the streak in debounced practice saves. Merge it
+      // separately so an older tab cannot erase a more recent completion.
+      const {dailyRun, dailyDate, dailyDone, ...progress} = d.st || {};
+      Object.assign(st, progress);
+      DailyStreak.restore(uid, {dailyRun, dailyDate, dailyDone}, local =>
+        runTransaction(db, async tx => {
+          const latest = await tx.get(snap.ref);
+          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          const cloud = latest.data().st?.dailyRun;
+          const merged = DailyStreak.merge(cloud, local);
+          if (merged !== cloud) tx.update(snap.ref, 'st.dailyRun', merged);
+          return merged;
+        })
+      );
       if (d.cfg) Object.assign(cfg, d.cfg);
     }
     if (!window._friends) window._friends = [];
-    const today = new Date().toDateString();
-    if (st.dailyDate !== today) { st.dailyDone = false; st.dailyDate = today; }
     if (!st.history) st.history = [];
   } catch(e) { console.warn('fbLoad error', e); }
 };

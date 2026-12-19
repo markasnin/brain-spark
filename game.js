@@ -79,8 +79,8 @@ function loadQ(q) {
   db.textContent=q.diff==='easy'?'🌱 קל':q.diff==='medium'?'⚡ בינוני':'🔥 קשה';
   document.getElementById('qPtsPreview').textContent = q.pts;
   document.getElementById('qGameLabel').textContent  = q.label || '';
-  const dl=document.getElementById('dailyQLbl');
-  if (qs.isDaily) { dl.style.display='block'; dl.textContent=`📅 שאלה יומית ${qs.isDailyIdx+1}/2`; } else dl.style.display='none';
+  qs.dailyResult = null;
+  DailyStreak.question();
   const qt = document.getElementById('qTxt');
   qt.innerHTML = questionPrompt(q);
   const answerInput=document.getElementById('ansInp');
@@ -95,7 +95,15 @@ function loadQ(q) {
   const progress = document.getElementById('questionProgress');
   progress.textContent = `שאלה ${qs.idx+1} מתוך ${qs.pool.length}`;
   mountQuestionVisual(document.getElementById('shapeCanvas'), q);
-  for(let i=0;i<3;i++) document.getElementById('ad'+i).className='adot';
+  const attemptsRow = document.getElementById('attsRow');
+  attemptsRow.querySelectorAll('.adot').forEach(dot => dot.remove());
+  qs.attemptLimit = Math.max(1, Math.min(5, Math.trunc(cfg.maxAttempts) || 3));
+  for (let i=0; i<qs.attemptLimit; i++) {
+    const dot = document.createElement('div');
+    dot.id = 'ad'+i;
+    dot.className = 'adot';
+    attemptsRow.append(dot);
+  }
   document.getElementById('hintBox').classList.remove('on');
   document.getElementById('fbBox').classList.remove('on');
   document.getElementById('qBtns').style.display='flex';
@@ -203,7 +211,7 @@ function submitAns() {
       const correctEq = q.validOps && q.validOps[0];
       const opNames = {'+':'חיבור', '-':'חיסור', '×':'כפל', '÷':'חילוק'};
 
-      if (qs.attempts >= cfg.maxAttempts) {
+      if (qs.attempts >= qs.attemptLimit) {
         const eqHint = correctEq
           ? `<br><br>💡 הפעולה הנכונה: <strong>${correctEq.a} ${correctEq.op} ${correctEq.b} = ${q.answer}</strong>`
           : '';
@@ -214,8 +222,8 @@ function submitAns() {
         const eqHint = correctEq
           ? `💡 רמז: הפעולה הנכונה היא <strong>${opNames[correctEq.op]||correctEq.op}</strong>`
           : '💡 חשוב שוב איזו פעולה מתאימה לשאלה';
-        showFb('part', `⚠️ המספר נכון — אבל המשוואה שגויה!`, `${q.answer} נכון, אבל המשוואה שלך לא מתאימה לשאלה.<br>${eqHint}<br><br>נשארו ${cfg.maxAttempts - qs.attempts} ניסיון/ות`);
-        setTimeout(()=>{ document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 2800);
+        showFb('part', `⚠️ המספר נכון — אבל המשוואה שגויה!`, `${q.answer} נכון, אבל המשוואה שלך לא מתאימה לשאלה.<br>${eqHint}<br><br>נשארו ${qs.attemptLimit - qs.attempts} ניסיון/ות`);
+        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 2800);
       }
 
     } else {
@@ -227,13 +235,13 @@ function submitAns() {
       inp.value=''; setTimeout(()=>inp.classList.remove('bad'), 400);
       handleStreak(false);
 
-      if (qs.attempts >= cfg.maxAttempts) {
+      if (qs.attempts >= qs.attemptLimit) {
         showFb('bad', '❌ הפעם לא...', buildExpl(q));
         recordHistory(q, userAns, false);
         endQ();
       } else {
-        showFb('bad', `נסו שוב. ניסיונות שנשארו: ${cfg.maxAttempts - qs.attempts}`, '');
-        setTimeout(()=>{ document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
+        showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
+        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
       }
     }
     return;
@@ -260,13 +268,13 @@ function submitAns() {
     addPts(-cfg.ptsWrong);
     inp.value=''; setTimeout(()=>inp.classList.remove('bad'), 400);
     handleStreak(false);
-    if (qs.attempts >= cfg.maxAttempts) {
+    if (qs.attempts >= qs.attemptLimit) {
       showFb('bad', '❌ הפעם לא...', buildExpl(q));
       recordHistory(q, userAns, false);
       endQ();
     } else {
-      showFb('bad', `נסו שוב. ניסיונות שנשארו: ${cfg.maxAttempts - qs.attempts}`, '');
-      setTimeout(()=>{ document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
+      showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
+      setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
     }
   }
 }
@@ -295,11 +303,33 @@ function showFb(type,title,txt){
   localizeSubtree(box);
 }
 
-function endQ(){qs.done=true;const inp=document.getElementById('ansInp');if(inp){inp.disabled=true;inp.blur();}const sb=document.querySelector('.bsubmit');if(sb)sb.disabled=true;document.getElementById('qBtns').style.display='none';document.getElementById('nextBtns').style.display='flex';if(qs.hintInterval){clearInterval(qs.hintInterval);qs.hintInterval=null;}document.getElementById('moreBtn').style.display=qs.idx>=qs.pool.length-1?'inline-flex':'none';}
+function endQ() {
+  if (qs.done) return;
+  qs.done = true;
+  const inp = document.getElementById('ansInp');
+  if (inp) { inp.disabled = true; inp.blur(); }
+  document.querySelector('#qBtns .bsubmit').disabled = true;
+  document.getElementById('qBtns').style.display = 'none';
+  document.getElementById('nextBtns').style.display = 'flex';
+  clearInterval(qs.hintInterval);
+  qs.hintInterval = null;
+  const last = qs.idx === qs.pool.length - 1;
+  document.getElementById('moreBtn').style.display = last && !qs.isDaily ? 'inline-flex' : 'none';
+  if (qs.isDaily && last) finishDaily();
+}
 
-function nextQ(){if(qs.isDaily){qs.isDailyIdx++;if(qs.isDailyIdx>=2){finishDaily();return;}qs.idx++;if(qs.idx<qs.pool.length)loadQ(qs.pool[qs.idx]);return;}qs.idx++;if(qs.idx>=qs.pool.length){genMore();return;}loadQ(qs.pool[qs.idx]);}
-function skipQ(){addPts(-1);nextQ();}
-function genMore(){const firstNew = qs.pool.length; qs.pool.push(...genPool(qs.cat,qs.diff,10,qs.pool,qs.isDaily||qs.isMistakes||qs.isExam?undefined:qs.practiceGenerator)); qs.idx=firstNew; loadQ(qs.pool[qs.idx]);}
+function nextQ() {
+  if (qs.isDaily && (!qs.done || qs.dailyResult)) return;
+  qs.idx++;
+  if (qs.idx >= qs.pool.length) { genMore(); return; }
+  loadQ(qs.pool[qs.idx]);
+}
+function skipQ() {
+  if (qs.isDaily || qs.done) return;
+  addPts(-1);
+  nextQ();
+}
+function genMore(){if(qs.isDaily)return;const firstNew = qs.pool.length; qs.pool.push(...genPool(qs.cat,qs.diff,10,qs.pool,qs.isDaily||qs.isMistakes||qs.isExam?undefined:qs.practiceGenerator)); qs.idx=firstNew; loadQ(qs.pool[qs.idx]);}
 function exitToHome(){if(qs.hintInterval)clearInterval(qs.hintInterval);show('home');}
 
 // ── Streak ──
@@ -328,8 +358,34 @@ function openMistakes(){show('mistakes-scr');const list=document.getElementById(
 function startMistakesPractice(){const mistakes=st.history.filter(h=>!h.correct&&h.qObj).slice(-20);if(mistakes.length===0){showToast('אין טעויות לתרגל!');return;}qs.pool=mistakes.map(h=>h.qObj);qs.idx=0;qs.isMistakes=true;qs.isDaily=false;qs.isExam=false;qs.cat=qs.pool[0].cat;qs.diff=qs.pool[0].diff;show('q-scr');loadQ(qs.pool[0]);}
 
 // ── Daily ──
-function startDaily(){if(st.dailyDone){showToast('✅ כבר השלמת את המשימה היומית!');return;}const gc=window.GRADE_CONFIG;const available=(gc?.availableCategories||['add','sub','mul']).filter(c=>['add','sub','mul'].includes(c));const cats=available.length>0?available:gc?.availableCategories||['add','sub'];qs.pool=[genQ(pick(cats),gc?.gradeId==='א'?'easy':'medium'),genQ(pick(cats),gc?.gradeId==='א'?'easy':'medium')];qs.idx=0;qs.isDaily=true;qs.isDailyIdx=0;qs.isMistakes=false;qs.isExam=false;qs.cat=qs.pool[0].cat;show('q-scr');loadQ(qs.pool[0]);}
-function finishDaily(){st.dailyDone=true;save();addPts(20);showPtsPop(20);spawnConf(25);showToast('🎉 משימה יומית הושלמה! +20 בונוס!');setTimeout(()=>show('home'),2000);}
+function startDaily() {
+  if (DailyStreak.status().done) {
+    showToast('✅ ' + DailyStreak.words().complete);
+    return;
+  }
+  const gc = window.GRADE_CONFIG;
+  const available = (gc?.availableCategories || ['add','sub','mul']).filter(c => ['add','sub','mul'].includes(c));
+  const cats = available.length ? available : gc?.availableCategories || ['add','sub'];
+  qs.pool = Array.from({length:2}, () => genQ(pick(cats), gc?.gradeId === 'א' ? 'easy' : 'medium'));
+  qs.idx = 0;
+  qs.isDaily = true;
+  qs.isMistakes = qs.isExam = false;
+  qs.cat = qs.pool[0].cat;
+  show('q-scr');
+  loadQ(qs.pool[0]);
+}
+
+// Credit the last resolved answer, even if it was wrong. Reading feedback
+// or returning home after midnight must never claim a second day.
+function finishDaily() {
+  if (!qs.isDaily || !qs.done || qs.idx !== qs.pool.length - 1 || qs.dailyResult) return;
+  const now = new Date();
+  const bonus = DailyStreak.record(now);
+  qs.dailyResult = {...DailyStreak.status(now), bonus};
+  if (bonus) addPts(20);
+  DailyStreak.question(true, bonus);
+  document.getElementById('dailyReturn').scrollIntoView({block:'nearest'});
+}
 
 // ── Exam ──
 const EXAM_CATS = ALL_CATS.filter(cat => !cat.special).map(({id}) => ({id, n:CAT_NAMES[id], needs:LOCKED_TOPICS[id]}));
