@@ -64,8 +64,10 @@ function load() {
     const d = JSON.parse(localStorage.getItem('yanMath2') || '{}');
     if (d.st)  Object.assign(st, d.st);
     if (d.cfg) Object.assign(cfg, d.cfg);
-    const today = new Date().toDateString();
-    if (st.dailyDate !== today) { st.dailyDone = false; st.dailyDate = today; }
+    // This startup cache is shared by accounts. Daily credit comes from the signed-in profile.
+    delete st.dailyDone;
+    delete st.dailyDate;
+    delete st.dailyRun;
     if (!st.history) st.history = [];
   } catch(e) {}
   // Note: Firebase fbLoad() will run after login and will merge/override with cloud data
@@ -141,8 +143,7 @@ function updateHome() {
   const scoreLabel = document.getElementById('specialScoreLbl');
   streakBadge.classList.toggle('duplicate-streak', scoreLabel?.textContent === streakBadge.textContent);
 
-  if (st.dailyDone) { document.getElementById('dailyBanner').classList.add('done'); document.getElementById('dailyDesc').textContent='✅ המשימה היומית הושלמה! 🎉'; }
-  else { document.getElementById('dailyBanner').classList.remove('done'); document.getElementById('dailyDesc').textContent='2 שאלות מיוחדות מחכות לך'; }
+  DailyStreak.home();
 
   buildRecommendation();
   buildGrid();

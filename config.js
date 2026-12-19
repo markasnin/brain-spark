@@ -6,7 +6,7 @@ let cfg = {
 };
 let st = {
   score:0,level:0,xp:0,streak:0,maxStreak:0,
-  learnedTopics:[],dailyDone:false,dailyDate:'',history:[],
+  learnedTopics:[],history:[],
   examTopics:['add','sub','mul'],examDiff:'mix',
   totalSolved:0,correctCount:0,
   specialGlowColor:null,specialBadgeColor:null
@@ -15,7 +15,7 @@ let qs = {
   pool:[],idx:0,cat:'add',diff:'easy',
   current:null,attempts:0,hintUsed:false,
   hintSecs:180,hintInterval:null,
-  isDaily:false,isDailyIdx:0,isMistakes:false,
+  isDaily:false,dailyResult:null,isMistakes:false,
   isExam:false,examPool:[],examIdx:0,
   examScore:0,examTimer:null,examSecs:600,done:false
 };
