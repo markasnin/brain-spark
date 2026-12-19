@@ -1790,6 +1790,7 @@ html[data-appearance=light] #settings-scr :is(.settings-streak,.settings-managem
 html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {color:var(--reading-muted)}
 
 .skill-picker #practiceChoices {display:block}
+.skill-filters .filter-short {display:none}
 .skill-filters {display:flex;flex-wrap:wrap;gap:10px;margin-block:18px}
 .skill-filters button,.skill-actions button {
   display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
@@ -1861,11 +1862,20 @@ html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {co
   .skill-picker .skill-header {gap:12px;padding:18px}
   .skill-row .practice-level {padding-inline:9px}
 }
-@media(max-width:470px) {
-  .skill-filters:has(> button:nth-child(4)) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .skill-filters button {padding-inline:8px}
+@media(max-width:600px) {
+  .skill-filters {gap:6px;margin-block:14px 18px}
+  .skill-filters .filter-full {display:none}
+  .skill-filters .filter-short {display:inline}
+  .skill-filters button {
+    flex:1 0 auto;min-height:44px;padding:6px;gap:5px;
+    border-radius:12px;font-size:clamp(.82rem,3.6vw,.93rem);
+  }
+  .skill-filters [data-level]::before {width:7px;height:7px}
 }
-
+@media(max-width:370px) {
+  .skill-filters button {padding-inline:4px}
+  .skill-filters [data-level]::before {display:none}
+}
 @media(max-width:360px) {
   .skill-row {grid-template-columns:auto minmax(0,1fr);row-gap:6px;padding:14px}
   .skill-row .skill-number {grid-row:1/3}
