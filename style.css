@@ -1827,6 +1827,17 @@ html[data-appearance=light] #settings-scr .settings-management-grid .set-sub {co
 .skill-actions {display:flex;gap:12px}
 .skill-actions .skill-start {background:var(--level);border-color:transparent;color:white}
 [data-appearance=dark] .skill-start {background:var(--accent);color:#192839}
+[data-appearance=light] .skill-picker [data-level=easy] {--level:#16604f;--accent:#91e1c6}
+[data-appearance=light] .skill-picker [data-level=medium] {--level:#794819;--accent:#ffd183}
+[data-appearance=light] .skill-picker [data-level=hard] {--level:#92334e;--accent:#ffabbf}
+[data-appearance=light] .skill-row {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 19%,white),#fffdfa 80%);
+  border-color:color-mix(in srgb,var(--level) 27%,white);
+}
+[data-appearance=light] .skill-row :is(.skill-number,.skill-start) {
+  background:var(--accent);color:var(--reading-ink);
+  border:1px solid color-mix(in srgb,var(--level) 28%,var(--accent));
+}
 .skill-toggle::after {
   content:"";width:7px;height:7px;flex:none;border-right:2px solid;border-bottom:2px solid;
   transform:translateY(-2px) rotate(45deg);
