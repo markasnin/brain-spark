@@ -1,0 +1,366 @@
+const shopCopy = {
+  en: {
+    shop: 'Spark Shop', games: 'Games', coins: 'Spark Coins', inventory: 'My collection', store: 'Shop',
+    hero: 'Cosmic collection', subtitle: 'Play minigames to earn Spark Coins.',
+    demo: 'Preview items only. They won’t change your profile yet.',
+    all: 'All', frames: 'Frames', names: 'Name effects', titles: 'Titles', themes: 'Themes', pets: 'Pets',
+    common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary',
+    preview: 'Preview', owned: 'Owned', selected: 'Selected', select: 'Try on', remove: 'Take off', buy: 'Unlock',
+    close: 'Close', cancel: 'Cancel', confirm: 'Confirm', after: 'Balance after purchase',
+    need: 'You need {n} more coins', added: 'Added to your collection!', empty: 'Your collection is empty',
+    browse: 'Browse the shop', parents: 'For parents',
+    money: 'Real-money purchases are unavailable. No payment is needed.',
+    earn: 'How to earn coins', rules: 'Earn 2, 4 or 6 coins by beating stage 1, 2 or 3. Classic challenges also earn coins.',
+    saved: 'Your coins and collection are saved to your account.', error: 'Could not save. Please try again.', reward: 'Spark Coins earned',
+    retry: 'Try again', tryLabel: 'Fitting room',
+    orbit: 'Orbit Ring', solar: 'Solar Crown', nova: 'Supernova', frost: 'Ice Crystal',
+    captain: 'Star Captain', explorer: 'Moon Explorer', aurora: 'Aurora Sky', sunset: 'Sunset Glow',
+    comet: 'Comet Cat', luna: 'Luna Bunny'
+  },
+  he: {
+    shop: 'חנות ספארק', games: 'משחקים', coins: 'מטבעות ספארק', inventory: 'האוסף שלי', store: 'חנות',
+    hero: 'אוסף החלל', subtitle: 'שחקו במיני־משחקים כדי להרוויח מטבעות ספארק.',
+    demo: 'הפריטים זמינים לתצוגה מקדימה בלבד. הם עדיין לא ישנו את הפרופיל שלכם.',
+    all: 'הכול', frames: 'מסגרות', names: 'אפקטים לשם', titles: 'תארים', themes: 'ערכות נושא', pets: 'חיות מחמד',
+    common: 'נפוץ', rare: 'נדיר', epic: 'אפי', legendary: 'אגדי',
+    preview: 'תצוגה מקדימה', owned: 'באוסף', selected: 'נבחר', select: 'לנסות', remove: 'להסיר', buy: 'לפתוח',
+    close: 'סגירה', cancel: 'ביטול', confirm: 'אישור', after: 'יתרה אחרי הקנייה',
+    need: 'חסרים לכם עוד {n} מטבעות', added: 'נוסף לאוסף שלכם!', empty: 'האוסף שלכם עדיין ריק',
+    browse: 'לחנות', parents: 'להורים',
+    money: 'אין אפשרות לקנות בכסף אמיתי. אין צורך בתשלום.',
+    earn: 'איך מרוויחים מטבעות?', rules: 'עוברים את שלב 1 ומקבלים 2 מטבעות, את שלב 2 ומקבלים 4, ואת שלב 3 ומקבלים 6. גם באתגרים הקלאסיים מרוויחים מטבעות.',
+    saved: 'המטבעות והאוסף שלכם נשמרים בחשבון שלכם.', error: 'השמירה נכשלה. נסו שוב.', reward: 'מטבעות ספארק שהרווחתם',
+    retry: 'נסו שוב', tryLabel: 'חדר מדידה',
+    orbit: 'טבעת מסלול', solar: 'כתר השמש', nova: 'סופרנובה', frost: 'גביש קרח',
+    captain: 'קפטן הכוכבים', explorer: 'חוקר הירח', aurora: 'הזוהר הצפוני', sunset: 'זוהר השקיעה',
+    comet: 'שביט החתול', luna: 'לונה הארנבת'
+  },
+  ru: {
+    shop: 'Магазин «Искра»', games: 'Игры', coins: 'Монеты «Искра»', inventory: 'Моя коллекция', store: 'Магазин',
+    hero: 'Космическая коллекция', subtitle: 'Играй в мини-игры и зарабатывай монеты «Искра».',
+    demo: 'Пока предметы можно только примерить. Твой профиль останется прежним.',
+    all: 'Все', frames: 'Рамки', names: 'Эффекты имени', titles: 'Звания', themes: 'Темы', pets: 'Питомцы',
+    common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный',
+    preview: 'Просмотр', owned: 'В коллекции', selected: 'Выбрано', select: 'Примерить', remove: 'Снять', buy: 'Открыть',
+    close: 'Закрыть', cancel: 'Отмена', confirm: 'Подтвердить', after: 'Баланс после покупки',
+    need: 'Не хватает монет — {n}', added: 'Добавлено в твою коллекцию!', empty: 'Твоя коллекция пока пуста',
+    browse: 'В магазин', parents: 'Для родителей',
+    money: 'Покупки за настоящие деньги недоступны. Платить ничего не нужно.',
+    earn: 'Как заработать монеты', rules: 'Пройди первый этап и получи 2 монеты, второй — 4, а третий — 6. В классических испытаниях тоже можно заработать монеты.',
+    saved: 'Монеты и коллекция сохраняются в твоём аккаунте.', error: 'Не удалось сохранить. Попробуй ещё раз.', reward: 'Заработано монет «Искра»',
+    retry: 'Попробовать снова', tryLabel: 'Примерочная',
+    orbit: 'Кольцо орбиты', solar: 'Солнечная корона', nova: 'Сверхновая', frost: 'Ледяной кристалл',
+    captain: 'Звёздный капитан', explorer: 'Исследователь Луны', aurora: 'Северное сияние', sunset: 'Сияние заката',
+    comet: 'Кот Комета', luna: 'Зайка Луна'
+  },
+  ar: {
+    shop: 'متجر سبارك', games: 'الألعاب', coins: 'عملات سبارك', inventory: 'مجموعتي', store: 'المتجر',
+    hero: 'مجموعة الفضاء', subtitle: 'العب الألعاب المصغّرة لتكسب عملات سبارك.',
+    demo: 'هذه العناصر للمعاينة فقط. لن تغيّر ملفك الشخصي حاليًا.',
+    all: 'الكل', frames: 'إطارات', names: 'تأثيرات الاسم', titles: 'ألقاب', themes: 'سمات', pets: 'حيوانات أليفة',
+    common: 'شائع', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري',
+    preview: 'معاينة', owned: 'في مجموعتي', selected: 'محدّد', select: 'تجربة', remove: 'إزالة', buy: 'فتح',
+    close: 'إغلاق', cancel: 'إلغاء', confirm: 'تأكيد', after: 'الرصيد بعد الشراء',
+    need: 'العملات التي تنقصك — {n}', added: 'تمت الإضافة إلى مجموعتك!', empty: 'مجموعتك فارغة حاليًا',
+    browse: 'تصفّح المتجر', parents: 'للأهل',
+    money: 'الشراء بمال حقيقي غير متاح. لا حاجة إلى دفع أي مبلغ.',
+    earn: 'كيف تكسب العملات؟', rules: 'اجتز المرحلة الأولى لتكسب عملتين، والثانية لتكسب 4 عملات، والثالثة لتكسب 6 عملات. يمكنك أيضًا كسب العملات في التحديات الكلاسيكية.',
+    saved: 'تُحفظ عملاتك ومجموعتك في حسابك.', error: 'تعذّر الحفظ. حاول مرة أخرى.', reward: 'عملات سبارك التي كسبتها',
+    retry: 'حاول مرة أخرى', tryLabel: 'غرفة القياس',
+    orbit: 'حلقة المدار', solar: 'تاج الشمس', nova: 'المستعر الأعظم', frost: 'بلورة الجليد',
+    captain: 'قائد النجوم', explorer: 'مستكشف القمر', aurora: 'سماء الشفق القطبي', sunset: 'وهج الغروب',
+    comet: 'القطّ مُذنّب', luna: 'الأرنبة لونا'
+  },
+  fr: {
+    shop: 'Boutique Spark', games: 'Jeux', coins: 'Pièces Spark', inventory: 'Ma collection', store: 'Boutique',
+    hero: 'Collection cosmique', subtitle: 'Joue aux mini-jeux pour gagner des pièces Spark.',
+    demo: 'Tu peux essayer les objets en aperçu. Pour le moment, ton profil reste inchangé.',
+    all: 'Tout', frames: 'Cadres', names: 'Effets de nom', titles: 'Titres', themes: 'Thèmes', pets: 'Compagnons',
+    common: 'Commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire',
+    preview: 'Aperçu', owned: 'Acquis', selected: 'Sélectionné', select: 'Essayer', remove: 'Retirer', buy: 'Débloquer',
+    close: 'Fermer', cancel: 'Annuler', confirm: 'Confirmer', after: 'Solde après achat',
+    need: 'Il te manque {n} pièces', added: 'Ajouté à ta collection !', empty: 'Ta collection est encore vide',
+    browse: 'Explorer la boutique', parents: 'Pour les parents',
+    money: 'Les achats en argent réel sont indisponibles. Aucun paiement n’est nécessaire.',
+    earn: 'Comment gagner des pièces ?', rules: 'Gagne 2 pièces en réussissant le niveau 1, 4 au niveau 2 et 6 au niveau 3. Les défis classiques rapportent aussi des pièces.',
+    saved: 'Tes pièces et ta collection sont enregistrées sur ton compte.', error: 'Échec de l’enregistrement. Réessaie.', reward: 'Pièces Spark gagnées',
+    retry: 'Réessayer', tryLabel: 'Cabine d’essayage',
+    orbit: 'Anneau orbital', solar: 'Couronne solaire', nova: 'Supernova', frost: 'Cristal de glace',
+    captain: 'Capitaine des étoiles', explorer: 'Explorateur lunaire', aurora: 'Aurore boréale', sunset: 'Lueur du couchant',
+    comet: 'Comète le chat', luna: 'Luna la lapine'
+  },
+  uk: {
+    shop: 'Крамниця «Іскра»', games: 'Ігри', coins: 'Монети «Іскра»', inventory: 'Моя колекція', store: 'Крамниця',
+    hero: 'Космічна колекція', subtitle: 'Грай у мініігри й заробляй монети «Іскра».',
+    demo: 'Поки що предмети можна лише приміряти. Твій профіль залишиться без змін.',
+    all: 'Усі', frames: 'Рамки', names: 'Ефекти імені', titles: 'Звання', themes: 'Теми', pets: 'Улюбленці',
+    common: 'Звичайний', rare: 'Рідкісний', epic: 'Епічний', legendary: 'Легендарний',
+    preview: 'Перегляд', owned: 'У колекції', selected: 'Вибрано', select: 'Приміряти', remove: 'Зняти', buy: 'Відкрити',
+    close: 'Закрити', cancel: 'Скасувати', confirm: 'Підтвердити', after: 'Баланс після покупки',
+    need: 'Бракує монет — {n}', added: 'Додано до твоєї колекції!', empty: 'Твоя колекція поки що порожня',
+    browse: 'До крамниці', parents: 'Для батьків',
+    money: 'Купівля за справжні гроші недоступна. Платити нічого не потрібно.',
+    earn: 'Як заробити монети', rules: 'Пройди перший етап і отримай 2 монети, другий — 4, а третій — 6. У класичних випробуваннях теж можна заробити монети.',
+    saved: 'Монети й колекція зберігаються у твоєму обліковому записі.', error: 'Не вдалося зберегти. Спробуй ще раз.', reward: 'Зароблено монет «Іскра»',
+    retry: 'Спробувати знову', tryLabel: 'Примірочна',
+    orbit: 'Орбітальне кільце', solar: 'Сонячна корона', nova: 'Наднова', frost: 'Крижаний кристал',
+    captain: 'Зоряний капітан', explorer: 'Дослідник Місяця', aurora: 'Північне сяйво', sunset: 'Сяйво заходу',
+    comet: 'Кіт Комета', luna: 'Зайка Луна'
+  }
+};
+
+// Play-only currency for cosmetic previews. Never use this client-writable
+// balance for payments, purchased credit, or anything with real-world value.
+const SparkShop = (() => {
+  const root=document.getElementById('minigameScreen');
+  const categories=['frames','names','titles','themes','pets'];
+  const prices={common:2,rare:6,epic:10,legendary:16};
+  const catalog=[
+    ['comet','pets','epic'],['orbit','frames','common'],['sunset','themes','rare'],
+    ['nova','names','legendary'],['captain','titles','rare'],['solar','frames','legendary'],
+    ['luna','pets','rare'],['frost','names','common'],['explorer','titles','common'],['aurora','themes','epic']
+  ].map(([id,category,rarity])=>({id,category,rarity,cost:prices[rarity]}));
+  const itemFor=id=>catalog.find(item=>item.id===id);
+  const word=k=>(shopCopy[activeLanguage]||shopCopy.en)[k];
+  function wallet(raw) {
+    const balance=Number.isSafeInteger(raw?.balance)&&raw.balance>=0 ? raw.balance : 0;
+    const owned=catalog.filter(i=>Array.isArray(raw?.owned)&&raw.owned.includes(i.id)).map(i=>i.id);
+    const selected=owned.filter(id=>raw?.selected?.[itemFor(id).category]===id);
+    return {balance,owned,selected:Object.fromEntries(selected.map(id=>[itemFor(id).category,id]))};
+  }
+  // Executed against the latest account data each time a transaction retries.
+  function apply(raw,op) {
+    const next=wallet(raw);
+    if(op.type==='earn' && [1,2,4,6].includes(op.amount)) {
+      next.balance=Math.min(Number.MAX_SAFE_INTEGER,next.balance+op.amount);
+    } else {
+      const item=itemFor(op.id);
+      if(!item)return next;
+      const {id,cost,category}=item;
+      if(op.type==='unlock' && !next.owned.includes(id) && next.balance>=cost) {
+        next.balance-=cost;
+        next.owned.push(id);
+      } else if(op.type==='select' && next.owned.includes(id)) {
+        next.selected[category]=id;
+      } else if(op.type==='remove' && next.selected[category]===id) {
+        delete next.selected[category];
+      }
+    }
+    return next;
+  }
+  let account,tab='store',filter='all',noticeTimer;
+  const state=()=>account?.data || wallet();
+  const current=a=>a && a===account && a.uid===window._fbUser?.uid;
+  function clear(){
+    account=null;
+    document.querySelector('.ss-toast')?.remove();
+    root.querySelector('.ss-modal')?.close();
+    if(root.querySelector('.ss-shop'))root.replaceChildren();
+  }
+  function restore(uid,raw,commit){
+    if(window._fbUser?.uid!==uid)return;
+    account={uid,data:wallet(raw),commit,queue:Promise.resolve()};
+  }
+  function change(op){
+    const a=account;
+    if(!current(a))return Promise.resolve(false);
+    a.queue=a.queue.then(async()=>{
+      if(!current(a))return false;
+      try {
+        const data=await a.commit(raw=>apply(raw,op));
+        if(!current(a)||!data)return false;
+        a.data=wallet(data);
+        root.querySelectorAll('[data-ss-balance]').forEach(b=>b.textContent=a.data.balance);
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    return a.queue;
+  }
+  function notice(html){
+    let el=document.querySelector('.ss-toast');
+    if(!el){
+      el=document.createElement('div');
+      el.className='ss-toast';
+      el.setAttribute('role','status');
+      el.setAttribute('data-no-translate','');
+      document.body.append(el);
+    }
+    el.innerHTML=html;
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>el.remove(),3000);
+  }
+  const coins=n=>`<span class="ss-cost" dir="ltr">${SparkArt.coin}<bdi>${n}</bdi></span>`;
+  const balance=()=>`<span class="ss-balance" title="${word('coins')}">${coins(`<span data-ss-balance>${state().balance}</span>`)}<span>${word('coins')}</span></span>`;
+  async function earn(amount,inline=false) {
+    const a=account;
+    const ok=await change({type:'earn',amount});
+    if(a!==account)return;
+    if(inline)return ok;
+    if(ok)notice(`${coins('+'+amount)} ${word('coins')}`);
+    else notice(word('error'));
+    return ok;
+  }
+  function result(amount,status){
+    if(status==='failed')return `<span>${word('error')}</span><button data-action="retry-coins">${word('retry')}</button>`;
+    if(status==='saving')return `<span>${SparkArt.coin} …</span>`;
+    return `<button data-shop="open" class="ss-payout">${coins('+'+amount)} ${word('coins')} <i class="ss-arrow"></i></button>`;
+  }
+  function banner() {
+    return `<button type="button" class="ss-banner ss-space" data-shop="open" data-no-translate>
+      ${SparkArt.chest()}<span class="ss-pitch"><strong>${word('shop')}</strong><small>${word('subtitle')}</small></span>
+      ${balance()}<span class="ss-arrow" aria-hidden="true"></span></button>`;
+  }
+  function person(){
+    const name=document.createElement('bdi');
+    name.textContent=window._displayName||window._username||'Spark';
+    return name.outerHTML;
+  }
+  function drawing(id){
+    const item=itemFor(id);
+    const text=item.category==='names'?person():item.category==='titles'?word(id):'';
+    return `<span class="ss-picture" data-art="${id}">${SparkArt.picture(id)}${text?`<strong>${text}</strong>`:''}</span>`;
+  }
+  function rarity(item){
+    return `<span class="ss-rarity" data-tier="${item.rarity}">${word(item.rarity)}</span>`;
+  }
+  function card(item) {
+    const {id,category,cost}=item;
+    const status=state().selected[category]===id?'selected':state().owned.includes(id)?'owned':'';
+    return `<button type="button" class="ss-card" data-shop="preview" data-id="${id}">
+      <span class="ss-stage" data-art="${id}">${drawing(id)}</span>
+      <span class="ss-caption">${rarity(item)}<strong>${word(id)}</strong>
+        <span class="ss-meta">${status?`<b class="ss-owned">✓ ${word(status)}</b>`:coins(cost)}
+        <span class="ss-see">${word('preview')}<i class="ss-arrow"></i></span></span>
+      </span></button>`;
+  }
+  function fittingRoom() {
+    const s=state().selected;
+    return `<section class="ss-fitting" data-art="${s.themes||'orbit'}">
+      ${s.themes?drawing(s.themes):''}
+      ${s.frames?drawing(s.frames):''}
+      <span class="ss-person" data-art="${s.names||''}">${person()}${s.titles?`<small>${word(s.titles)}</small>`:''}</span>
+      ${s.pets?drawing(s.pets):''}
+    </section>`;
+  }
+  function control(action,key,chosen){
+    return `<button type="button" data-shop="${action}" data-id="${key}" aria-pressed="${chosen}">${word(key)}</button>`;
+  }
+  function contents() {
+    const mine=tab==='inventory';
+    const list=mine?catalog.filter(i=>state().owned.includes(i.id)):catalog.filter(i=>filter==='all'||i.category===filter);
+    return `<nav class="ss-tabs" aria-label="${word('shop')}">
+      ${['store','inventory'].map(k=>control('tab',k,tab===k)).join('')}
+    </nav>
+    ${mine?(list.length?`<h2>${word('tryLabel')}</h2>${fittingRoom()}`:
+      `<div class="ss-empty">${SparkArt.chest()}<h2>${word('empty')}</h2><button data-shop="tab" data-id="store">${word('browse')}</button></div>`):
+      `<div class="ss-filters">${['all',...categories].map(k=>control('filter',k,filter===k)).join('')}</div>`}
+    <div class="ss-grid">${list.map(card).join('')}</div>`;
+  }
+  function render(){
+    root.innerHTML=`<section data-no-translate class="ss-shop">
+      <div class="ss-top"><button data-shop="back"><i class="ss-arrow"></i> ${word('games')}</button>
+        <button data-shop="info" aria-label="${word('earn')}">${balance()}<span aria-hidden="true">ⓘ</span></button></div>
+      <div class="ss-hero ss-space">
+        <div><span>✦ ${word('hero')}</span><h1 tabindex="-1">${word('shop')}</h1><p>${word('subtitle')}</p></div>
+        ${SparkArt.chest()}
+      </div>
+      <p class="ss-demo">${word('demo')}</p>
+      <div class="ss-contents">${contents()}</div>
+      <div class="ss-info">
+        <details><summary>${SparkArt.coin} ${word('earn')}</summary><p>${word('rules')} ${word('saved')}</p></details>
+        <details><summary>${word('parents')}</summary><p>${word('money')}</p>
+          <button class="ss-demo-pack" type="button" disabled>${SparkArt.coin} ${word('coins')} · ${word('preview')}</button>
+        </details>
+      </div>
+      <dialog class="ss-modal" aria-labelledby="ss-title"></dialog>
+    </section>`;
+  }
+  function open(){
+    tab='store';filter='all';
+    render();
+    root.querySelector('h1').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function preview(item,confirm=false){
+    const dialog=root.querySelector('.ss-modal');
+    const {category,id,cost}=item;
+    const {owned,selected,balance}=state();
+    const have=owned.includes(id);
+    const action=have?(selected[category]===id?'remove':'select'):confirm?'confirm':'buy';
+    const short=!have&&balance<cost;
+    dialog.innerHTML=`<button type="button" class="ss-close" data-shop="close" aria-label="${word('close')}">×</button>
+      <div class="ss-stage" data-art="${id}">${drawing(id)}</div>
+      <div class="ss-description">
+        <div>${rarity(item)} · ${word(category)}</div>
+        <h2 id="ss-title">${word(id)}</h2><p>${word('demo')}</p>
+        ${have?'':`<p class="ss-price">${short?word('need').replace('{n}',cost-balance):confirm?word('after'):word('coins')}
+          ${coins(confirm?balance-cost:short?cost:balance)}</p>`}
+        <div class="ss-actions">
+          ${confirm?`<button data-shop="close">${word('cancel')}</button>`:''}
+          ${short?`<button class="ss-main" data-shop="back">${word('games')}</button>`:
+            `<button class="ss-main" data-shop="${action}" data-id="${id}">${word(action)} ${have?'':coins(cost)}</button>`}
+        </div>
+        <p role="alert"></p>
+      </div>`;
+    if(!dialog.open)dialog.showModal();
+    dialog.querySelector('button').focus({preventScroll:true});
+  }
+  function refresh(){
+    root.querySelector('.ss-contents').innerHTML=contents();
+  }
+  root.addEventListener('click',async event=>{
+    const btn=event.target.closest('button[data-shop]');
+    const dialog=root.querySelector('.ss-modal');
+    if(event.target===dialog){dialog.close();return}
+    if(!btn||btn.disabled)return;
+    const {shop,id}=btn.dataset;
+    const item=itemFor(id);
+    switch(shop){
+      case 'back':dialog.close();window.openMinigames();root.querySelector('.ss-banner')?.focus({preventScroll:true});break;
+      case 'open':open();break;
+      case 'info':{
+        const info=root.querySelector('.ss-info details');
+        info.open=true;
+        info.querySelector('summary').focus();
+        info.scrollIntoView({block:'center'});
+        break;
+      }
+      case 'tab':case 'filter':
+        if(shop==='tab'){tab=id;filter='all'}else filter=id;
+        refresh();
+        root.querySelector(`[data-shop="${shop}"][aria-pressed=true]`).focus({preventScroll:true});
+        break;
+      case 'close':dialog.close();break;
+      case 'preview':case 'buy':if(item)preview(item,shop==='buy');break;
+      case 'confirm':case 'select':case 'remove':{
+        if(!item)return;
+        btn.disabled=true;
+        btn.setAttribute('aria-busy','true');
+        const a=account;
+        const ok=await change({type:shop==='confirm'?'unlock':shop,id});
+        if(a!==account||!dialog.isConnected)return;
+        if(!ok){
+          btn.disabled=false;
+          btn.removeAttribute('aria-busy');
+          dialog.querySelector('[role=alert]').textContent=word('error');
+          return;
+        }
+        refresh();
+        if(!btn.isConnected)return;
+        if(!state().owned.includes(id)){
+          if(dialog.open)preview(item);
+          return;
+        }
+        dialog.close();
+        if(shop==='confirm')notice('✦ '+word('added'));
+        root.querySelector(`.ss-card[data-id="${id}"]`)?.focus({preventScroll:true});
+      }
+    }
+  });
+  document.addEventListener('brainspark-language-change',()=>{
+    if(root.classList.contains('on')&&root.querySelector('.ss-shop'))render();
+  });
+  return {restore,clear,banner,earn,open,result};
+})();

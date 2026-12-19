@@ -82,7 +82,11 @@ function createArcadePuzzle(mode) {
       const form = event.currentTarget;
       const value = form.querySelector('input').value;
       if (form.hasAttribute('data-code')) {
-        if (value === digits.join('')) { unlocked=true; render(); }
+        if (value === digits.join('')) {
+          unlocked=true;
+          SparkShop.earn(2);
+          render();
+        }
         else screen.querySelector('output').textContent='לא נכון, נסה שוב';
         return;
       }
@@ -99,6 +103,7 @@ function createArcadePuzzle(mode) {
     }
     if (!trail) digits.push(String(Math.trunc(Math.abs(question.answer)) % 10));
     round++;
+    if (trail && round === rounds) SparkShop.earn(2);
     message=round===rounds?'':'נכון!';
     if (round<rounds) startRound();
     render();

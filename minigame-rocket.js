@@ -330,6 +330,8 @@ window.RocketGame = (function () {
       if(ctx==='asteroid'){st.hp--;window.showToast&&window.showToast('💥 אסטרואיד פגע!');if(st.hp<=0){st.phase='gameover';}else{st.phase='cockpit';}}
       if(ctx==='boss')    {st.hp--;window.showToast&&window.showToast('👾 הבוס פגע בך!');if(st.hp<=0){st.phase='gameover';}else{st.activeQ=makeQ('hard');render();return;}}
     }
+    if(st.phase==='win') SparkShop.earn(2);
+    else if(st.phase==='gameover') SparkShop.earn(1);
     render();
   }
 

@@ -214,6 +214,7 @@ window.FishingGame = (function () {
   }
 
   function submitAns() {
+    if (state.phase !== 'question') return;
     clearFishTimer();
     const inp = document.getElementById('fishAns');
     if (!inp) return;
@@ -224,6 +225,7 @@ window.FishingGame = (function () {
       const entry = { ...f, caughtAt: Date.now(), nickname: f.name };
       state.aquarium.push(entry);
       state.totalPts += f.pts;
+      SparkShop.earn(2);
       if (window.addPts) window.addPts(f.pts);
       if (window.showPtsPop) window.showPtsPop(f.pts);
       if (window.spawnConf && f.rarity === 'legendary') window.spawnConf(40);

@@ -72,7 +72,18 @@
     b.disabled=!grade();
     b.innerHTML=`<span class="spark-pad" aria-hidden="true">🎮</span><strong>${t('arcade')}</strong><bdi dir="ltr">⭐ ${score()} / 24</bdi>`;
   }
-  let id,stage,board,hint,message,won;
+  let id,stage,board,hint,message,won,payout;
+  async function awardStage(){
+    const round=board;
+    payout='saving';
+    const result=screen.querySelector('.ss-result');
+    if(result)result.innerHTML=SparkShop.result(2*(stage+1),payout);
+    const saved=await SparkShop.earn(2*(stage+1),true);
+    if(round!==board||!won)return;
+    payout=saved?'saved':'failed';
+    const current=screen.querySelector('.ss-result');
+    if(current)current.innerHTML=SparkShop.result(2*(stage+1),payout);
+  }
   function hub(){
     if(!grade())return;
     stopDrag();
@@ -84,6 +95,7 @@
     screen.innerHTML=`<section class="spark spark-hub" data-no-translate>
       <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / 24</bdi></h1><p>${gradeLabel()} · ${t('pick')}</p></div>
       <button data-action="home">${t('home')}</button></header>
+      ${SparkShop.banner()}
       <div class="spark-grid">${ids.map(key=>`<button data-game="${key}">
         ${art(key)}<strong>${t(key)}</strong><span class="spark-desc">${instruction(key)}</span>
         <span class="spark-foot">${medal(stars(key))}<span class="stickers" aria-hidden="true">${earned(key)}</span><span class="spark-play" aria-hidden="true">▶</span></span></button>`).join('')}</div></section>`;
@@ -275,7 +287,9 @@
         ${art(id,board)}${progress()}
         ${won?`<div class="spark-won"><div aria-label="${t('prize')}">${prizes[id][stage]}</div><h2>${t(stage===2?'complete':'good')}</h2>
           <div dir="ltr" class="spark-recap">${board.x?`<b>x = ${mathNumber(board.x)}</b>`:''}${recap(board).map(line=>`<b>${line}</b>`).join('')}</div>
-          ${medal(stage+1)}<button data-action="next">${t(stage===2?'replay':'next')}</button></div>`:
+          ${medal(stage+1)}
+          <span role="status" class="ss-result">${SparkShop.result(2*(stage+1),payout)}</span>
+          <button data-action="next">${t(stage===2?'replay':'next')}</button></div>`:
         `<div class="spark-task"><b>${gradeLabel()} · ${t('stage')} <bdi dir="ltr">${stage+1} / 3</bdi> · ${prizes[id][stage]}</b><p>${instruction(id)}</p></div>
         <div dir="ltr" class="spark-board">${views[id](board)}</div>
         <output role="status" class="${message==='good'?'positive':''}">${message?t(message):hint!==null?'💡 '+t('hint'):''}</output>
@@ -304,6 +318,7 @@
     message=(id==='trail'?board.check():board.play(i))||'';
     if(message==='win'){
       won=true;
+      awardStage();
       try{localStorage.setItem(storageKey()+'.'+id,Math.max(stage+1,stars(id)))}catch{}
       homeTile();
     }
@@ -330,6 +345,7 @@
     if(data.move!==undefined)return move(Number(data.move));
     switch(data.action){
       case 'check':move();break;
+      case 'retry-coins':if(won && payout==='failed')awardStage();break;
       case 'home':show('home');break;
       case 'hub':hub();break;
       case 'next':start(id,(stage+1)%3);break;

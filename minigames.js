@@ -65,6 +65,7 @@ window.HanukkahGame = {
           return;
         }
         lit++;
+        if (lit === 8) SparkShop.earn(2);
         render();
         screen.querySelector('input,[data-replay]')?.focus({preventScroll:true});
       };
