@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=148";
+import "./family.js?v=149";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -134,6 +134,7 @@ let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
   DailyStreak.clear();
+  SparkShop.clear();
   qs.isDaily=false;
   qs.dailyResult=null;
   resetInbox(null);
@@ -221,6 +222,16 @@ window.fbLoad = async function(uid) {
           const merged = DailyStreak.merge(cloud, local);
           if (merged !== cloud) tx.update(snap.ref, 'st.dailyRun', merged);
           return merged;
+        })
+      );
+      // Keep demo coin changes separate from debounced practice saves.
+      SparkShop.restore(uid, d.sparkWallet, apply =>
+        runTransaction(db, async tx => {
+          const latest = await tx.get(snap.ref);
+          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          const next = apply(latest.data().sparkWallet);
+          tx.update(snap.ref, 'sparkWallet', next);
+          return next;
         })
       );
       if (d.cfg) Object.assign(cfg, d.cfg);

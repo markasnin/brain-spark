@@ -167,7 +167,13 @@ window.DungeonGame = (function () {
   function clearTimer(){if(st.qTimer){clearInterval(st.qTimer);st.qTimer=null;}}
 
   function heroHit(){st.heroHp--;log('💥 המפלצת פגעה! HP:'+st.heroHp);if(st.heroHp<=0){st.phase='gameover';render();return;}st.activeQ=makeQ(st.monster.diff);render();}
-  function monsterHit(){st.monsterHp--;st.streak++;log('&#x2694;&#xFE0F; פגעת ב'+st.monster.name+'! HP:'+st.monsterHp);if(st.monsterHp<=0){clearTimer();const gold=st.monster.gold+(st.streak>=3?5:0);st.gold+=gold;st.xp+=st.monster.xp;if(window.addPts)window.addPts(gold);if(Math.random()<.25){st.inventory.push('potion');window.showToast&&window.showToast('&#x1F9EA; מצאת כוס מרפא! (+&#x2764;&#xFE0F;)');}window.showToast&&window.showToast('🎉 ניצחת! +'+gold+'&#x1FA99;');st.room++;mgSave({room:st.room,gold:st.gold,xp:st.xp,heroHp:st.heroHp,inventory:st.inventory});if(st.room>=8)st.phase='victory';else st.phase='map';st.streak=0;render();}else{st.activeQ=makeQ(st.monster.diff);render();}}
+  function completeRoom(){
+    st.room++;
+    mgSave({room:st.room,gold:st.gold,xp:st.xp,heroHp:st.heroHp,inventory:st.inventory});
+    st.phase=st.room>=8?'victory':'map';
+    if(st.phase==='victory') SparkShop.earn(2);
+  }
+  function monsterHit(){st.monsterHp--;st.streak++;log('&#x2694;&#xFE0F; פגעת ב'+st.monster.name+'! HP:'+st.monsterHp);if(st.monsterHp<=0){clearTimer();const gold=st.monster.gold+(st.streak>=3?5:0);st.gold+=gold;st.xp+=st.monster.xp;if(window.addPts)window.addPts(gold);if(Math.random()<.25){st.inventory.push('potion');window.showToast&&window.showToast('&#x1F9EA; מצאת כוס מרפא! (+&#x2764;&#xFE0F;)');}window.showToast&&window.showToast('🎉 ניצחת! +'+gold+'&#x1FA99;');completeRoom();st.streak=0;render();}else{st.activeQ=makeQ(st.monster.diff);render();}}
   function log(msg){st.log.push(msg);if(st.log.length>10)st.log.shift();}
 
   function enterRoom(type){
@@ -176,12 +182,16 @@ window.DungeonGame = (function () {
     render();
   }
 
-  function submitAns(){clearTimer();const inp=document.getElementById('dungAns');if(!inp)return;const ua=numericAnswer(inp.value);if(isNaN(ua)){startTimer();return;}if(ua===st.activeQ.answer)monsterHit();else heroHit();}
-  function submitTreasure(){const inp=document.getElementById('treasAns');if(!inp)return;const ua=numericAnswer(inp.value);if(isNaN(ua))return;if(ua===st.activeQ.answer){const gold=_rnd(5,20+st.room*4);st.gold+=gold;if(Math.random()<.3)st.inventory.push('potion');window.addPts&&window.addPts(gold);window.showToast&&window.showToast('&#x1F381; מצאת '+gold+'&#x1FA99;!');st.room++;if(st.room>=8)st.phase='victory';else st.phase='map';}else{window.showToast&&window.showToast('🔒 שגוי — הארגז נשאר נעול!');st.phase='map';}render();}
+  function submitAns(){clearTimer();const inp=document.getElementById('dungAns');if(!inp)return;const ua=numericAnswer(inp.value);if(isNaN(ua)){startTimer();return;}if(ua===st.activeQ.answer)monsterHit();else{
+      heroHit();
+      if(st.phase==='gameover') SparkShop.earn(1);
+    }
+  }
+  function submitTreasure(){const inp=document.getElementById('treasAns');if(!inp)return;const ua=numericAnswer(inp.value);if(isNaN(ua))return;if(ua===st.activeQ.answer){const gold=_rnd(5,20+st.room*4);st.gold+=gold;if(Math.random()<.3)st.inventory.push('potion');window.addPts&&window.addPts(gold);window.showToast&&window.showToast('&#x1F381; מצאת '+gold+'&#x1FA99;!');completeRoom();}else{window.showToast&&window.showToast('🔒 שגוי — הארגז נשאר נעול!');st.phase='map';}render();}
   function usePotion(){const idx=st.inventory.indexOf('potion');if(idx<0)return;st.inventory.splice(idx,1);st.heroHp=Math.min(HERO_MAX_HP,st.heroHp+1);window.showToast&&window.showToast('&#x1F9EA; +1 &#x2764;&#xFE0F;');render();}
   function restart(){clearTimer();st={phase:'map',room:0,heroHp:HERO_MAX_HP,gold:0,xp:0,heroLv:1,monster:null,monsterHp:0,activeQ:null,qTimer:null,qTimeLeft:0,streak:0,inventory:[],log:[]};render();}
   function exit(toArcade=false){clearTimer();if(toArcade) window.openMinigames(); else window.show('home');}
-  function open(){const wrap=document.getElementById('minigameScreen');if(!wrap)return;wrap.innerHTML=`<div id="dungeonWrap" class="arcade-stage"></div>`;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));wrap.classList.add('on');const saved=mgLoad();if(saved&&saved.room>0){st.phase='map';st.activeQ=null;st.room=saved.room||0;st.gold=saved.gold||0;st.xp=saved.xp||0;st.heroHp=saved.heroHp||5;st.inventory=saved.inventory||[];}else{restart();return;}render();}
+  function open(){const wrap=document.getElementById('minigameScreen');if(!wrap)return;wrap.innerHTML=`<div id="dungeonWrap" class="arcade-stage"></div>`;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));wrap.classList.add('on');const saved=mgLoad();if(saved&&saved.room>0&&saved.room<8){st.phase='map';st.activeQ=null;st.room=saved.room||0;st.gold=saved.gold||0;st.xp=saved.xp||0;st.heroHp=saved.heroHp||5;st.inventory=saved.inventory||[];}else{restart();return;}render();}
 
   return {open,enterRoom,submitAns,submitTreasure,usePotion,restart,exit};
 })();

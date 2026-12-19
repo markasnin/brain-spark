@@ -184,7 +184,12 @@ window.BuilderGame = (function () {
         window.showToast && window.showToast('&#x1F9F1; +' + gained + ' \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
       }
       mgSave({ score: st.score, resources: st.resources, turn: st.turn, population: st.population, grid: st.grid.map(r=>r.map(c=>c?{name:c.name,emoji:c.emoji,color:c.color}:null)) });
-      if (st.turn >= st.maxTurns) { st.phase = 'win'; render(); return; }
+      if (st.turn >= st.maxTurns) {
+        st.phase = 'win';
+        SparkShop.earn(2);
+        render();
+        return;
+      }
       st.phase = 'city';
     } else {
       st.streak = 0; inp.value = ''; inp.style.borderColor = '#ff9397';
@@ -221,7 +226,7 @@ window.BuilderGame = (function () {
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     wrap.classList.add('on');
     const _sv = mgLoad();
-    if (_sv && _sv.turn > 0) {
+    if (_sv && _sv.turn > 0 && _sv.turn < st.maxTurns) {
       st.phase="city"; st.activeQ=null; st.selectedBuilding=null;
       st.score=_sv.score||0; st.resources=_sv.resources||20; st.turn=_sv.turn||0; st.population=_sv.population||0;
       if(_sv.grid) st.grid=_sv.grid.map(r=>r.map(c=>c||null));

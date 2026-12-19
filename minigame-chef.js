@@ -167,7 +167,7 @@ window.ChefGame = (function () {
       c.patienceLeft--;
       if (c.patienceLeft <= 0) {
         clearInterval(timer);
-        st.customers = st.customers.filter(x=>x.id!==cid);
+        st.customers = st.customers.filter(x=>x!==entry);
         st.failed++;
         if(window.showToast) window.showToast('\u05d4\u05dc\u05e7\u05d5\u05d7 \u05e2\u05d6\u05d1! \u05d0\u05d9\u05df \u05d6\u05de\u05df \u05dc\u05d4\u05d9\u05d5\u05ea \u05d0\u05d9\u05d8\u05d9\u05d9\u05dd!');
         if(st.phase==='bakery') render();
@@ -199,6 +199,7 @@ window.ChefGame = (function () {
       st.customers = st.customers.filter(x=>x.id!==c.id);
       const earn = c.tip + Math.ceil(c.patienceLeft / 3);
       st.coins += earn; st.served++;
+      SparkShop.earn(2);
       if(window.addPts) window.addPts(earn);
       if(window.showToast) window.showToast(c.emoji + ' \u05e9\u05d5\u05dc\u05dd! +' + earn + '&#x1FA99;');
       if(st.served >= 10) { endDay(); return; }
