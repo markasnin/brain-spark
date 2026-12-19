@@ -1004,8 +1004,9 @@ html[dir="rtl"] .arcade-play > span { display:inline-block; transform:scaleX(-1)
 .skill-mixed:hover {background:#245360;}
 .skill-mixed[hidden] {display:none;}
 @media(max-width:520px) {
-  #diff-scr {padding-inline:12px;}
-  .skill-header {gap:.6rem;}
+  .skill-picker .skill-header {flex-wrap:wrap}
+  .skill-header > div {flex:1 1 10.5rem;min-width:0;overflow-wrap:anywhere}
+  .skill-header .back {padding-inline:16px;min-height:44px}
 }
 
 .triangle-answer .ans-eq { order:-1; white-space:nowrap; direction:ltr; }
@@ -1978,26 +1979,31 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
 .feedback-file button {width:34px;flex:none;padding:4px}
 
 @media(max-width:700px) {
-  #home .home-layout {grid-template-areas:"profile" "practice"}
+  :root {
+    --phone-edge:clamp(14px,4.6vw,22px);
+    --section-gap:clamp(22px,6vw,26px);
+    --item-gap:1rem;
+  }
+  .scr,#home,#settings-scr,#familyScreen {padding-inline:var(--phone-edge)}
+  .app-header {width:calc(100% - 2 * var(--phone-edge));padding-block:14px}
+  .app-header .header-actions {gap:8px}
+  .app-header #appearanceToggle {width:44px;padding-inline:0}
+  #home .home-layout {grid-template-areas:"profile" "practice";gap:26px}
   #home .home-sidebar {display:contents}
-  #home #hcr {grid-area:profile;gap:16px}
+  #home #hcr {grid-area:profile;gap:var(--section-gap)}
   #home #desktopGuideSlot:empty {display:none}
   #home #familyBanner .family-button {flex-direction:row}
   #home #homeLbCard {
-    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-    gap:8px 10px;padding:12px 14px;
+    display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px;
   }
-  #home #homeLbCard .lb-title {margin:0;line-height:1.2}
-  #home #homeLbCard > button {
-    grid-column:2;grid-row:1;width:auto!important;max-width:100%;
-    margin:0!important;padding:4px 9px!important;min-height:36px;
-  }
-  #home #homeLbList {grid-column:1/-1;grid-row:2;min-width:0}
-  #home #homeLbList .lb-row {padding:4px 7px!important;margin:0;gap:6px}
-  #home #homeLbList .lb-row + .lb-row {margin-block-start:3px}
+  #home #homeLbCard .lb-title {margin:0;line-height:1.35}
+  #home #homeLbList {display:grid;min-width:0;gap:7px}
+  #home #homeLbList .lb-row {min-height:38px;padding:6px 9px!important;margin:0;gap:8px}
+  #home #homeLbList .lb-rank {min-width:1.25rem}
+  #home #homeLbList .lb-row > :nth-child(2) {min-width:0;overflow-wrap:anywhere}
   #home #hcr .pcard {
     display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-    gap:8px 14px;padding:16px 18px;margin:0;
+    gap:10px 16px;padding:18px clamp(16px,5vw,22px);margin:0;
   }
   #home #hcr .pname {min-width:0;margin:0;font-size:1.2rem;line-height:1.35;overflow-wrap:anywhere}
   #home #hcr :is(.nickname-badge,.special-badge,#streakBadge,#specialScoreLbl),
@@ -2029,14 +2035,14 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
 
 .mobile-home-nav, .language-code, #mobileHomeDrawer:not([open]) {display:none}
 @media(max-width:700px) {
-  body:has(#home.on) .app-header {gap:6px;justify-content:flex-start}
+  body:has(#home.on) .app-header {gap:8px;justify-content:flex-start}
   body:has(#home.on) .mobile-home-nav {display:grid;place-items:center;order:-1}
   html[dir=rtl] body:has(#home.on) .mobile-home-nav {order:2}
   html[dir=rtl] body:has(#home.on) .header-actions {margin-left:auto}
   html[dir=ltr] body:has(#home.on) .app-brand {order:2;margin-left:auto}
   body:has(#home.on) .app-logout, #home .home-tools .sidebar-links, #home #homeLbCard > button {display:none}
   #appLanguage .language-current {display:none}
-  .app-header .app-brand {font-size:clamp(1.12rem, 5vw, 1.5rem)}
+  .app-header .app-brand {font-size:clamp(1rem,5vw,1.5rem)}
   .app-header :is(.language-trigger,#appearanceToggle,.mobile-home-nav) {box-sizing:border-box;height:44px;min-height:44px}
   .language-code {display:inline;font-weight:650}
   .mobile-home-nav, .drawer-close {
@@ -2052,37 +2058,46 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
     --drawer-away:-101%;transform:translateX(var(--drawer-away));
   }
   html[dir=rtl] #mobileHomeDrawer {--drawer-away:101%}
-  #mobileHomeDrawer[open] {display:flex;flex-direction:column;gap:16px;transform:translateX(0)}
+  #mobileHomeDrawer[open] {display:flex;flex-direction:column;gap:24px;transform:translateX(0)}
   #mobileHomeDrawer::backdrop {background:rgb(19 25 42 / .36)}
   body:has(#mobileHomeDrawer[open]) {overflow:hidden}
   .drawer-heading {display:flex;align-items:center;justify-content:space-between}
   .drawer-close {background:var(--example-fill)}
-  #mobileHomeDrawer nav {display:flex;flex:1;flex-direction:column;gap:6px;overflow:auto}
+  #mobileHomeDrawer nav {display:flex;flex:1;flex-direction:column;gap:12px;overflow:auto}
   #mobileHomeDrawer nav button {
-    padding:10px 14px;min-height:44px;border:0;border-radius:10px;
+    padding:12px 16px;min-height:52px;border:0;border-radius:12px;
     background:var(--example-fill);color:var(--reading-ink);text-align:start;font:inherit;cursor:pointer;
   }
-  #mobileHomeDrawer nav button {display:flex;align-items:center;gap:10px}
+  #mobileHomeDrawer nav button {display:flex;align-items:center;gap:14px}
   @media(prefers-reduced-motion:no-preference) {
     #mobileHomeDrawer {transition:transform .24s ease-out, display .24s allow-discrete, overlay .24s allow-discrete}
     @starting-style {#mobileHomeDrawer[open] {transform:translateX(var(--drawer-away))}}
   }
-  #home .mobile-social-row {display:flex;gap:8px;align-items:flex-start}
+  #home .mobile-social-row {display:flex;gap:14px;align-items:center}
   #home .mobile-social-row #homeLbCard {flex:1;min-width:0;align-self:stretch;align-content:center}
-  #home .mobile-social-row #familyBanner {display:grid;gap:4px;width:5rem;flex:none;margin:0}
+  #home .mobile-social-row #familyBanner {display:grid;gap:10px;width:clamp(78px,22vw,94px);flex:none;margin:0}
   #home .mobile-social-row #familyBanner:empty {display:none}
   #home .mobile-social-row #familyBanner button {
-    display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:3px;
-    width:100%;padding:5px;min-height:44px;border-radius:16px;background:var(--example-fill);
+    display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:6px;
+    width:100%;padding:6px;min-height:44px;border-radius:16px;background:var(--example-fill);
     color:var(--reading-ink);border:1px solid var(--reading-line);font:650 .78rem/1.2 Rubik,sans-serif;overflow-wrap:anywhere;
   }
   #home .mobile-social-row #familyBanner button:last-child {order:-1;aspect-ratio:1}
   #home .mobile-social-row #familyBanner button:last-child::before {content:"⌂";font:1.6rem/1 system-ui}
   #home .mobile-social-row #familyBanner button::after {content:none}
-  #home .home-practice {display:flow-root}
-  #home .home-practice h1 {float:inline-start;max-width:calc(100% - 48px)}
-  #home .home-tools {justify-content:flex-end;margin-block:0 8px}
-  #home .daily-banner {clear:both}
+  #home .home-practice {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--section-gap) 12px}
+  #home .home-practice h1 {margin:0;line-height:1.35;overflow-wrap:anywhere}
+  #home .home-tools {justify-content:flex-end;margin:0}
+  #home .home-tools .tour-replay {width:44px;height:44px}
+  #home .home-practice > :is(.daily-banner,#mainGrid) {grid-column:1/-1;margin:0}
+  #home .cg-section {padding:clamp(16px,5vw,22px)}
+  #home .cg-head {margin-block-end:18px}
+  #home .cg-row {gap:18px}
+  #home .cg-section .cg-pill {padding:12px 14px;gap:14px;min-height:66px}
+  #home .cg-picon {width:38px;height:38px;flex-shrink:0}
+  #home .cg-copy {min-width:0;gap:5px;overflow-wrap:anywhere}
+  #home .cg-pname {font-size:1rem;line-height:1.35}
+  #home .cg-description {font-size:.85rem;line-height:1.45}
 }
 
 /* Friends screens use the same paper surfaces and accent inks as the home leaderboard. */
@@ -2157,39 +2172,49 @@ html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(input,select,
 
 /* Phone layouts: reserve full lines for reading and group related actions. */
 @media (max-width:600px) {
-  :root {--section-gap:1.25rem;--item-gap:.75rem}
-  #home .home-practice {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px 10px}
-  #home .home-practice h1 {float:none;max-width:none;margin:0;line-height:1.3}
-  #home .home-tools {margin:0}
-  #home .home-tools .tour-replay {width:44px;height:44px}
-  #home .home-practice > :is(.daily-banner,#mainGrid) {grid-column:1/-1;margin:0}
-  #home .cg-section {padding:18px}
-  #home .cg-head {margin-block-end:16px}
-  #home .cg-row {gap:14px}
-  #home .cg-section .cg-pill {padding:11px 12px;gap:12px;min-height:62px}
-  #home .cg-pname {font-size:1rem;line-height:1.35}
-  #home .cg-description {font-size:.8125rem;line-height:1.45}
-  .skill-filters {gap:8px;margin-block:16px}
-  .skill-list {gap:14px}
-  .skill-row {grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px 12px;padding:16px}
+  .skill-filters {gap:10px;margin-block:20px}
+  .skill-filters button {flex:auto;overflow-wrap:anywhere}
+  .skill-filters:has(> button:nth-child(4)) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .skill-list {gap:18px}
+  .skill-row {grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:14px;padding:clamp(16px,4.8vw,22px)}
   .skill-row > .practice-level {grid-area:1/1/2/-1;justify-self:start}
   .skill-row h2 {grid-area:2/1/3/-1;line-height:1.5}
   .skill-row .skill-start {grid-area:3/1;justify-self:start;max-width:100%;white-space:normal}
   .skill-row details {grid-area:3/2;align-self:center}
   .skill-row details[open] {grid-area:4/1/5/-1}
   .skill-row summary {min-height:44px;box-sizing:border-box;align-content:center}
-  :is(#qCard,.exam-question) {padding:clamp(14px,4vw,22px)}
-  :is(#qCard,.exam-question) .qtxt {line-height:1.55}
-  #qCard .qbtns,.exam-question .qbtns {gap:10px;margin-block:16px 0}
-  :is(#qCard,.exam-question) .qbtn {min-height:46px;padding:10px 14px;flex:1 1 5rem;line-height:1.35}
+  .qhdr {row-gap:9px;margin-block-end:20px}
+  .qhdr > .back {min-height:44px}
+  :is(#qCard,.exam-question) {padding:clamp(14px,4.8vw,22px)}
+  :is(#qCard,.exam-question) .qtxt {line-height:1.6}
+  :is(#qCard,.exam-question) .ans-row {margin-block-end:18px}
+  :is(#qCard,.exam-question) .atts {gap:9px}
+  #qCard .qbtns,.exam-question .qbtns {gap:14px;margin-block:20px 0}
+  :is(#qCard,.exam-question) .qbtn {min-height:50px;padding:11px 14px;flex:1 1 5rem;line-height:1.35}
   #qBtns .bsubmit {flex-basis:100%}
-  #settings-scr .settings-grid {gap:18px}
-  #settings-scr .set-section {padding:16px}
-  #settings-scr .set-title {margin-block-end:12px}
+  #q-scr.on {padding-block-end:24px;min-height:auto}
+  body:has(#q-scr.on) .practice-guide-trigger {
+    display:flex;position:static;width:fit-content;margin:0 auto 28px;
+  }
+  #auth-scr .auth-tab {min-height:46px}
+  #auth-scr .auth-label {margin-block-end:9px}
+  #auth-scr .auth-inp {margin-block-end:18px}
+  #settings-scr .settings-grid {gap:var(--section-gap)}
+  #settings-scr .set-section {padding:clamp(16px,4.8vw,22px)}
+  #settings-scr .set-title {margin-block-end:16px}
+  #settings-scr .settings-input-row {gap:12px}
+  #settings-scr .gender-picker {width:100%;gap:10px}
+  #settings-scr #setGradeGrid {grid-template-columns:repeat(auto-fit,minmax(min(100%,6.75rem),1fr));gap:14px}
+  #settings-scr #setGradeGrid .reg-grade-card {line-height:1.4}
+  #setGradeGrid .rgc-emoji {width:fit-content;margin-inline:auto}
+  #settings-scr .gender-btn {min-width:0;overflow-wrap:anywhere}
   #settings-scr .set-label {line-height:1.45}
   #settings-scr .set-sub {margin-block-start:4px;font-size:.8125rem;line-height:1.45}
   #settings-scr :is(.settings-button,.set-inp,select) {min-height:44px}
-  #familyScreen .family-row {gap:12px;padding:14px}
+  #familyScreen #familyBody {gap:var(--section-gap)}
+  #familyScreen .family-row {gap:16px;padding:16px}
   .family-section p,.study-content p {line-height:1.55}
   #friends-scr .friend-card {flex-wrap:wrap;row-gap:10px}
   #friends-scr .friend-card [data-remove-friend] {min-height:44px}
@@ -2213,7 +2238,7 @@ html[data-appearance=light] :is(#familyScreen,.family-scanner) :is(input,select,
 #familyScreen .parent-views button[aria-pressed=true] {box-shadow:inset 0 -3px currentColor;font-weight:800}
 #familyBody.parent-dashboard [hidden] {display:none}
 @media(max-width:700px){
-  .parent-overview {grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .parent-overview {grid-template-columns:minmax(0,1fr);gap:var(--section-gap)}
   .parent-dashboard .family-heading {gap:.3rem .6rem;padding:1rem}
   .parent-dashboard .family-heading h1 {flex-basis:100%;margin-block:0 .25rem}
   .parent-dashboard .family-person {flex-wrap:wrap;gap:.5rem}
