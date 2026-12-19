@@ -5,16 +5,16 @@ const DailyStreak = (() => {
   const key = day => new Date(day * 86400000).toISOString().slice(0, 10);
   let cacheKey, persist, timer, celebrateOnHome;
   const copy = {
-    he: ['רצף ימים','משימה יומית','ענו על שתי השאלות','המשימה הושלמה!','חזרה למסך הבית','גם תשובות שגויות נחשבות. משימה חדשה בחצות.'],
-    en: ['Day streak','Daily challenge','Answer both questions','Challenge complete!','Back home','Wrong answers count too. A new challenge starts at midnight.'],
-    ru: ['Дней подряд','Задание дня','Ответь на оба вопроса','Задание выполнено!','На главную','Ошибки тоже засчитываются. Новое задание появится в полночь.'],
-    ar: ['أيام متتالية','تحدي اليوم','أجب عن السؤالين','اكتمل التحدي!','العودة للرئيسية','تُحتسب الإجابات الخاطئة أيضًا. يبدأ تحدٍّ جديد عند منتصف الليل.'],
-    fr: ['Jours de suite','Défi du jour','Réponds aux deux questions','Défi terminé !','Accueil','Les réponses fausses comptent aussi. Nouveau défi à minuit.'],
-    uk: ['Днів поспіль','Завдання дня','Дай відповідь на обидва запитання','Завдання виконано!','На головну','Помилки теж зараховуються. Нове завдання з’явиться опівночі.']
+    he: ['רצף ימים','משימה יומית','ענו על שתי השאלות','המשימה הושלמה!','חזרה למסך הבית','גם תשובות שגויות נחשבות. משימה חדשה בחצות.','המשיכו את הרצף!'],
+    en: ['Day streak','Daily challenge','Answer both questions','Challenge complete!','Back home','Wrong answers count too. A new challenge starts at midnight.','Keep your streak going!'],
+    ru: ['Дней подряд','Задание дня','Ответь на оба вопроса','Задание выполнено!','На главную','Ошибки тоже засчитываются. Новое задание появится в полночь.','Продолжи серию!'],
+    ar: ['أيام متتالية','تحدي اليوم','أجب عن السؤالين','اكتمل التحدي!','العودة للرئيسية','تُحتسب الإجابات الخاطئة أيضًا. يبدأ تحدٍّ جديد عند منتصف الليل.','واصل سلسلة الأيام!'],
+    fr: ['Jours de suite','Défi du jour','Réponds aux deux questions','Défi terminé !','Accueil','Les réponses fausses comptent aussi. Nouveau défi à minuit.','Continue ta série !'],
+    uk: ['Днів поспіль','Завдання дня','Дай відповідь на обидва запитання','Завдання виконано!','На головну','Помилки теж зараховуються. Нове завдання з’явиться опівночі.','Продовж серію!']
   };
   function words() {
-    const [label, title, prompt, complete, back, tip] = copy[document.documentElement.lang] || copy.he;
-    return {label, title, prompt, complete, back, tip};
+    const [label, title, prompt, complete, back, tip, reminder] = copy[document.documentElement.lang] || copy.he;
+    return {label, title, prompt, complete, back, tip, reminder};
   }
 
   const iso = date => key(dayNumber(date));
@@ -36,7 +36,7 @@ const DailyStreak = (() => {
   }
   function status(now = new Date()) {
     const gap = run ? between(iso(now), run.lastDay) : Infinity;
-    return {date:run?.lastDay, done:gap <= 0, count:gap <= 1 ? run.count : 0};
+    return {date:run?.lastDay, done:gap <= 0, canContinue:gap === 1, count:gap <= 1 ? run.count : 0};
   }
   function readLocal() {
     if (!cacheKey) return;
@@ -110,13 +110,16 @@ const DailyStreak = (() => {
   function home() {
     const banner = document.getElementById('dailyBanner');
     const now = new Date();
-    const {done, count} = status(now);
-    const {title, prompt, complete, tip} = words();
+    const {done, count, canContinue} = status(now);
+    const {title, prompt, complete, tip, reminder} = words();
     banner.classList.toggle('done', done);
     banner.querySelector('.daily-title').textContent = title;
     banner.querySelector('.daily-icon').textContent = done ? '✅' : '🏆';
-    document.getElementById('dailyDesc').textContent = done ? complete : prompt;
-    banner.title = tip;
+    const description = document.getElementById('dailyDesc');
+    const message = done ? complete : canContinue ? reminder : prompt;
+    description.classList.toggle('streak-reminder', canContinue);
+    if (description.textContent !== message) description.textContent = message;
+    banner.title = canContinue ? prompt + '. ' + tip : tip;
     badge(banner.querySelector('.day-badge'), count, celebrateOnHome === key(dayNumber(now)));
     celebrateOnHome = null;
     clearTimeout(timer);
