@@ -254,6 +254,16 @@
 /* Daily challenge and its earned-day badge */
 #dailyBanner .daily-copy {min-width:0;overflow-wrap:anywhere}
 #dailyBanner .daily-description {line-height:1.35}
+#home #dailyBanner .streak-reminder {
+  display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;
+  font-weight:700;color:#84370f;text-wrap:balance;
+}
+[data-appearance=dark] #home #dailyBanner .streak-reminder {color:#ffda8f}
+.streak-reminder::after {
+  content:"";flex:none;width:7px;height:7px;
+  border-block-start:2px solid;border-inline-end:2px solid;transform:rotate(45deg);
+}
+[dir=rtl] .streak-reminder::after {transform:rotate(-45deg)}
 .day-badge {
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   gap:7px;flex:none;padding:8px 13px;border-radius:16px;
