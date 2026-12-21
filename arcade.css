@@ -332,3 +332,139 @@ html[data-appearance=dark] .day-badge {
   @keyframes day-ignite {0%{transform:scale(.5)}35%{transform:scale(1.28) rotate(-9deg)}62%{transform:rotate(8deg)}100%{transform:none}}
   @keyframes day-spark {0%{opacity:0;transform:scale(.1)}32%{opacity:1}100%{opacity:0;transform:translate(var(--drift,-13px),-22px) scale(1.4) rotate(55deg)}}
 }
+
+/* Arcade journeys and compact, readable game boards. */
+.spark-features {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;margin-bottom:24px}
+.spark-features .spark-quest,.spark .spark-features .ss-banner {
+  display:flex;align-items:center;gap:14px;text-align:start;border-radius:21px;
+  padding:18px 20px;min-height:116px;margin:0;
+}
+.spark .spark-features .ss-banner {padding-inline-start:0;gap:8px}
+.spark-features .ss-chest {width:30%;margin-inline:0}
+.spark-features .ss-pitch small {font-size:.86rem}
+.spark-features .ss-banner .ss-balance {padding:7px 11px}
+.spark-features .ss-balance>span:last-child {display:none}
+.spark-features .spark-quest {
+  background:radial-gradient(ellipse at 105% 125%,#147066 0 36%,transparent 36.4%),
+    radial-gradient(ellipse at 20% 145%,#175a61 0 47%,transparent 47.4%),
+    linear-gradient(125deg,#143f5c,#237c73);
+  box-shadow:inset 0 2px #ffffff25,0 4px #15274540,0 8px 21px #14283d12;
+  border:1px solid #59ab9f;color:white;
+}
+.quest-label {display:grid;gap:5px;flex:1}
+.quest-label strong {font:700 1.65rem/1.12 Fredoka,Rubik,sans-serif}
+.quest-label small {font:500 .89rem/1.4 Rubik,sans-serif;color:#edfff4}
+.quest-go {display:flex;align-items:center;gap:7px;background:#ffda70;color:#342743;border-radius:14px;padding:11px 14px;font-weight:700;box-shadow:0 3px #9c6029}
+.quest-go span {font-size:.7em}
+.quest-go:dir(rtl) span {rotate:180deg}
+.spark-stops {display:flex;gap:16px;align-items:center;justify-content:center;isolation:isolate;position:relative;color:#a2dfd2}
+.spark-stops:before {content:"";position:absolute;width:90%;top:50%;border-top:3px dotted;z-index:-1}
+.spark-stops>span {display:grid;place-items:center;width:42px;aspect-ratio:1;border-radius:50%;background:#f6fafc;border:2px solid #88c4c4;box-shadow:0 3px #16234545;font-size:1.3rem;position:relative}
+.spark-stops>span:nth-child(2) {top:-8px}
+.spark-stops>.here {border:3px solid #ffce52;box-shadow:0 0 0 4px #ffdc702e,0 3px #16234545}
+.spark-stops>.passed {border-color:#6de0af;background:#c5f8dd}
+.spark-stops>.passed:after {content:"✓";position:absolute;right:-4px;bottom:-5px;color:white;border-radius:50%;font-size:.75rem;background:#106750;padding:2px 4px}
+.spark .spark-grid button {gap:6px}
+.spark-grid strong {margin-top:10px;font:700 1.25rem Fredoka,Rubik,sans-serif}
+.spark-grid .spark-foot {padding-top:7px}
+.spark-game .spark-frame {border-radius:24px}
+.spark-game .spark-art {height:clamp(88px,15vh,128px)}
+.spark-game .spark-meter {height:7px}
+.spark-game .spark-meter i {background:linear-gradient(90deg,#42ba9a,#44b5cc)}
+.spark-game .spark-task b {font-size:.86rem}
+.spark-game .spark-task p {text-wrap:balance}
+.spark-game .spark-goal {font-size:1.25em;line-height:1.45;margin-bottom:13px}
+.spark-game .spark-board {font-variant-numeric:tabular-nums}
+.spark-game .spark-board button:enabled:not(.chosen,.trail-check) {border:1px solid var(--reading-line)}
+.spark-game .spark-board .shoal {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.spark-game .shoal[data-size="8"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+.spark-game .shoal[data-size="10"] {grid-template-columns:repeat(5,minmax(0,1fr))}
+.shoal button {display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-width:0;align-content:center}
+.shoal svg {display:block}
+.spark .shoal button:disabled {color:var(--accent);background:var(--rule-fill);border:0}
+.spark-game .castle button:enabled {background:var(--hint-fill);border-color:var(--gold)}
+.spark-game .castle button:disabled:not(.chosen) {border-style:dashed}
+.spark-game .castle .chosen {box-shadow:0 3px #19283930}
+.spark-game .boosts>div {padding:8px 5px;gap:9px;border-radius:14px}
+.boosts .launching {background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.boosts>div>span {font-size:.85rem;color:var(--reading-muted)}
+.spark-game .boosts button:disabled:not(.chosen) {background:color-mix(in srgb,var(--reading-fill) 42%,transparent)}
+.spark-game .dial {display:grid;justify-content:stretch;gap:10px}
+.spark-game .vault-range {width:100%;display:flex;align-items:center;gap:14px;padding:4px 16px;margin:0}
+.spark-game .vault-slider {min-width:0;flex:1;cursor:pointer;accent-color:var(--accent);height:42px}
+.dial small {font-size:.85rem;font-weight:500;color:var(--reading-muted)}
+.guesses:empty {display:none}
+.guesses b {background:var(--reading-fill);border-radius:8px;padding:6px 10px}
+.blueprint {display:flex;justify-content:center;gap:14px;margin-bottom:15px;font-size:1rem;color:var(--accent)}
+.skyline>div {--block:#467897}
+.skyline>div:nth-child(2) {--block:#65529c}
+.skyline>div:nth-child(3) {--block:#307c71}
+.skyline i {background:repeating-linear-gradient(0deg,var(--block) 0 5px,transparent 5px 13px),repeating-linear-gradient(90deg,var(--block) 0 6px,#ffdf95 6px 14px)}
+.skyline .built>div {border-style:solid;border-color:var(--block);overflow:hidden}
+.spark-game .candlestand button:nth-child(even) .wax {background:repeating-linear-gradient(145deg,#9d5bad 0 6px,#eabfee 6px 12px)}
+.spark-game .candlestand button:disabled {background:var(--hint-fill);color:var(--reading-ink);border:0}
+.spark-game .spark-order .needed {box-shadow:0 3px #15274530}
+.spark-game .spark-frame[data-world=chef] .spark-row button {flex:1;max-width:130px}
+.spark-game .spark-tools button {min-width:44px}
+.spark-game .spark-tools button:disabled {color:var(--reading-muted);cursor:default}
+.spark-tools [data-action=sound] {padding:6px}
+.spark-game .spark-won {gap:14px;padding:22px 15px}
+.spark-won .spark-stops {margin-block:8px;color:var(--reading-muted)}
+.spark-game .spark-won details {max-width:100%;font-size:1rem}
+.spark-won summary {cursor:pointer;min-height:44px;font-weight:600;padding:12px;color:var(--reading-muted)}
+.spark-won .spark-recap {font-size:1rem;animation:none}
+.spark-recap b {overflow-wrap:anywhere}
+@media(max-width:1000px) {
+  .spark-features {grid-template-columns:1fr;gap:14px}
+  .spark-features .spark-quest,.spark .spark-features .ss-banner {min-height:88px;padding-block:12px}
+  .spark-features .ss-chest {max-height:72px;margin-inline:-2%;width:27%}
+}
+@media(max-width:700px) {
+  .spark-game .spark-art {height:84px}
+  .spark-game .spark-task {padding:12px 12px 7px}
+  .spark-game .spark-task p {font-size:.96rem}
+  .spark-game .spark-tools {gap:7px;margin:5px 10px 14px;flex-wrap:wrap}
+  .spark-game .spark-tools button {font-size:.86rem;padding:7px 9px}
+  .spark-game .spark-board .boosts {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+  .spark-game .boosts>div {grid-template-rows:auto;grid-template-columns:27px repeat(2,minmax(0,1fr));align-items:center;gap:8px;padding:4px 6px}
+  .spark-game .boosts button {font-size:.98rem;min-height:44px}
+  .spark-game .boosts button:disabled {min-height:33px}
+  .spark-game .spark-board .shoal {gap:7px}
+  .spark-game .shoal[data-size="10"],.spark-game .shoal[data-size="8"] {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .shoal[data-size="10"] button:nth-child(9) {grid-column:2}
+  .spark-game .shoal button {display:flex;flex-direction:column;min-height:65px;padding:5px 2px;gap:3px;font-size:.88rem;line-height:1.16}
+  .shoal svg {width:30px;height:22px}
+  .spark-game .spark-frame[data-world=chef] .spark-row button {padding:9px 4px}
+  .spark-game .spark-frame output {font-size:.89rem}
+}
+@media(max-width:570px) {
+  .spark-features {gap:12px;margin-bottom:18px}
+  .spark-features .spark-quest {display:grid;grid-template-columns:1fr auto;gap:13px 8px;padding:14px 16px}
+  .quest-label {grid-column:1/-1;gap:2px}
+  .quest-label strong,.spark-features .ss-pitch strong {font-size:1.28rem}
+  .quest-label small {font-size:.84rem}
+  .spark-stops {justify-self:start;gap:11px;margin-top:4px}
+  .spark-stops>span {width:36px;font-size:1.1rem}
+  .quest-go {font-size:.86rem;padding:10px 12px}
+  .spark .spark-features .ss-banner {min-height:68px;padding:5px 15px;gap:10px}
+  .spark-features .ss-chest {max-height:58px;width:30%;margin-inline:-5% -3%}
+  .spark-features .ss-pitch small {display:none}
+  .spark-features .ss-banner .ss-balance {margin-inline-start:auto}
+}
+@media(max-width:450px){
+  .spark-hub .spark-grid button {gap:4px}
+  .spark-hub .spark-grid strong {font-size:1.12rem}
+  .spark-hub .spark-grid .spark-desc {font-size:.84rem;margin-bottom:0}
+  .spark-hub .spark-grid .spark-foot {padding-block:4px 10px}
+  .spark-hub .spark-grid .spark-scene {aspect-ratio:1.25}
+  .spark-game .spark-frame[data-world=trail] .spark-tools {gap:5px}
+  .spark-game .spark-frame[data-world=trail] .spark-tools button {padding-inline:6px;font-size:.8rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .spark-meter i {animation:meter-grow .36s ease-out}
+  .spark-game output:not(:empty) {animation:spark-feedback .24s ease-out}
+  .launching {animation:spark-feedback .28s ease-out}
+  .spark-won .spark-stops {animation:spark-pop .38s ease-out}
+  @keyframes spark-feedback {from{opacity:.25;translate:0 4px}to{opacity:1;translate:none}}
+  @keyframes meter-grow {from{opacity:.5}to{opacity:1}}
+}

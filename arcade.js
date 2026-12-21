@@ -1,6 +1,31 @@
 // Order follows translationLanguages after Hebrew. The game state survives language switches.
 (() => {
   const text = {
+    quest:'הרפתקת ספארק|Spark Quest|Квест «Искра»|مغامرة سبارك|Aventure Spark|Квест «Іскра»',
+    questIntro:'שלושה משחקים שונים בהרפתקה אחת!|Play three different games on one adventure.|Три разные игры в одном приключении!|ثلاث ألعاب مختلفة في مغامرة واحدة!|Trois jeux différents en une seule aventure !|Три різні гри в одній пригоді!',
+    resume:'המשך|Continue|Продолжить|متابعة|Continuer|Продовжити',
+    begin:'התחלה|Start|Начать|ابدأ|Commencer|Почати',
+    questDone:'השלמתם את ההרפתקה!|Quest complete!|Квест пройден!|أكملت المغامرة!|Aventure terminée !|Квест пройдено!',
+    newQuest:'הרפתקה חדשה|New quest|Новый квест|مغامرة جديدة|Nouvelle aventure|Новий квест',
+    nextGame:'למשחק הבא|Next game|Следующая игра|اللعبة التالية|Jeu suivant|Наступна гра',
+    stopLabel:'תחנה|Stop|Остановка|محطة|Étape|Зупинка',
+    recap:'הצגת הפתרונות|See solutions|Показать решения|عرض الحلول|Voir les solutions|Показати розв’язки',
+    undo:'ביטול צעד|Undo|Отменить ход|تراجع|Annuler le coup|Скасувати хід',
+    sound:'אפקטים קוליים|Sound effects|Звуковые эффекты|المؤثرات الصوتية|Effets sonores|Звукові ефекти',
+    needed:'עוד צריך|Still needed|Ещё нужно|ما زال ينقصك|Il manque encore|Ще потрібно',
+    progressLabel:'התקדמות|Progress|Прогресс|التقدم|Progression|Поступ',
+    fishingSkill:'מצאו זוגות|Match pairs|Найди пары|ابحث عن أزواج|Forme des paires|Знайди пари',
+    rocketSkill:'תכננו טיסה|Plan a flight|Спланируй полёт|خطط لرحلة|Prépare ton vol|Сплануй політ',
+    chefSkill:'ערבבו מרכיבים|Mix ingredients|Смешай ингредиенты|اخلط المكونات|Mélange les ingrédients|Змішай інгредієнти',
+    dungeonSkill:'מצאו דרך|Find a path|Найди путь|ابحث عن طريق|Trouve un chemin|Знайди шлях',
+    builderSkill:'ערמו קוביות|Stack blocks|Сложи блоки|رصّ المكعبات|Empile les blocs|Склади блоки',
+    trailSkill:'סדרו מספרים|Order numbers|Расставь числа по порядку|رتّب الأعداد|Range les nombres|Упорядкуй числа',
+    lightsSkill:'הדליקו נרות|Light candles|Зажги свечи|أشعل الشموع|Allume les bougies|Запали свічки',
+    vaultSkill:'פצחו את הקוד|Crack the code|Разгадай код|فكّ الرمز|Déchiffre le code|Розгадай код',
+    arrowHint:'הזיזו את המחוון או הקלידו מספר.|Use the slider or type a number.|Передвинь ползунок или введи число.|حرّك شريط التمرير أو اكتب عددًا.|Déplace le curseur ou tape un nombre.|Посунь повзунок або введи число.',
+    solved:'פתרתם את זה!|You solved it!|Задача решена!|أحسنت الحل!|Tu as trouvé !|Розв’язано!',
+    soundOff:'הצליל כבוי|Sound off|Звук выключен|الصوت متوقف|Son désactivé|Звук вимкнено',
+    soundOn:'הצליל מופעל|Sound on|Звук включён|الصوت مفعّل|Son activé|Звук увімкнено',
     fishing:'דיג בזוגות|Pair fishing|Парная рыбалка|صيد الأزواج|Pêche en duo|Парна риболовля',
     rocket:'מרוץ החלל|Space race|Космическая гонка|سباق الفضاء|Course spatiale|Космічні перегони',
     chef:'מאפיית הקסם|Magic bakery|Волшебная пекарня|المخبز السحري|Boulangerie magique|Чарівна пекарня',
@@ -10,7 +35,7 @@
     lights:'שמונת האורות|Eight lights|Восемь огней|ثمانية أنوار|Huit lumières|Вісім вогників',
     vault:'כספת המספרים|Number vault|Числовой сейф|خزنة الأعداد|Coffre à nombres|Числовий сейф',
     fishingGoal:'מצאו זוגות דגים שסכומם שווה למטרה.|Catch pairs that add up to the target.|Лови пары рыб с нужной суммой.|اصطد أزواجًا مجموعها يساوي الهدف.|Attrape les paires qui donnent la somme visée.|Лови пари риб із потрібною сумою.',
-    rocketGoal:'בחרו דחיפה אחת מכל עמודה כדי לנחות בדיוק על היעד.|Pick one boost per column to land exactly on target.|Выбери ускорение в каждом столбце, чтобы попасть в цель.|اختر دفعة من كل عمود للوصول إلى الهدف بدقة.|Choisis une poussée par colonne pour atteindre la cible.|Вибери прискорення в кожному стовпці, щоб влучити в ціль.',
+    rocketGoal:'בחרו דחיפה אחת בכל צעד כדי לנחות בדיוק על היעד.|Choose one boost at each step to land exactly on target.|Выбери одно ускорение на каждом шаге, чтобы попасть в цель.|اختر دفعة في كل خطوة للوصول إلى الهدف بدقة.|Choisis une poussée à chaque étape pour atteindre la cible.|Обери одне прискорення на кожному кроці, щоб влучити в ціль.',
     builderGoal:'בנו כל מגדל לגובה המסומן. השתמשו בכל החלקים.|Build each tower to its marked height. Use every block.|Дострой башни до отметок. Используй все блоки.|ابنِ كل برج إلى الارتفاع المحدد واستعمل كل القطع.|Atteins la hauteur indiquée de chaque tour avec tous les blocs.|Добудуй вежі до позначок. Використай усі блоки.',
     trailGoal:'גררו או הקישו על האבנים לפי סדר התוצאות, מהקטנה לגדולה.|Drag or tap the stones in order from the smallest result to the largest.|Перетащи или нажми на камни по порядку от меньшего результата к большему.|اسحب الحجارة أو اضغط عليها بالترتيب من أصغر ناتج إلى أكبر ناتج.|Glisse ou touche les pierres du plus petit résultat au plus grand.|Перетягни або натисни на камені від найменшого результату до найбільшого.',
     bank:'בנק התרגילים|Stone bank|Камни|بنك الحجارة|Réserve de pierres|Камені',
@@ -84,10 +109,77 @@
     const current=screen.querySelector('.ss-result');
     if(current)current.innerHTML=SparkShop.result(2*(stage+1),payout);
   }
+  // Save completed stops per player and grade, never a partly solved round.
+  const symbols={fishing:'🐠',rocket:'🚀',chef:'🧁',builder:'🏗️',dungeon:'🏰',lights:'🕯️',vault:'🔐',trail:'🥾'};
+  let trip,inQuest=false,trailHistory=[],feedback='';
+  function saveTrip(){
+    try{localStorage.setItem(trip.key,JSON.stringify({games:trip.games,done:trip.done}))}catch{}
+  }
+  function loadTrip(){
+    const key=storageKey()+'.quest';
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+    if(Array.isArray(saved?.games)&&saved.games.length===3&&new Set(saved.games).size===3&&
+      saved.games.every(game=>ids.includes(game))&&Number.isInteger(saved.done)&&saved.done>=0&&saved.done<=3){
+      trip={key,games:saved.games,done:saved.done};
+    }else if(trip?.key!==key){
+      trip={key,done:0,games:[]};
+      planTrip();
+    }
+  }
+  function planTrip(){
+    const bag=ids.filter(k=>!trip.games.includes(k));
+    trip.games=[];
+    while(trip.games.length<3)trip.games.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
+    trip.done=0;
+    saveTrip();
+  }
+  function nextStop(){
+    loadTrip();
+    if(trip.done===3)planTrip();
+    const key=trip.games[trip.done];
+    const unlocked=stars(key);
+    start(key,unlocked===3?trip.done:unlocked,true);
+  }
+  function routeMap(){
+    return `<span class="spark-stops">${trip.games.map((key,i)=>
+      `<span class="${i<trip.done?'passed':i===trip.done?'here':''}" title="${t(key)}" role="img" aria-label="${t(key)}">${symbols[key]}</span>`).join('')}</span>`;
+  }
+  function questCard(){
+    const {done}=trip;
+    const cta=done===3?'newQuest':done?'resume':'begin';
+    return `<button data-action="quest" class="spark-quest">
+      <span class="quest-label"><strong>${t('quest')}</strong><small>${done===3?t('questDone'):done?t('stopLabel')+' '+(done+1)+' · '+t(trip.games[done]):t('questIntro')}</small></span>
+      ${routeMap()}<span class="quest-go">${t(cta)} <span aria-hidden="true">▶</span></span>
+    </button>`;
+  }
+  let audio,sound=false;
+  try{sound=localStorage.getItem('brainspark.arcade.sound')==='on'}catch{}
+  function playCue(event){
+    if(!sound||!window.AudioContext)return;
+    try{
+      audio??=new AudioContext();
+      if(audio.state==='suspended')audio.resume().catch(()=>{});
+      const notes=event==='win'?[523,659,784,1047]:event==='good'?[523,784]:event==='tap'?[660]:[349,294];
+      notes.forEach((hz,i)=>{
+        const tone=audio.createOscillator(),volume=audio.createGain();
+        const start=audio.currentTime+i*.095;
+        tone.frequency.value=hz;
+        tone.connect(volume).connect(audio.destination);
+        volume.gain.setValueAtTime(0,start);
+        volume.gain.linearRampToValueAtTime(.045,start+.012);
+        volume.gain.exponentialRampToValueAtTime(.0001,start+.26);
+        tone.start(start);tone.stop(start+.28);
+      });
+    }catch{} // Audio is optional.
+  }
+  function soundButton(){
+    return `<button data-action="sound" title="${t(sound?'soundOn':'soundOff')}" aria-label="${t('sound')}" aria-pressed="${sound}">${sound?'🔊':'🔇'}</button>`;
+  }
   function hub(){
     if(!grade())return;
     stopDrag();
-    id=null;
+    id=null;inQuest=false;loadTrip();
     screen.style.removeProperty('padding');
     screen.style.removeProperty('overflow-y');
     screen.style.removeProperty('align-items');
@@ -95,15 +187,16 @@
     screen.innerHTML=`<section class="spark spark-hub" data-no-translate>
       <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / 24</bdi></h1><p>${gradeLabel()} · ${t('pick')}</p></div>
       <button data-action="home">${t('home')}</button></header>
-      ${SparkShop.banner()}
+      <div class="spark-features">${questCard()}${SparkShop.banner()}</div>
       <div class="spark-grid">${ids.map(key=>`<button data-game="${key}">
-        ${art(key)}<strong>${t(key)}</strong><span class="spark-desc">${instruction(key)}</span>
+        ${art(key)}<strong>${t(key)}</strong><span class="spark-desc">${t(key+'Skill')}</span>
         <span class="spark-foot">${medal(stars(key))}<span class="stickers" aria-hidden="true">${earned(key)}</span><span class="spark-play" aria-hidden="true">▶</span></span></button>`).join('')}</div></section>`;
     window.scrollTo(0,0);
   }
-  function start(key,level){
+  function start(key,level,quest=false){
     if(!grade())return;
     id=key;stage=level;
+    inQuest=quest;feedback='';trailHistory=[];
     board=SparkRounds[id](grade(),stage);
     won=false;hint=null;message='';
     render();
@@ -138,7 +231,13 @@
     </div>`;
   }
   function placeTile(i,to){
+    const old=board.slots.slice();
     board.place(i,to);
+    if(old.some((v,k)=>board.slots[k]!==v)){
+      trailHistory.push(old);
+      if(trailHistory.length>50)trailHistory.shift();
+      playCue('tap');
+    }
     message='';hint=null;
     render();
     const landed=screen.querySelector(`[data-stone="${i}"]`);
@@ -209,16 +308,69 @@
     return `<div class="tray-picture" aria-hidden="true">${order.groups.map(({have,total})=>
       `<span>${Array.from({length:total},(_,i)=>i<have?food:'<i></i>').join('')}</span>`).join('')}</div>`;
   }
+  function fishIcon(i){
+    const fill=['#ff8454','#639bea','#f4c347','#a892f2'][i%4];
+    return `<svg viewBox="0 0 46 32" width="40" height="28" aria-hidden="true">
+      <path fill="${fill}" d="M13 16 2 6Q-2 16 2 26ZM15 8 22 1 29 8ZM17 26 24 31 30 25Z"/>
+      <ellipse cx="26" cy="16" rx="18" ry="12" fill="${fill}"/>
+      <path fill="none" stroke="#fff6d7" stroke-width="4" d="M21 5Q15 16 21 27M29 5Q23 16 29 27"/>
+      <circle cx="36" cy="13" r="3.2" fill="#243553"/><circle cx="37" cy="12" r="1" fill="white"/>
+      <path d="M34 20q2 3 5 0" fill="none" stroke="#243553" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  }
+  function castle(b){
+    const last=b.route.at(-1);
+    const distance=i=>Math.abs(i%b.side-last%b.side)+Math.abs(Math.floor(i/b.side)-Math.floor(last/b.side));
+    return goal('🗝️ '+solve(b.clue()))+
+      `<div class="castle" style="--cols:${b.side}">${b.tiles.map((n,i)=>{
+        const visited=b.route.includes(i);
+        const icon=last===i?'🗝️':i===b.end?'🚪':visited?'✓':'';
+        return action(i,icon+mathNumber(n),visited||distance(i)!==1,last===i);
+      }).join('')}</div>`;
+  }
+  function flight(b){
+    return goal(`🚀 ${b.format(b.current())} &nbsp;→&nbsp; 🪐 ${b.format(b.target)}`)+
+      `<div class="boosts">${b.cards.map((lane,j)=>{
+        const active=j===b.moves.length;
+        return `<div class="${active?'launching':''}"><span>${active?'🚀':j<b.moves.length?'✓':j+1}</span>
+          ${lane.map(({n,label},i)=>action(i,label.replaceAll('×',' × ').replace(/ +/g,' '),!active,b.moves[j]===n,active)).join('')}</div>`;
+      }).join('')}</div>`;
+  }
+  function skyline(b){
+    const active=b.tower();
+    return `<div class="blueprint">${b.x?`<b>x = ${b.x}</b>`:''}
+      <span dir="auto">${t('needed')} <bdi dir="ltr">${b.format(b.heights[active]-b.built[active])}</bdi></span></div>
+      <div class="skyline">${b.built.map((v,i)=>`<div class="${i===active?'building':v===b.heights[i]?'built':''}">
+        <b>${i===active?'🏗️ ':i<active?'✓ ':''}${b.format(v)} → ${b.format(b.heights[i])}</b>
+        <div style="height:${22+76*b.heights[i]/Math.max(...b.heights)}px"><i style="height:${100*v/b.heights[i]}%"></i></div></div>`).join('')}</div>`+
+      row(b.blocks.map(({label},i)=>action(i,label,b.used.includes(i))).join(''));
+  }
+  function vault(b){
+    const value=hint??Math.floor((b.lo+b.hi)/2);
+    return goal(solve(b.label))+`<form class="dial">
+      <div class="vault-range">
+        <b>${mathNumber(b.lo)}</b>
+        <input class="vault-slider" type="range" min="${b.lo}" max="${b.hi}" value="${value}" aria-label="${t('vault')}">
+        <b>${mathNumber(b.hi)}</b>
+      </div>
+      <small dir="auto">${t('arrowHint')}</small>
+      <div class="spark-row">
+        <input dir="ltr" type="number" inputmode="${b.lo<0?'text':'numeric'}" required aria-label="${t('vault')}" value="${value}">
+        <button>${t('check')}</button>
+      </div>
+    </form>
+    <div class="guesses">${b.guesses.slice(-5).map(n=>`<b>${mathNumber(n)} ${n<b.lo?'↑':'↓'}</b>`).join('')}</div>`;
+  }
+  screen.addEventListener('input',e=>{
+    if(!e.target.closest('.dial'))return;
+    const range=screen.querySelector('.vault-slider');
+    const number=screen.querySelector('.dial input[type=number]');
+    if(e.target===range)number.value=range.value;
+    else if(number.value!=='')range.value=number.value;
+  });
   const views={
     fishing:b=>goal(`🎯 ${b.first===null?'?':targetLabel(b.cards[b.first].label)} + ? = ${b.format(b.target)}`)+
-      `<div class="shoal">${b.cards.map(({label},i)=>action(i,b.caught.has(i)?'✓':`<span>${['🐠','🐟','🐡'][i%3]}</span> ${label}`,b.caught.has(i),i===b.first)).join('')}</div>`,
-    trail:renderTrail,
-    dungeon:b=>goal('🗝️ '+solve(b.clue()))+
-      `<div class="castle" style="--cols:${b.side}">${b.tiles.map((n,i)=>action(i,(b.route.at(-1)===i?'🗝️':i===b.end?'🚪':b.route.includes(i)?'✓':'')+mathNumber(n),b.route.includes(i),b.route.at(-1)===i)).join('')}</div>`,
-    rocket:b=>goal(`🚀 ${b.format(b.current())} &nbsp; → &nbsp; 🪐 ${b.format(b.target)}`)+
-      `<div class="boosts" data-columns="${b.lanes.length}">${b.cards.map((lane,j)=>`<div>${j===b.moves.length?'🚀':j<b.moves.length?'✓':'·'}${lane.map(({n,label},i)=>action(i,label.replace('×',' × ').replace(/ +/g,' '),j!==b.moves.length,b.moves[j]===n,j===b.moves.length)).join('')}</div>`).join('')}</div>`,
-    builder:b=>(b.x?goal('x = '+b.x):'')+`<div class="skyline">${b.built.map((v,i)=>`<div class="${i===b.tower()?'building':''}"><b>${i===b.tower()?'🏗️ ':''}${b.format(v)} → ${b.format(b.heights[i])}</b><div style="height:${100*b.heights[i]/Math.max(...b.heights)}px"><i style="height:${100*v/b.heights[i]}%"></i></div></div>`).join('')}</div>`+
-      row(b.blocks.map(({label},i)=>action(i,label,b.used.includes(i))).join('')),
+      `<div class="shoal" data-size="${b.cards.length}">${b.cards.map(({label},i)=>action(i,b.caught.has(i)?'✓':`<span>${fishIcon(i)}</span> ${label}`,b.caught.has(i),i===b.first)).join('')}</div>`,
+    trail:renderTrail,dungeon:castle,rocket:flight,builder:skyline,vault,
     chef:b=>{
       const food=['🥚','🍓','🍫'],i=b.served.length;
       return `<div class="spark-order">${b.orders.map((o,j)=>`<span class="${j===i?'needed':''}">${food[j]} ${b.served[j]??'?'}${j<i?' ✓':''}</span>`).join('')}</div>`+
@@ -228,9 +380,6 @@
     },
     lights:b=>goal(solve(b.clue()))+
       `<div class="candlestand">${b.on.map((lit,i)=>action(i,`<span role="img" aria-label="${t(lit?'on':'off')}" class="wax ${lit?'burning':''}"></span>${i+1}`,lit)).join('')}</div>`,
-    vault:b=>goal(solve(b.label))+`<div class="vault-range">${mathNumber(b.lo)} … 🔐 … ${mathNumber(b.hi)}</div>`+
-      `<form class="dial"><input dir="ltr" type="number" inputmode="${b.lo<0?'text':'numeric'}" required aria-label="${t('vault')}" value="${hint??''}"><button>${t('check')}</button></form>
-       <div class="guesses">${b.guesses.slice(-5).map(n=>`<b>${mathNumber(n)} ${n<b.lo?'↑':'↓'}</b>`).join('')}</div>`
   };
   function recap(b){
     switch(id){
@@ -264,39 +413,52 @@
     return label+(label.includes('x')?' → x = ':' = ')+mathNumber(n);
   }
   function progress(){
-    // Vault guesses can take any number of moves. Its range is its progress indicator.
-    let complete,total;
+    let done,total;
     switch(id){
-      case 'trail':complete=board.path.length;total=board.tiles.length;break;
-      case 'rocket':complete=board.moves.length;total=board.lanes.length;break;
-      case 'builder':complete=board.used.length;total=board.blocks.length;break;
-      case 'lights':complete=board.on.filter(Boolean).length;total=8;break;
-      case 'fishing':complete=board.caught.size;total=board.cards.length;break;
-      case 'chef':complete=board.served.length;total=board.orders.length;break;
-      default:return '';
+      case 'trail':done=board.path.length;total=board.tiles.length;break;
+      case 'rocket':done=board.moves.length;total=board.lanes.length;break;
+      case 'builder':done=board.used.length;total=board.blocks.length;break;
+      case 'lights':total=board.order.length;done=total-board.on.filter(v=>!v).length;break;
+      case 'fishing':done=board.caught.size/2;total=board.cards.length/2;break;
+      case 'chef':done=board.served.length;total=board.orders.length;break;
+      case 'dungeon':done=board.route.length-1;total=board.steps;break;
+      case 'vault':total=board.max-board.min+1;done=won?total:total-(board.hi-board.lo+1);break;
     }
-    return `<div class="spark-meter" aria-hidden="true"><i style="width:${100*complete/total}%"></i></div>`;
+    return `<div class="spark-meter" role="progressbar" aria-label="${t('progressLabel')}" aria-valuenow="${done}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${100*done/total}%"></i></div>`;
+  }
+  function victory(){
+    const finish=inQuest&&trip.done===3;
+    const next=inQuest?(finish?'newQuest':'nextGame'):(stage===2?'replay':'next');
+    return `<div class="spark-won">
+      <div aria-label="${t('prize')}">${finish?'🏆':prizes[id][stage]}</div>
+      <h2>${t(finish?'questDone':stage===2?'complete':'solved')}</h2>
+      ${inQuest?routeMap():medal(stage+1)}
+      <span role="status" class="ss-result">${SparkShop.result(2*(stage+1),payout)}</span>
+      <button data-action="next">${t(next)}${inQuest&&!finish?' · '+t(trip.games[trip.done]):''}</button>
+      <details><summary>${t('recap')}</summary><div dir="ltr" class="spark-recap">${board.x?`<b>x = ${mathNumber(board.x)}</b>`:''}${recap(board).map(line=>`<b>${line}</b>`).join('')}</div></details>
+    </div>`;
+  }
+  function task(){
+    const stop=inQuest?`<span>${t('quest')} · ${t('stopLabel')} ${trip.done+1}/3</span>`:gradeLabel();
+    return `<div class="spark-task"><b>${stop} · ${t('stage')} ${stage+1} ${prizes[id][stage]}</b>
+      <p>${instruction(id)}</p></div>
+      <div dir="ltr" class="spark-board">${views[id](board)}</div>
+      <output role="status" class="${message==='good'?'positive':''}">${feedback?`<bdi dir="ltr">${feedback}</bdi> · `:''}${message?t(message):hint!==null?'💡 '+t('hint'):''}</output>
+      <div class="spark-tools"><button data-action="hint">💡 ${t('hint')}</button>
+        ${id==='trail'?`<button data-action="undo" ${trailHistory.length?'':'disabled'}>↶ ${t('undo')}</button>`:''}
+        <button data-action="reset">↻ ${t('reset')}</button>${soundButton()}</div>`;
   }
   function render(){
     stopDrag();
     const selected=document.activeElement?.dataset.move;
-    const raw=screen.querySelector('.dial input')?.value;
+    const raw=screen.querySelector('.dial input[type=number]')?.value;
     screen.innerHTML=`<section class="spark spark-game" data-no-translate>
       <header><button data-action="hub">🎮 ${t('arcade')}</button><h1>${t(id)}</h1>${medal(won?stage+1:stage)}</header>
       <div class="spark-frame" data-world="${id}">
-        ${art(id,board)}${progress()}
-        ${won?`<div class="spark-won"><div aria-label="${t('prize')}">${prizes[id][stage]}</div><h2>${t(stage===2?'complete':'good')}</h2>
-          <div dir="ltr" class="spark-recap">${board.x?`<b>x = ${mathNumber(board.x)}</b>`:''}${recap(board).map(line=>`<b>${line}</b>`).join('')}</div>
-          ${medal(stage+1)}
-          <span role="status" class="ss-result">${SparkShop.result(2*(stage+1),payout)}</span>
-          <button data-action="next">${t(stage===2?'replay':'next')}</button></div>`:
-        `<div class="spark-task"><b>${gradeLabel()} · ${t('stage')} <bdi dir="ltr">${stage+1} / 3</bdi> · ${prizes[id][stage]}</b><p>${instruction(id)}</p></div>
-        <div dir="ltr" class="spark-board">${views[id](board)}</div>
-        <output role="status" class="${message==='good'?'positive':''}">${message?t(message):hint!==null?'💡 '+t('hint'):''}</output>
-        <div class="spark-tools"><button data-action="hint">💡 ${t('hint')}</button><button data-action="reset">↻ ${t('reset')}</button></div>`}
-      </div><div class="spark-modes">${stars(id)>0?`<div class="spark-levels"><span>${t('stage')}</span>${[0,1,2].map(n=>n<=stars(id)?`<button data-stage="${n}" aria-pressed="${stage===n}">${n+1}</button>`:'').join('')}</div>`:''}<button data-action="classic">${t('classic')}</button></div></section>`;
-    const input=screen.querySelector('.dial input');
-    if(input&&hint===null&&raw&&message==='range') input.value=raw;
+        ${art(id,board)}${progress()}${won?victory():task()}
+      </div>${inQuest?'':`<div class="spark-modes">${stars(id)>0?`<div class="spark-levels"><span>${t('stage')}</span>${[0,1,2].map(n=>n<=stars(id)?`<button data-stage="${n}" aria-pressed="${stage===n}">${n+1}</button>`:'').join('')}</div>`:''}<button data-action="classic">${t('classic')}</button></div>`}</section>`;
+    const input=screen.querySelector('.dial input[type=number]');
+    if(input&&hint===null&&raw&&message==='range')input.value=raw;
     if(won && !matchMedia('(prefers-reduced-motion:reduce)').matches){
       for(let i=0;i<16;i++){
         const dot=document.createElement('i');
@@ -315,9 +477,17 @@
   function move(i){
     if(won)return;
     hint=null;
+    feedback='';
+    const first=board.first;
     message=(id==='trail'?board.check():board.play(i))||'';
+    if(id==='fishing'&&first!==null&&first!==i){
+      const total=board.fish[first]+board.fish[i];
+      feedback=targetLabel(board.cards[first].label)+' + '+targetLabel(board.cards[i].label)+' = '+board.format(total);
+    }
+    playCue(message||'tap');
     if(message==='win'){
       won=true;
+      if(inQuest){trip.done++;saveTrip()}
       awardStage();
       try{localStorage.setItem(storageKey()+'.'+id,Math.max(stage+1,stars(id)))}catch{}
       homeTile();
@@ -327,8 +497,10 @@
   screen.addEventListener('submit',e=>{
     if(!e.target.matches('.dial'))return;
     e.preventDefault();
-    move(e.target.querySelector('input').valueAsNumber);
-    screen.querySelector('.dial input')?.focus({preventScroll:true});
+    move(e.target.querySelector('input[type=number]').valueAsNumber);
+    const field=screen.querySelector('.dial input[type=number]');
+    field?.focus({preventScroll:true});
+    field?.select();
   });
   screen.addEventListener('click',e=>{
     const btn=e.target.closest('.spark button');
@@ -348,14 +520,25 @@
       case 'retry-coins':if(won && payout==='failed')awardStage();break;
       case 'home':show('home');break;
       case 'hub':hub();break;
-      case 'next':start(id,(stage+1)%3);break;
-      case 'reset':board.reset();hint=null;message='';render();break;
+      case 'next':if(inQuest)nextStop();else start(id,(stage+1)%3);break;
+      case 'quest':nextStop();break;
+      case 'undo':
+        if(trailHistory.length){board.slots.splice(0,board.slots.length,...trailHistory.pop());message='';hint=null;render()}
+        break;
+      case 'sound':
+        sound=!sound;
+        try{localStorage.setItem('brainspark.arcade.sound',sound?'on':'off')}catch{}
+        btn.outerHTML=soundButton();
+        screen.querySelector('[data-action=sound]').focus({preventScroll:true});
+        playCue('good');
+        break;
+      case 'reset':trailHistory=[];feedback='';board.reset();hint=null;message='';render();break;
       case 'hint':
         if(id==='trail'&&board.hintSlot()===-1){
           screen.querySelector('.trail-check').focus();return;
         }
-        hint=board.hint();message='';render();
-        screen.querySelector('.dial input')?.focus({preventScroll:true});
+        hint=board.hint();feedback='';message='';render();
+        screen.querySelector('.dial input[type=number]')?.focus({preventScroll:true});
         break;
       case 'classic':{
         window._launchGame(id);

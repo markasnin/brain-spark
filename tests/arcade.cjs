@@ -75,10 +75,19 @@ function verifyBoard(id,b,g){
   if(id==='lights')b.clues.forEach((c,i)=>verifyClue(c,b.order[i]+1,g));
   if(id==='dungeon')b.clues.forEach((c,i)=>verifyClue(c,b.tiles[i],g));
   if(id==='vault'){
+    assert.equal(b.min,b.lo);
+    assert.equal(b.max,b.hi);
+    assert.equal(b.play(b.lo-1),'range');
+    assert.equal(b.play(b.hi+1),'range');
     verifyClue(b.label,b.answer,g);
     assert.equal(b.play(b.answer),'win');b.reset();
   }
+  if(id==='chef'){
+    assert.equal(new Set(b.orders.map(o=>o.correct)).size,b.orders.length);
+  }
   if(id==='chef')for(const o of b.orders){
+    assert(o.choices.includes(o.correct));
+    assert(o.choices.every(n=>n>0));
     assert.equal(new Set(o.choices).size,3);
     if(g===6){
       const [a,v,c]=o.label.split(/[:=]/).map(Number);
@@ -107,10 +116,16 @@ for (const id of ['chef','rocket','fishing','trail','lights','builder','vault','
           assert(Number.isInteger(next),label);
           if(id==='vault') assert(next>=board.lo&&next<=board.hi,label);
           else assert(next>=0,label);
+          if(id==='dungeon'){
+            const prev=board.route.at(-1), side=board.side;
+            assert(!board.route.includes(next));
+            assert.equal(Math.abs(prev%side-next%side)+Math.abs(Math.floor(prev/side)-Math.floor(next/side)),1);
+          }
           result=board.play(next);
           assert([undefined,'good','win','low','high'].includes(result),label);
         }
         assert.equal(result,'win',label);
+        if(id==='dungeon')assert.equal(board.route.length,board.steps+1);
         if(id==='builder') assert.deepEqual(board.heights,board.built,label);
         if(id==='lights') assert(board.on.every(Boolean),label);
         if(id==='rocket') assert.equal(board.current(),board.target,label);
