@@ -607,7 +607,7 @@ window.updateHome = updateHome;
     const toggle = document.getElementById('appearanceToggle');
     if (toggle) {
       toggle.setAttribute('aria-pressed',String(dark));
-      toggle.textContent = dark ? '☾' : '☀';
+      toggle.querySelector('.appearance-icon').textContent = dark ? '☾' : '☀';
       document.querySelectorAll('.theme-options input').forEach(input => {
         input.checked = input.value === preference;
       });

@@ -21,35 +21,86 @@ const SparkRounds = (() => {
   const exercise = (n,label) => ({n,label});
   const product = (a,b) => exercise(a*b,`${a} × ${b}`);
   const percent = (a,b) => exercise(a*b/100,`${a}% × ${b}`);
-  function equation(n,s){
-    const a=int(2,5+s), b=int(2,9), sign=pick([1,-1]);
-    return s===2 ? `${a}(x ${signed(b*sign)}) = ${num(a*(n+b*sign))}` :
-      `${a}x ${signed(b*sign)} = ${num(a*n+b*sign)}`;
+  const factors = n => range(9).map(i=>i+2).filter(i=>n%i===0&&n/i>=2&&n/i<=10);
+  // Deal one of each clue style before reusing it. Mix the styles on the
+  // route the player will actually walk, not just across the maze tiles.
+  function clueDeck(g,s){
+    const styles=shuffle(range(4));
+    return (n,i)=>clue(g,s,n,styles[i%styles.length]);
   }
   // Construct clues backwards for a known answer (a candle, room or safe code).
-  function clue(g,s,n){
+  function clue(g,s,n,style=int(0,3)){
     const k=int(2,5+s*2);
     switch(g){
-      case 1:{
-        const a=int(1,Math.max(1,n-1));
-        const b=Math.min(20-n,k);
-        return n>1 && (b===0||int(0,1))?`${a} + ${n-a}`:`${n+b} − ${b}`;
-      }
+      case 1:
       case 2:{
-        const b=int(12,Math.min(49,100-n)), a=int(11,Math.max(11,n-9));
-        return n>25&&int(0,1)?`${n-a} + ${a}`:`${n+b} − ${b}`;
+        const limit=g===1?20:100;
+        const b=g===1?k:int(12,39);
+        if(g===2 && n<10 && style%2===0){
+          const a=int(11,b-1);
+          return `${a} + ${b+n-a} − ${b}`;
+        }
+        if(style===2 && s>0 && n>(g===1?2:19)){
+          const a=int(1,n-2), c=int(1,n-a-1);
+          return `${a} + ${c} + ${n-a-c}`;
+        }
+        if(style===3 && s>0 && n+b<=limit){
+          const a=int(1,b-1);
+          return `${n+b} − ${a} − ${b-a}`;
+        }
+        if(n===limit || (style%2===0 && n>(g===1?1:19))){
+          const a=int(1,n-1);
+          return `${a} + ${n-a}`;
+        }
+        const sub=Math.min(limit-n,b);
+        return `${n+sub} − ${sub}`;
       }
-      case 3:return `${n*k} ÷ ${k}`;
-      case 4:return `(${n*k+12} − 12) ÷ ${k}`;
+      case 3:{
+        if(n<=8){
+          if(style===1)return `${(n+1)*k} ÷ ${k} − 1`;
+          if(style===2 || style===3){
+            const a=int(5,9);
+            return `${k} × ${a} − ${k*a-n}`;
+          }
+          return `${n*k} ÷ ${k}`;
+        }
+        const a=pick(factors(n)), b=n/a;
+        if(style===1 && b<10)return `${a} × ${b+1} − ${a}`;
+        if(style===2 && b>2)return `${a} × ${b-1} + ${a}`;
+        return product(a,b).label;
+      }
+      case 4:{
+        const extra=int(3,12+s*6);
+        if(style===0)return `${n*k} ÷ ${k}`;
+        if(style===1)return `${(n+extra)*k} ÷ ${k} − ${extra}`;
+        if(style===2)return `(${n*k+extra} − ${extra}) ÷ ${k}`;
+        const a=int(1,n*k-1);
+        return `(${a} + ${n*k-a}) ÷ ${k}`;
+      }
       case 5:{
-        const a=int(0,n-1)*10+int(1,9);
-        return `${a/10} + ${(n*10-a)/10}`;
+        const scale=s===0?10:100, a=int(0,n-1)*scale+int(1,scale-1);
+        if(style===1)return `${(n*scale+a)/scale} − ${a/scale}`;
+        if(style===2)return `1/${k} × ${k*n}`;
+        if(style===3){
+          const p=pick([10,25,50]);
+          return percent(p,n*100/p).label;
+        }
+        return `${a/scale} + ${(n*scale-a)/scale}`;
       }
       case 6:{
+        if(style===1)return `${n*k/10} ÷ ${k/10}`;
+        if(style===2)return `${n*k} × 1/${k}`;
+        if(style===3)return `${n*4} × 25%`;
         const p=pick([10,20,25,50]);
         return percent(p,n*100/p).label;
       }
-      case 7:return equation(n,s);
+      case 7:{
+        const a=int(2,5+s), b=int(2,9);
+        if(style===0)return `${a}x + ${b} = ${num(a*n+b)}`;
+        if(style===1)return `${b} − ${a}x = ${num(b-a*n)}`;
+        if(style===2 && s>0)return `${a}(x − ${b}) = ${num(a*(n-b))}`;
+        return `${a}x − ${b} = ${num(a*n-b)}`;
+      }
     }
   }
   function fishing(g,s) {
@@ -90,11 +141,11 @@ const SparkRounds = (() => {
       switch(g){
         case 1:{
           const n=int(2,[10,15,20][s]);
-          return exercise(n,clue(g,s,n));
+          return exercise(n,clue(g,s,n,int(0,1)));
         }
         case 2:{
           const n=int(20,[48,75,86][s]);
-          return exercise(n,clue(g,s,n));
+          return exercise(n,clue(g,s,n,int(0,1)));
         }
         case 3:return (i+s)%2?exercise(a,`${a*b} ÷ ${b}`):product(a,b);
         case 4:{
@@ -162,21 +213,14 @@ const SparkRounds = (() => {
       return false;
     }
     extend();
-    const pool=[null,[1,20],[20,85],null,[10,79],[1,40],[3,52],[-18,18]];
-    let tiles,clues;
-    if(g===3){
-      const products=new Map();
-      for(let i=2;i<=10;i++)for(let j=2;j<=10;j++)products.set(i*j,product(i,j));
-      tiles=shuffle(products.keys()).slice(0,count);
-      clues=tiles.map(n=>products.get(n).label);
-    }else{
-      const [min,max]=pool[g];
-      tiles=shuffle(range(max-min+1).map(i=>i+min)).slice(0,count);
-      clues=tiles.map(n=>clue(g,s,n));
-    }
+    const [min,max]=[null,[1,20],[20,85],[4,100],[10,79],[1,40],[3,52],[-18,18]][g];
+    const pool=range(max-min+1).map(i=>i+min).filter(n=>g!==3||factors(n).length);
+    const tiles=shuffle(pool).slice(0,count);
+    const draw=clueDeck(g,s);
+    const clues=tiles.map((n,i)=>draw(n,path.includes(i)?path.indexOf(i):i));
     const route=[path[0]];
     const hint=()=>path[route.length];
-    return {reset(){route.length=1},tiles,side,clues,route,end:path.at(-1),hint,
+    return {reset(){route.length=1},tiles,side,clues,route,steps:path.length-1,end:path.at(-1),hint,
       clue:()=>clues[hint()],
       play(i){
         if(i!==hint())return 'retry';
@@ -224,36 +268,52 @@ const SparkRounds = (() => {
   }
   function chef(g,s) {
     const trays=[0,1,2+s,int(4+s,10),int(3,6+s),pick([4,6,8]),int(5,9),int(3,7)][g];
-    const base=g===6?pick([2,3,4]):1;
-    const orders=range(s===2?3:2).map(()=>{
+    // Sample ingredients without replacement. No two orders have the same
+    // answer and choosing the middle quantity is no longer a winning strategy.
+    const [lo,hi]=[null,[1,5+s*3],[2,6+s],[2,8+s],[12,25+s*10],[2,6+s],[2,6+s],[3,8+3*s]][g];
+    const units=shuffle(range(hi-lo+1).map(i=>lo+i));
+    const styles=shuffle(range(3));
+    const orders=units.slice(0,s===2?3:2).map((unit,i)=>{
       let correct,label,recap,groups;
-      const unit=int(2,6+s);
+      const style=styles[i];
       if(g===1){
         const have=int(1,4+s*2);
-        correct=int(1,5+s*3);
+        correct=unit;
         groups=[{have,total:have+correct}];
-        label=`${have} + ? = ${have+correct}`;
-        recap=`${have} + ${correct} = ${have+correct}`;
+        label=style===0?`${have+correct} − ${have} = ?`:
+          style===1?`? + ${have} = ${have+correct}`:`${have} + ? = ${have+correct}`;
+        recap=label.replace('?',correct);
       }else if(g===7){
         const extra=int(2,6+s);
-        correct=int(3,8+3*s);
-        label=`${trays}x + ${extra} = ${trays*correct+extra}`;
+        correct=unit;
+        const total=trays*correct+extra;
+        label=style===0?`${trays}x + ${extra} = ${total}`:
+          style===1?`${trays}x = ${total} − ${extra}`:`${extra} + ${trays}x = ${total}`;
         recap=label+' → x = '+correct;
       }else if(g===6){
+        const base=style===0?trays*2:style===1?2:3;
         const per=unit/2;
         const batch=per*base;
         correct=per*trays;
         label=`${base} : ${batch} = ${trays} : ?`;
         recap=label.replace('?',correct);
       }else{
-        const per=g===4?int(12,25+s*10):g===5?unit/4:unit;
+        const per=g===5?unit/4:unit;
         correct=per*trays;
-        if(g===2)groups=range(trays).map(()=>({have:per,total:per}));
-        label=g===2?Array(trays).fill(per).join(' + '):`${per} × ${trays}`;
+        if(g===2){
+          groups=range(trays).map(()=>({have:per,total:per}));
+          label=style===0?Array(trays).fill(per).join(' + '):`${trays} × ${per}`;
+        }else if(g===5){
+          label=style===0?`${per} × ${trays}`:style===1?`${unit}/4 × ${trays}`:`${unit*trays} ÷ 4`;
+        }else{
+          label=style===0?`${per} × ${trays}`:style===1?`${per} × ${trays-1} + ${per}`:
+            `${per} × ${trays+1} − ${per}`;
+        }
         recap=label+' = '+correct;
       }
       const gap=g===6||g===5?0.5:1;
-      const choices=shuffle([correct,correct+gap*int(1,3),correct-gap]);
+      const distractors=shuffle([-2,-1,1,2].map(d=>correct+d*gap).filter(n=>n>0));
+      const choices=shuffle([correct,...distractors.slice(0,2)]);
       return {label,choices,correct,recap,groups};
     });
     const served=[];
@@ -306,7 +366,8 @@ const SparkRounds = (() => {
   function lights(g,s) {
     // Each solution lights a candle. The remaining clues lead to different candles.
     const order=shuffle(range(8)).slice(0,4+2*s);
-    const clues=order.map(i=>clue(g,s,i+1));
+    const draw=clueDeck(g,s);
+    const clues=order.map((i,j)=>draw(i+1,j));
     const on=range(8).map(i=>!order.includes(i));
     let step=0;
     const hint=()=>order[step];
@@ -323,18 +384,8 @@ const SparkRounds = (() => {
     let lo=min,hi=max;
     const guesses=[];
     const secret=g===3?int(2+s,10)*int(2+s,10):int(g===7?min:Math.ceil(max/3),max);
-    let label;
-    if(g===3){
-      const a=pick(range(9).map(i=>i+2).filter(i=>secret%i===0&&secret/i<=10));
-      label=`${a} × ${secret/a}`;
-    }else if(g===4){
-      const divisor=int(3,7);
-      label=`${secret*divisor} ÷ ${divisor}`;
-    }else if(g===5){
-      const part=int(0,secret-1)*100+int(1,99);
-      label=`${part/100} + ${(secret*100-part)/100}`;
-    }else label=clue(g,s,secret);
-    return {reset(){lo=min;hi=max;guesses.length=0},max,label,answer:secret,guesses,get lo(){return lo},get hi(){return hi},
+    const label=clue(g,s,secret);
+    return {reset(){lo=min;hi=max;guesses.length=0},min,max,label,answer:secret,guesses,get lo(){return lo},get hi(){return hi},
       hint:()=>Math.floor((lo+hi)/2),play(i){
         if(!Number.isInteger(i)||i<lo||i>hi)return 'range';
         guesses.push(i);
