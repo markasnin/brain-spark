@@ -94,7 +94,7 @@ function missingOps(grade) {
   return grade==='א'?['add','sub']:operations;
 }
 
-function practiceChoices(grade,cat,expanded=7) {
+function practiceChoices(grade,cat,expanded=8) {
   if (worksheetGrades[grade]) {
     const choices=worksheetChoices(grade,cat,expanded);
     if(choices.length>1) choices.push({label:'תרגול משולב',diff:'mix'});
@@ -173,7 +173,7 @@ function practiceLevelBadge(diff) {
 const skillCaptions = new Map();
 function registerSkillCaption(keys, text) {
   const [he, ...other] = text.split('|');
-  if (other.length && !uiTranslations.has(he)) uiTranslations.set(he,other);
+  if (other.length > (uiTranslations.get(he)?.length || 0)) uiTranslations.set(he,other);
   for (const key of keys.split(' ')) skillCaptions.set(key,he);
 }
 
@@ -356,13 +356,16 @@ function buildPracticeChoices(choices) {
   const grid = document.getElementById('practiceChoices');
   const mixedButton = document.getElementById('mixedPractice');
   const mixed = choices.find(choice => !choice.make);
-  mixedButton.querySelector('.practice-level')?.remove();
-  if(mixed) mixedButton.append(practiceLevelBadge('mix'));
-  mixedButton.hidden = !mixed;
-  mixedButton.onclick = mixed ? () => startCat(mixed.diff) : null;
-  grid.replaceChildren();
-
   const skills = choices.filter(choice => choice.make);
+  function configureMix(level){
+    const deck=skills.map(({make,diff},id)=>({make,diff,id})).filter(c=>level==='mix'||c.diff===level);
+    mixedButton.querySelector('.practice-level')?.remove();
+    mixedButton.hidden=!mixed||deck.length<2;
+    if(mixed) mixedButton.append(practiceLevelBadge(level));
+    mixedButton.onclick=()=>startCat(level,deck);
+  }
+  configureMix('mix');
+  grid.replaceChildren();
   const levels = {easy:'קל', medium:'בינוני', hard:'קשה'};
   const filters = document.createElement('div');
   filters.className = 'skill-filters';
@@ -387,6 +390,7 @@ function buildPracticeChoices(choices) {
       }
       tab.setAttribute('aria-pressed', String(key === 'all'));
       tab.onclick = () => {
+        configureMix(key==='all'?'mix':key);
         for (const item of list.children) item.hidden = key !== 'all' && item.dataset.level !== key;
         for (const other of filters.children) other.setAttribute('aria-pressed', String(other === tab));
       };
@@ -441,6 +445,7 @@ function buildPracticeChoices(choices) {
       prompt.className = 'choice-example';
       prompt.innerHTML = questionPrompt(sample);
       example.append(prompt);
+      appendChoicePreview(example,sample);
       if (sample.visual || sample.shapeHtml) {
         const preview = document.createElement('div');
         preview.className = 'choice-preview';

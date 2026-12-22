@@ -1,0 +1,109 @@
+// Run with node tests/practice-labs.cjs. No browser or network required.
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const assert=require('node:assert/strict');
+const ctx=vm.createContext({console,assert,localStorage:{getItem(){},setItem(){}},
+  document:{documentElement:{},getElementById(){return null},querySelectorAll(){return []},addEventListener(){},dispatchEvent(){}},
+  Event:class{},matchMedia:()=>({addEventListener(){}})});
+ctx.window=ctx;
+function run(s){return vm.runInContext(s,ctx);}
+function source(file){return fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8');}
+for(const file of ['translations','i18n','config','question-visuals','curriculum','question-variants',
+  'worksheet-extensions','worksheet-skills','practice-skills','labs-early','labs-upper','labs-middle',
+  'practice-labs','math-desk','questions'])run(source(file));
+run(source('ui').split('function cleanUsername')[0]);
+function audit(){
+  const grade=GRADE_CONFIG.gradeId;
+  const division=formatQuestionMath('□ ÷ 9/10 = 100');
+  assert(division.includes('aria-label="9 ÷ 10"') && !division.includes('aria-label="□ ÷ 9"'));
+  const topics=Object.keys(worksheetGrades[grade]||curriculum[grade]);
+  const unique=new Set(),ids=new Set();
+  let samples=0,original=0,options=0,visuals=0;
+  for(const cat of topics){
+    const before=practiceChoices(grade,cat,7).filter(c=>c.make);
+    const now=practiceChoices(grade,cat).filter(c=>c.make);
+    const added=now.slice(before.length);
+    assert(added.length>=3,'coverage '+grade+'/'+cat);
+    original+=before.length;
+    before.forEach((old,i)=>{
+      const seed=grade+'/'+cat+'/'+i;
+      assert.equal(old.key,now[i].key);
+      assert.deepEqual(seededPractice(seed,old.make),seededPractice(seed,now[i].make),seed);
+    });
+    for(const choice of added){
+      const id=[grade,cat,choice.key].join('/');
+      assert(!ids.has(id),'duplicate '+id);ids.add(id);
+      assert(curriculumDifficulties.includes(choice.diff),id);
+      assert.equal(uiTranslations.get(choice.label)?.length,5,'title '+id);
+      for(let i=0;i<100;i++){
+        const seed=id+'/'+i;
+        const q=seededPractice(seed,choice.make);
+        if(!i){
+          assert.deepEqual(q,seededPractice(seed,choice.make),seed);
+          assert.notEqual(q.hint.msg,variantHint[0],id);
+          const translations=uiTranslations.get(q.hint.msg);
+          assert.equal(translations?.length,5,id);
+          assert(translations.every(t=>t.trim()&&!/[<>]/.test(t)),id);
+        }
+        assert(!/\d\.\d{6}/.test(q.text),seed+' '+q.text);
+        if(grade==='ז' && ['lab-triangle-height','lab-box-height','lab-tank-rise','lab-two-rect-sides'].includes(choice.key)){
+          const labels=[...q.visual.body.matchAll(/class="diagram-label" text-anchor="middle">([^<]+)<\/text>/g)].map(m=>m[1]);
+          const given=Number(q.localized[0].match(/\d+/)[0]);
+          const expected=choice.key==='lab-triangle-height'?2*given/Number(labels[0]):
+            choice.key==='lab-two-rect-sides'?(given/2-Number(labels[1].split(' + ')[1]))/2:
+            given/(Number(labels[0])*Number(labels[2]));
+          assert.equal(q.answer,expected,seed);
+        }
+        assert.equal(q.grade,grade);assert.equal(q.cat,cat);
+        assert(Number.isFinite(q.pts)&&q.pts>0,seed);
+        assert(Number.isFinite(q.answer),seed);
+        assert.equal(numericAnswer(String(q.answer),q.fraction),q.answer,seed);
+        if(q.fraction)assert.equal(numericAnswer(q.fraction.join('/'),q.fraction),q.answer,seed);
+        if(q.choices){
+          assert(q.choices.length>=2 && q.choices.includes(q.answer),seed+' '+JSON.stringify(q));
+          assert(q.choices.every(Number.isFinite),seed);
+          options++;
+        }
+        if(q.orderCards){
+          const {slot,values}=q.orderCards;
+          assert.equal(values.length,new Set(values).size,seed);
+          assert.equal([...values].sort((a,b)=>a-b)[slot],q.answer,seed);
+        }
+        const texts=[q.text,...q.localized,q.extraLocalizations.fr,q.extraLocalizations.uk];
+        for(const [j,copy] of texts.entries()){
+          assert(copy && !/NaN|Infinity|undefined|[#@]|[|]/.test(copy),seed+' '+copy);
+          assert.equal((copy.match(/\u2066/g)||[]).length,(copy.match(/\u2069/g)||[]).length,seed);
+          if(j)assert(!/[\u05d0-\u05ea]/.test(copy),seed+' '+copy);
+        }
+        if(i===0)assert.equal((questionPrompt(q).match(/class="question-language"/g)||[]).length,6,seed);
+        if(q.visual){
+          assert(['shape','graph','survey','algebra','shadeCells'].includes(q.visual.kind),seed);
+          assert(!/NaN|undefined|Infinity/.test(JSON.stringify(q.visual)),seed);
+          visuals++;
+        }
+        assert(['line','grid','ten','fraction'].includes(deskBoard(q,grade)),seed);
+        unique.add(JSON.stringify([q.text,q.visual]));samples++;
+      }
+    }
+    for(const choice of now){
+      for(let i=0;i<24;i++){
+        const q=seededPractice(grade+cat+choice.key+i,choice.make);
+        const alternatives=deskAnswers(q);
+        if(alternatives.length)assert(alternatives.includes(q.answer),JSON.stringify(q));
+        assert(Number.isFinite(q.answer),grade+' '+cat+' '+q.text);
+      }
+    }
+    const deck=now.map(({make,diff},id)=>({make,diff,id}));
+    const dealt=seededPractice('deck/'+cat,()=>genPool(cat,'mix',deck.length,[],deck));
+    assert.equal(new Set(dealt.map(q=>q.practiceKey)).size,deck.length);
+    const pool=seededPractice('mixed/'+cat,()=>genPool(cat,'mix',35));
+    assert(pool.some(q=>q.variantKey?.includes(':lab-')),'mixed '+cat);
+    for(const q of pool)assert.equal(q.cat,cat);
+  }
+  return {grade,topics:topics.length,original,newTracks:ids.size,samples,distinct:unique.size,options,visuals};
+}
+const rows=[];
+for(let i=1;i<=7;i++){
+  run(source('grade'+i));
+  rows.push(run('('+audit.toString()+')()'));
+}
+console.table(rows);

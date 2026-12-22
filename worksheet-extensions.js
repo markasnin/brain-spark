@@ -638,9 +638,10 @@ const compareCalculationCopy={
   large:['חשבו את שני התרגילים. כתבו את התוצאה הגדולה יותר. אם הן שוות, כתבו את התוצאה המשותפת.','Solve both. Enter the larger result. If they are equal, enter that result.','Реши оба примера. Запиши больший результат. Если они равны, запиши этот результат.','احسب الناتجين واكتب الأكبر. إذا تساويا فاكتب الناتج المشترك.','Calcule les deux résultats. Écris le plus grand. S’ils sont égaux, écris ce résultat.','Обчисли обидва вирази. Запиши більший результат. Якщо вони рівні, запиши цей результат.']
 };
 function expandedChoices(choices,grade,cat,edition){
-  return choices.map(choice=>choice.make
+  const original=choices.map(choice=>choice.make
     ? {...choice,make:()=>expandSkillQuestion(grade,cat,choice.diff,choice.key,choice.make,edition)}
     : choice);
+  return edition>=8 ? original.concat(labChoices(grade,cat)) : original;
 }
 // Short inverse and comparison tasks for worksheet tracks with a named skill.
 // Source formats include 100table-1, clock-reading-beginners, rectangle-1-4,
