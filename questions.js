@@ -118,8 +118,21 @@ function ptsForQ(cat, diff) {
 }
 
 function genPool(cat, diff, n, previous = [], make) {
+  // Deal one of each selected skill before repeating. Pick the skill outside
+  // genVariedQ's retry loop, so a rejected sample never consumes a turn.
+  let deck=[];
   const pool = [];
   for (let i=0; i<n; i++) {
+    if(Array.isArray(make) && make.length){
+      if(!deck.length){
+        const recentKeys=[...previous,...pool].map(q=>q.practiceKey);
+        deck=worksheetShuffle(make).sort((a,b)=>recentKeys.lastIndexOf(a.id)-recentKeys.lastIndexOf(b.id));
+      }
+      const skill=deck.shift();
+      const q=genVariedQ(cat,skill.diff,[...previous,...pool],skill.make);
+      pool.push({...q,practiceKey:skill.id});
+      continue;
+    }
     const d = diff==='mix' ? pick(['easy','medium','hard']) : diff;
     pool.push(genVariedQ(cat, d, [...previous, ...pool], make));
   }
@@ -147,6 +160,8 @@ function genVariedQ(cat, diff, previous, make) {
 
 function genQ(cat, diff) {
   if(window.GRADE_CONFIG?.gradeId==='ז'){
+    const labs=labChoices('ז',cat).filter(choice=>choice.diff===diff);
+    if(labs.length && rnd(0,2)===0)return pick(labs).make();
     const key='c'+curriculumDifficulties.indexOf(diff);
     return expandSkillQuestion('ז',cat,diff,key,()=>baseQuestion(cat,diff));
   }

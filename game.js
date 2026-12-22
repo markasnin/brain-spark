@@ -136,7 +136,7 @@ function loadQ(q) {
   startHintTimer(q);
   const inp=document.getElementById('ansInp'); if(inp)inp.disabled=false;
   const sb=document.querySelector('.bsubmit'); if(sb)sb.disabled=false;
-  setTimeout(()=>document.getElementById('ansInp').focus(),200);
+  mountMathDesk(q,qt,document.getElementById('shapeCanvas'),inp);
 }
 
 // ── Multiplication visual ──
@@ -204,7 +204,7 @@ function submitAns() {
       qs.attempts++;
       inp.classList.add('bad');
       document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
-      inp.value=''; setTimeout(()=>inp.classList.remove('bad'), 400);
+      inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
       handleStreak(false);
       addPts(-cfg.ptsWrong);
 
@@ -223,7 +223,7 @@ function submitAns() {
           ? `💡 רמז: הפעולה הנכונה היא <strong>${opNames[correctEq.op]||correctEq.op}</strong>`
           : '💡 חשוב שוב איזו פעולה מתאימה לשאלה';
         showFb('part', `⚠️ המספר נכון — אבל המשוואה שגויה!`, `${q.answer} נכון, אבל המשוואה שלך לא מתאימה לשאלה.<br>${eqHint}<br><br>נשארו ${qs.attemptLimit - qs.attempts} ניסיון/ות`);
-        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 2800);
+        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 2800);
       }
 
     } else {
@@ -232,7 +232,7 @@ function submitAns() {
       inp.classList.add('bad');
       document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
       addPts(-cfg.ptsWrong);
-      inp.value=''; setTimeout(()=>inp.classList.remove('bad'), 400);
+      inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
       handleStreak(false);
 
       if (qs.attempts >= qs.attemptLimit) {
@@ -241,7 +241,7 @@ function submitAns() {
         endQ();
       } else {
         showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
-        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
+        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 1600);
       }
     }
     return;
@@ -266,7 +266,7 @@ function submitAns() {
     inp.classList.add('bad');
     document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
     addPts(-cfg.ptsWrong);
-    inp.value=''; setTimeout(()=>inp.classList.remove('bad'), 400);
+    inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
     handleStreak(false);
     if (qs.attempts >= qs.attemptLimit) {
       showFb('bad', '❌ הפעם לא...', buildExpl(q));
@@ -274,7 +274,7 @@ function submitAns() {
       endQ();
     } else {
       showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
-      setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); inp.focus(); }, 1600);
+      setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 1600);
     }
   }
 }
@@ -472,7 +472,7 @@ function loadExamQ(){
     const emv=document.getElementById('emv');
     if(emv){let h='<div class="mulvis-row">';for(let i=0;i<Math.min(q.mulA,6);i++){h+='<div class="mg">';for(let j=0;j<Math.min(q.mulB,8);j++)h+=`<div class="mi">${q.mulEmoji}</div>`;h+='</div>';}h+='</div>';emv.innerHTML=h;}
   }
-  setTimeout(()=>{const e=document.getElementById('eInp');if(e)e.focus();},150);
+  mountMathDesk(q,area.querySelector('.qtxt'),document.getElementById('examVisual'),document.getElementById('eInp'));
 }
 
 function submitExamAns(){

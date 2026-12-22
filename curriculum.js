@@ -282,7 +282,7 @@ function minigameQuestion(diff) {
   const grade=arcadeGradeId();
   if(!grade)throw new Error('A learner grade is required for games');
   const fits=q=>q && q.text && Number.isFinite(q.answer) &&
-    (!q.grade || q.grade===grade) && !q.visual && !q.shapeHtml && !q.fraction;
+    (!q.grade || q.grade===grade) && !q.visual && !q.shapeHtml && !q.fraction && !q.choices && !q.orderCards;
   // Classic games have a single numeric input and cannot show a worksheet diagram.
   if(window.GRADE_CONFIG?.gradeId===grade){
     const worksheet=worksheetGrades[grade];

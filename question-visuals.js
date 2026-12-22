@@ -37,6 +37,7 @@ function localizeMeasurementUnits(text,language) {
 const explicitUnknown = /[□■▲]|__+|[🔺🔵⬜].*?=|\?(?=\s*[/⁄=+×÷−-])|(?<=[/⁄])\?/u;
 
 function usesTriangle(q) {
+  if(q.variantKey?.includes(':lab-'))return false;
   if(q.workedCheck || q.visual?.kind==='worksheetPair') return false;
   if(q.cat==='unknown'||q.diagramUnknown) return true;
   if(!'אבגדהו'.includes(q.grade||window.GRADE_CONFIG?.gradeId||'!')) return false;
@@ -76,7 +77,8 @@ function questionPrompt(q) {
     const index = ['en','ru','ar'].indexOf(language);
     const text = q.extraLocalizations?.[language] || (index >= 0 && q.localized?.[index]) || interfaceText(q.text,language);
     const localized=localizeMeasurementUnits(text,language);
-    const prompt=q.visual?.kind==='worksheetPair'?localized.split('\n').map(formatQuestionMath).join('<br>'):
+    const separate=q.visual?.kind==='worksheetPair'||q.workedCheck||q.variantKey?.includes(':lab-');
+    const prompt=separate?localized.split('\n').map(formatQuestionMath).join('<br>'):
       usesTriangle(q)?missingNumberPrompt(triangleText(localized,q.text)):formatQuestionMath(localized);
     return `<span class="question-language" data-language="${language}" dir="auto"${language===activeLanguage?'':' hidden'}>${prompt}</span>`;
   }).join('');
@@ -102,7 +104,7 @@ function formatQuestionMath(text) {
 function formatMathTokens(text) {
   const escape = text => text.replace(/[&<>"']/g, char =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
-  const tokens = /\u2066([^\u2069]+)\u2069|([□■●▲]|__|[−-]?\d+(?:[.,]\d+)*)(?:\s*([÷/⁄])\s*([□■●▲]|[−-]?\d+(?:[.,]\d+)*))?[%°]?/g;
+  const tokens = /\u2066([^\u2069]+)\u2069|([□■●▲]|__|[−-]?\d+(?:[.,]\d+)*)(?:\s*([/⁄])\s*([□■●▲]|[−-]?\d+(?:[.,]\d+)*))?[%°]?/g;
   let result = '';
   let cursor = 0;
   for (const match of text.matchAll(tokens)) {
@@ -151,7 +153,7 @@ function mountQuestionVisual(container, q) {
         if(container.id!=='familyVisual' && qs.done)return;
         cell.setAttribute('aria-pressed',String(cell.getAttribute('aria-pressed')!=='true'));
         const input=document.getElementById(container.id==='familyVisual'?'familyAnswer':container.id==='examVisual'?'eInp':'ansInp');
-        if(input)input.value=String(grid.querySelectorAll('[aria-pressed="true"]').length);
+        if(input){input.value=String(grid.querySelectorAll('[aria-pressed="true"]').length);input.dispatchEvent(new Event('input'));}
       };
       grid.append(cell);
     }
