@@ -195,7 +195,15 @@
         <span class="spark-foot">${medal(stars(key))}<span class="stickers" aria-hidden="true">${earned(key)}</span><span class="spark-play" aria-hidden="true">▶</span></span></button>`).join('')}</div></section>`;
     window.scrollTo(0,0);
   }
+  // Count actual rounds, excluding a board previewed on the way to classic mode.
+  let played;
+  function beginPlay(){
+    if(played===board)return;
+    played=board;
+    window.BrainActivity?.startGame(id);
+  }
   function start(key,level,quest=false){
+    window.BrainActivity?.stopGame();
     if(!grade())return;
     id=key;stage=level;
     if(id==='mushroom')MushroomMemory.reset();
@@ -237,6 +245,7 @@
     const old=board.slots.slice();
     board.place(i,to);
     if(old.some((v,k)=>board.slots[k]!==v)){
+      beginPlay();
       trailHistory.push(old);
       if(trailHistory.length>50)trailHistory.shift();
       playCue('tap');
@@ -490,6 +499,7 @@
       if(!MushroomMemory.playing())return;
       feedback=board.hint()===i?solution(board.clue(),board.values[i]):mathNumber(board.values[i]);
     }
+    beginPlay();
     message=(id==='trail'?board.check():board.play(i))||'';
     if(id==='fishing'&&first!==null&&first!==i){
       const total=board.fish[first]+board.fish[i];
@@ -498,6 +508,7 @@
     playCue(message||'tap');
     if(message==='win'){
       won=true;
+      window.BrainActivity?.finishGame(id);
       if(inQuest){trip.done++;saveTrip()}
       awardStage();
       try{localStorage.setItem(storageKey()+'.'+id,Math.max(stage+1,stars(id)))}catch{}
@@ -541,6 +552,7 @@
     switch(data.action){
       case 'remember':{
         if(id!=='mushroom'||won)return;
+        beginPlay();
         MushroomMemory.toggle();
         feedback='';message='';playCue('tap');render();
         const target=MushroomMemory.playing()?'.mm-block:enabled':'[data-action=remember]';
@@ -590,6 +602,7 @@
     homeTile();
     if(screen.classList.contains('on')&&screen.querySelector('.spark'))id?render():hub();
   });
+  window.arcadeGameName=(id,lang)=>ids.includes(id) ? text[id].split('|')[translationLanguages.indexOf(lang)+1] : '';
   window.openMinigames=hub;
   window.refreshArcadeTile=homeTile;
   homeTile();

@@ -206,6 +206,7 @@ window.FishingGame = (function () {
 
   function cast() {
     if (state.phase !== 'idle') return;
+    window.BrainActivity?.startGame('fishing');
     state.phase = 'casting';
     state.casts++;
     state.hookedFish = pickFish();
@@ -221,7 +222,9 @@ window.FishingGame = (function () {
     const ua = numericAnswer(inp.value);
     const q = state.activeQ, f = state.hookedFish;
     if (isNaN(ua)) { inp.style.borderColor = '#fa5252'; setTimeout(() => inp.style.borderColor = f.color+'66', 600); return; }
+    window.BrainActivity?.question(q);
     if (ua === q.answer) {
+      window.BrainActivity?.finishGame('fishing');
       const entry = { ...f, caughtAt: Date.now(), nickname: f.name };
       state.aquarium.push(entry);
       state.totalPts += f.pts;

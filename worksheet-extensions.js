@@ -641,7 +641,12 @@ function expandedChoices(choices,grade,cat,edition){
   const original=choices.map(choice=>choice.make
     ? {...choice,make:()=>expandSkillQuestion(grade,cat,choice.diff,choice.key,choice.make,edition)}
     : choice);
-  return edition>=8 ? original.concat(labChoices(grade,cat)) : original;
+  const deck = edition>=8 ? original.concat(labChoices(grade,cat)) : original;
+  // Preserve the selected skill even when its generator deals a different story.
+  return deck.map((choice,index)=>choice.make ? {...choice,make:()=>{
+    const q=choice.make();
+    return q && {...q,skillKey:grade+':'+cat+':pick'+index};
+  }} : choice);
 }
 // Short inverse and comparison tasks for worksheet tracks with a named skill.
 // Source formats include 100table-1, clock-reading-beginners, rectangle-1-4,

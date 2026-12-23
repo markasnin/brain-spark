@@ -21,6 +21,7 @@ function cleanUsername(val) {
 }
 
 function show(id) {
+  if (document.querySelector('#minigameScreen.on')) window.BrainActivity?.stopGame();
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById(id).classList.add('on');
   if (id === 'home') updateHome();

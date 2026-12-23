@@ -172,6 +172,7 @@ window.BuilderGame = (function () {
     const ua = numericAnswer(inp.value);
     if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor='',500); return; }
     const q = st.activeQ;
+    window.BrainActivity?.question(q);
     if (ua === q.answer) {
       st.streak++;
       if (st.qContext === 'build') {
@@ -186,6 +187,7 @@ window.BuilderGame = (function () {
       mgSave({ score: st.score, resources: st.resources, turn: st.turn, population: st.population, grid: st.grid.map(r=>r.map(c=>c?{name:c.name,emoji:c.emoji,color:c.color}:null)) });
       if (st.turn >= st.maxTurns) {
         st.phase = 'win';
+        window.BrainActivity?.finishGame('builder');
         SparkShop.earn(2);
         render();
         return;
@@ -214,6 +216,7 @@ window.BuilderGame = (function () {
   function cancelQ()     { st.phase = 'city'; render(); }
 
   function restart() {
+    window.BrainActivity?.startGame('builder');
     st = {phase:'city',resources:20,score:0,turn:0,maxTurns:15,grid:Array(GRID_H).fill(null).map(()=>Array(GRID_W).fill(null)),selectedBuilding:null,activeQ:null,population:0,happiness:80,streak:0};
     render();
   }

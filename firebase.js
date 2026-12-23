@@ -1,14 +1,14 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=152";
+import "./family.js?v=153";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
   reauthenticateWithCredential, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { Bytes, runTransaction, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
-  collection, getDocs, query, where }
+  collection, getDocs, getDocsFromServer, query, where }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -38,10 +38,68 @@ window.saveFeedback = async (kind, message, language, file, type) => {
 };
 
 const inboxOwner = 'gCw35pToIaYbmejcOox7DY5XQn73';
+// The same private account owns the feedback inbox and the activity report.
+// Reports are requested explicitly and paginated. Filters reuse the loaded pages.
+let loggingIn = false;
+const rosterSource = 'publicProfiles';
+async function activityPage(source, since, cursor) {
+  if (auth.currentUser?.uid !== inboxOwner) throw new Error('Owner only');
+  const sessions = source === 'sessions';
+  const size = sessions ? 500 : 60;
+  const filters = sessions ? [where('started','>=',new Date(since)),orderBy('started','desc')] : [];
+  if (cursor) filters.push(startAfter(cursor));
+  const page = await getDocsFromServer(query(collection(db,sessions ? 'activitySessions' : rosterSource),
+    ...filters,limit(size)));
+  if (auth.currentUser?.uid !== inboxOwner) throw new Error('Account changed');
+  const data = page.docs.map(entry => sessions
+    ? {id:entry.id,...entry.data()}
+    : window.ActivityReport.profile(entry.id,entry.data()));
+  return {data,cursor:page.size === size ? page.docs.at(-1) : null};
+}
+
+function startActivity(user,signIn,isNew) {
+  const uid = user.uid;
+  const connect = () => window.BrainActivity?.connect({
+    uid, signIn, isNew,
+    grade:()=>window.familyAccounts.isParent() ? 'parent' : window._grade,
+    save(id,data,first) {
+      if (auth.currentUser?.uid !== uid) return;
+      const ref = doc(db,'activitySessions',id);
+      if (first) return setDoc(ref,{...data,started:serverTimestamp(),updated:serverTimestamp()});
+      return updateDoc(ref,{activeSeconds:data.activeSeconds,stats:data.stats,updated:serverTimestamp()});
+    }
+  });
+  const prefs = document.getElementById('activityPrefs');
+  const enabled = prefs.querySelector('input');
+  const key = 'brainspark.activity.disabled';
+  try { enabled.checked = localStorage.getItem(key) !== 'yes'; }
+  catch { enabled.checked = false; }
+  prefs.hidden = false;
+  enabled.onchange = () => {
+    try { localStorage.setItem(key,enabled.checked ? 'no' : 'yes'); } catch {}
+    if (enabled.checked) {
+      signIn = isNew = false;
+      connect();
+    } else {
+      window.BrainActivity?.disconnect();
+    }
+  };
+  if (enabled.checked) connect();
+}
+
 function resetInbox(user) {
   for (const box of document.querySelectorAll('[data-feedback-box]')) {
     box.querySelector('.feedback-inbox')?.remove();
+    box.querySelector('.activity-launch')?.remove();
     if (user?.uid !== inboxOwner) continue;
+    const analytics = document.createElement('button');
+    analytics.type = 'button';
+    analytics.className = 'activity-launch';
+    analytics.textContent = '📊 נתוני פעילות';
+    analytics.onclick = () => {
+      if (auth.currentUser?.uid === inboxOwner) window.ActivityReport.open(activityPage);
+    };
+    box.prepend(analytics);
     const panel = document.createElement('details');
     panel.className = 'feedback-box feedback-inbox';
     const title = document.createElement('summary');
@@ -133,6 +191,11 @@ const initialConfig=structuredClone(cfg);
 let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
+  window.BrainActivity?.disconnect();
+  window.ActivityReport?.close();
+  const prefs = document.getElementById('activityPrefs');
+  prefs.hidden = true;
+  prefs.querySelector('input').onchange = null;
   DailyStreak.clear();
   SparkShop.clear();
   qs.isDaily=false;
@@ -157,7 +220,9 @@ function clearAccount(){
 onAuthStateChanged(auth, async user => {
   if (registering) return;
   try {
-    await enterAccount(user);
+    const signIn = loggingIn;
+    loggingIn = false;
+    await enterAccount(user,signIn);
     if (auth.currentUser?.uid === user?.uid) document.getElementById('startup')?.remove();
   } catch (error) {
     console.warn('Account startup failed', error.code);
@@ -165,7 +230,7 @@ onAuthStateChanged(auth, async user => {
     if (retry) retry.hidden = false;
   }
 });
-async function enterAccount(user) {
+async function enterAccount(user,signIn=false,isNew=false) {
   if (user) {
     if(window._fbUser?.uid!==user.uid)clearAccount();
     window._fbUser = user;
@@ -174,7 +239,9 @@ async function enterAccount(user) {
     if(auth.currentUser?.uid!==user.uid)return;
     window.applyGenderTheme?.(window._gender);
     try { await window.familyAccounts.init(user); } catch(e) { console.warn('Family profile unavailable',e.code); }
-    if (auth.currentUser?.uid!==user.uid || window.familyAccounts.parentHomeOnly()) return;
+    if (auth.currentUser?.uid!==user.uid) return;
+    startActivity(user,signIn,isNew);
+    if (window.familyAccounts.parentHomeOnly()) return;
     document.getElementById('auth-scr').classList.remove('on');
     if (!window._username) {
       document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
@@ -374,7 +441,7 @@ window.fbRegister = async function() {
     window._username    = cleanU;
     window._grade       = grade;
     window._friends     = [];
-    await enterAccount(cred.user);
+    await enterAccount(cred.user,true,true);
   } catch(e) {
     document.getElementById('authBtn').disabled = false;
     document.getElementById('authBtn').textContent = 'הרשמה ✅';
@@ -395,18 +462,21 @@ window.fbLogin = async function() {
     document.getElementById('loginBtn').textContent = 'נכנס...';
     const clean     = username.trim().toLowerCase().replace(/[^\u05d0-\u05eaa-z0-9]/g, '');
     const fakeEmail = username.includes('@')?username.toLowerCase():clean+'@brainspark.local';
+    loggingIn = true;
     await signInWithEmailAndPassword(auth, fakeEmail, pass);
   } catch(e) {
     document.getElementById('loginBtn').disabled = false;
     document.getElementById('loginBtn').textContent = '🚀 כניסה';
     err.textContent = 'שם משתמש או סיסמה שגויים';
     err.style.display = 'block';
+    loggingIn = false;
   }
 };
 
 // ── LOGOUT ──
 window.fbLogout = async function() {
   if (!confirm('להתנתק?')) return;
+  await Promise.race([window.BrainActivity?.flush(),new Promise(resolve=>setTimeout(resolve,400))]);
   await signOut(auth);
 };
 
