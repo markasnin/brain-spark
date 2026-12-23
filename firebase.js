@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=153";
+import "./family.js?v=154";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -87,19 +87,52 @@ function startActivity(user,signIn,isNew) {
   if (enabled.checked) connect();
 }
 
+// The URL selects a view. Both opening it and reading each page require the owner.
+function syncActivityRoute() {
+  if (location.hash !== '#activity') {
+    window.ActivityReport?.close();
+    return;
+  }
+  if (!auth.currentUser || auth.currentUser.uid !== window._fbUser?.uid) return;
+  if (auth.currentUser.uid !== inboxOwner) {
+    history.replaceState(history.state,'',location.pathname+location.search);
+    showToast(document.documentElement.lang==='he'?'הדוח זמין לבעל האתר בלבד':'Only the site owner can open this report.');
+    return;
+  }
+  if (!document.getElementById('activityReport')) {
+    window.ActivityReport.open(activityPage,inboxOwner,()=>{
+      if (history.state?.fromBrainSpark) history.back();
+      else {
+        history.replaceState(history.state,'',location.pathname+location.search);
+        window.ActivityReport.close();
+      }
+    });
+  }
+}
+window.addEventListener('hashchange',syncActivityRoute);
+
+function activityButton() {
+  const button = document.createElement('button');
+  button.className = 'activity-launch';
+  button.type = 'button';
+  button.textContent = '📊 נתוני פעילות';
+  button.onclick = () => {
+    if (auth.currentUser?.uid !== inboxOwner) return;
+    if (location.hash !== '#activity') history.pushState({fromBrainSpark:true},'','#activity');
+    syncActivityRoute();
+  };
+  return button;
+}
 function resetInbox(user) {
+  document.querySelectorAll('.activity-launch').forEach(el=>el.remove());
+  if (user?.uid === inboxOwner) {
+    document.querySelector('.header-actions').append(activityButton());
+    document.querySelector('#mobileHomeDrawer nav').prepend(activityButton());
+  }
   for (const box of document.querySelectorAll('[data-feedback-box]')) {
     box.querySelector('.feedback-inbox')?.remove();
-    box.querySelector('.activity-launch')?.remove();
     if (user?.uid !== inboxOwner) continue;
-    const analytics = document.createElement('button');
-    analytics.type = 'button';
-    analytics.className = 'activity-launch';
-    analytics.textContent = '📊 נתוני פעילות';
-    analytics.onclick = () => {
-      if (auth.currentUser?.uid === inboxOwner) window.ActivityReport.open(activityPage);
-    };
-    box.prepend(analytics);
+    if (box.closest('#familyScreen')) box.prepend(activityButton());
     const panel = document.createElement('details');
     panel.className = 'feedback-box feedback-inbox';
     const title = document.createElement('summary');
@@ -241,7 +274,10 @@ async function enterAccount(user,signIn=false,isNew=false) {
     try { await window.familyAccounts.init(user); } catch(e) { console.warn('Family profile unavailable',e.code); }
     if (auth.currentUser?.uid!==user.uid) return;
     startActivity(user,signIn,isNew);
-    if (window.familyAccounts.parentHomeOnly()) return;
+    if (window.familyAccounts.parentHomeOnly()) {
+      syncActivityRoute();
+      return;
+    }
     document.getElementById('auth-scr').classList.remove('on');
     if (!window._username) {
       document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
@@ -251,9 +287,11 @@ async function enterAccount(user,signIn=false,isNew=false) {
       document.getElementById('grade-select-scr').classList.add('on');
     } else {
       await loadGradeConfig(window._grade);
+      if (auth.currentUser?.uid!==user.uid) return;
       document.getElementById('home').classList.add('on');
       updateHome();
     }
+    syncActivityRoute();
   } else {
     clearAccount();
     window._fbUser = null;
