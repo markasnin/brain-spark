@@ -1,6 +1,7 @@
 // Order follows translationLanguages after Hebrew. The game state survives language switches.
 (() => {
   const text = {
+    ...MushroomMemory.words,
     quest:'הרפתקת ספארק|Spark Quest|Квест «Искра»|مغامرة سبارك|Aventure Spark|Квест «Іскра»',
     questIntro:'שלושה משחקים שונים בהרפתקה אחת!|Play three different games on one adventure.|Три разные игры в одном приключении!|ثلاث ألعاب مختلفة في مغامرة واحدة!|Trois jeux différents en une seule aventure !|Три різні гри в одній пригоді!',
     resume:'המשך|Continue|Продолжить|متابعة|Continuer|Продовжити',
@@ -73,9 +74,10 @@
     off:'כבוי|Unlit|Не горит|مطفأة|Éteinte|Не горить'
   };
   const t=key=>text[key].split('|')[translationLanguages.indexOf(activeLanguage)+1];
-  const colors={fishing:'#42bbd0',rocket:'#363466',chef:'#ffa884',dungeon:'#7965a4',builder:'#8cd9ec',trail:'#8ad9c4',vault:'#456697',lights:'#37346c'};
+  const colors={mushroom:'#87d6ed',fishing:'#42bbd0',rocket:'#363466',chef:'#ffa884',dungeon:'#7965a4',builder:'#8cd9ec',trail:'#8ad9c4',vault:'#456697',lights:'#37346c'};
   const ids=Object.keys(colors);
   const prizes={
+    mushroom:['🍄','🌼','👑'],
     fishing:['🐚','🐡','🐬'], rocket:['☄️','🛰️','🪐'], chef:['🍪','🧁','🎂'], dungeon:['🗝️','🛡️','👑'],
     builder:['🏠','🏫','🏰'], trail:['🥾','🧭','🏔️'], vault:['🪙','💎','🏆'], lights:['🕯️','🌀','🕎']
   };
@@ -89,13 +91,13 @@
     try{return Math.min(3,Math.max(0,parseInt(localStorage.getItem(storageKey()+'.'+id),10)||0))}catch{return 0}
   }
   const medal=n=>`<span class="spark-stars" dir="ltr" aria-label="${n}/3">${[1,2,3].map(i=>`<span class="${i<=n?'earned':''}">${i<=n?'★':'☆'}</span>`).join('')}</span>`;
-  const art=(id,progress)=>`<span class="spark-scene" style="--sky:${colors[id]}">${arcadeArt(id,progress)}</span>`;
+  const art=(id,progress)=>id==='mushroom'?MushroomMemory.thumbnail(!!progress):`<span class="spark-scene" style="--sky:${colors[id]}">${arcadeArt(id,progress)}</span>`;
   const score=()=>ids.reduce((n,id)=>n+stars(id),0);
   function homeTile(){
     const b=document.getElementById('minigamesBtn');
     if(!b)return;
     b.disabled=!grade();
-    b.innerHTML=`<span class="spark-pad" aria-hidden="true">🎮</span><strong>${t('arcade')}</strong><bdi dir="ltr">⭐ ${score()} / 24</bdi>`;
+    b.innerHTML=`<span class="spark-pad" aria-hidden="true">🎮</span><strong>${t('arcade')}</strong><bdi dir="ltr">⭐ ${score()} / ${ids.length*3}</bdi>`;
   }
   let id,stage,board,hint,message,won,payout;
   async function awardStage(){
@@ -110,7 +112,7 @@
     if(current)current.innerHTML=SparkShop.result(2*(stage+1),payout);
   }
   // Save completed stops per player and grade, never a partly solved round.
-  const symbols={fishing:'🐠',rocket:'🚀',chef:'🧁',builder:'🏗️',dungeon:'🏰',lights:'🕯️',vault:'🔐',trail:'🥾'};
+  const symbols={mushroom:'🍄',fishing:'🐠',rocket:'🚀',chef:'🧁',builder:'🏗️',dungeon:'🏰',lights:'🕯️',vault:'🔐',trail:'🥾'};
   let trip,inQuest=false,trailHistory=[],feedback='';
   function saveTrip(){
     try{localStorage.setItem(trip.key,JSON.stringify({games:trip.games,done:trip.done}))}catch{}
@@ -185,7 +187,7 @@
     screen.style.removeProperty('align-items');
     show('minigameScreen');
     screen.innerHTML=`<section class="spark spark-hub" data-no-translate>
-      <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / 24</bdi></h1><p>${gradeLabel()} · ${t('pick')}</p></div>
+      <header><div><h1>${t('arcade')} <bdi dir="ltr">⭐ ${score()} / ${ids.length*3}</bdi></h1><p>${gradeLabel()} · ${t('pick')}</p></div>
       <button data-action="home">${t('home')}</button></header>
       <div class="spark-features">${questCard()}${SparkShop.banner()}</div>
       <div class="spark-grid">${ids.map(key=>`<button data-game="${key}">
@@ -196,6 +198,7 @@
   function start(key,level,quest=false){
     if(!grade())return;
     id=key;stage=level;
+    if(id==='mushroom')MushroomMemory.reset();
     inQuest=quest;feedback='';trailHistory=[];
     board=SparkRounds[id](grade(),stage);
     won=false;hint=null;message='';
@@ -383,6 +386,7 @@
   };
   function recap(b){
     switch(id){
+      case 'mushroom':return b.order.map((i,j)=>solution(b.clues[j],b.values[i]));
       case 'fishing':{
         const values=[...b.caught].map(i=>targetLabel(b.cards[i].label));
         return values.flatMap((v,i)=>i%2?[]:[`${v} + ${values[i+1]} = ${b.format(b.target)}`]);
@@ -415,6 +419,7 @@
   function progress(){
     let done,total;
     switch(id){
+      case 'mushroom':done=board.step;total=board.values.length;break;
       case 'trail':done=board.path.length;total=board.tiles.length;break;
       case 'rocket':done=board.moves.length;total=board.lanes.length;break;
       case 'builder':done=board.used.length;total=board.blocks.length;break;
@@ -432,6 +437,7 @@
     return `<div class="spark-won">
       <div aria-label="${t('prize')}">${finish?'🏆':prizes[id][stage]}</div>
       <h2>${t(finish?'questDone':stage===2?'complete':'solved')}</h2>
+      ${id==='mushroom'?MushroomMemory.report(board,t):''}
       ${inQuest?routeMap():medal(stage+1)}
       <span role="status" class="ss-result">${SparkShop.result(2*(stage+1),payout)}</span>
       <button data-action="next">${t(next)}${inQuest&&!finish?' · '+t(trip.games[trip.done]):''}</button>
@@ -440,6 +446,7 @@
   }
   function task(){
     const stop=inQuest?`<span>${t('quest')} · ${t('stopLabel')} ${trip.done+1}/3</span>`:gradeLabel();
+    if(id==='mushroom')return MushroomMemory.garden({b:board,t,stage,solve,mathNumber,soundButton,stop,message,feedback});
     return `<div class="spark-task"><b>${stop} · ${t('stage')} ${stage+1} ${prizes[id][stage]}</b>
       <p>${instruction(id)}</p></div>
       <div dir="ltr" class="spark-board">${views[id](board)}</div>
@@ -455,8 +462,8 @@
     screen.innerHTML=`<section class="spark spark-game" data-no-translate>
       <header><button data-action="hub">🎮 ${t('arcade')}</button><h1>${t(id)}</h1>${medal(won?stage+1:stage)}</header>
       <div class="spark-frame" data-world="${id}">
-        ${art(id,board)}${progress()}${won?victory():task()}
-      </div>${inQuest?'':`<div class="spark-modes">${stars(id)>0?`<div class="spark-levels"><span>${t('stage')}</span>${[0,1,2].map(n=>n<=stars(id)?`<button data-stage="${n}" aria-pressed="${stage===n}">${n+1}</button>`:'').join('')}</div>`:''}<button data-action="classic">${t('classic')}</button></div>`}</section>`;
+        ${id==='mushroom'&&!won?'':art(id,board)}${progress()}${won?victory():task()}
+      </div>${inQuest?'':`<div class="spark-modes">${stars(id)>0?`<div class="spark-levels"><span>${t('stage')}</span>${[0,1,2].map(n=>n<=stars(id)?`<button data-stage="${n}" aria-pressed="${stage===n}">${n+1}</button>`:'').join('')}</div>`:''}${id==='mushroom'?'':`<button data-action="classic">${t('classic')}</button>`}</div>`}</section>`;
     const input=screen.querySelector('.dial input[type=number]');
     if(input&&hint===null&&raw&&message==='range')input.value=raw;
     if(won && !matchMedia('(prefers-reduced-motion:reduce)').matches){
@@ -479,6 +486,10 @@
     hint=null;
     feedback='';
     const first=board.first;
+    if(id==='mushroom'){
+      if(!MushroomMemory.playing())return;
+      feedback=board.hint()===i?solution(board.clue(),board.values[i]):mathNumber(board.values[i]);
+    }
     message=(id==='trail'?board.check():board.play(i))||'';
     if(id==='fishing'&&first!==null&&first!==i){
       const total=board.fish[first]+board.fish[i];
@@ -502,6 +513,18 @@
     field?.focus({preventScroll:true});
     field?.select();
   });
+  // Use physical left and right even in RTL, as the blocks stay put.
+  screen.addEventListener('keydown',e=>{
+    if(id!=='mushroom'||!e.target.matches('.mm-block'))return;
+    const blocks=[...screen.querySelectorAll('.mm-block')];
+    const columns=blocks.length===8?4:3;
+    const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key];
+    if(!delta)return;
+    e.preventDefault();
+    let next=blocks.indexOf(e.target)+delta;
+    while(blocks[next]?.disabled)next+=delta;
+    blocks[next]?.focus({preventScroll:true});
+  });
   screen.addEventListener('click',e=>{
     const btn=e.target.closest('.spark button');
     if(!btn||btn.disabled)return;
@@ -516,6 +539,14 @@
     if(data.game)return start(data.game,stars(data.game)%3);
     if(data.move!==undefined)return move(Number(data.move));
     switch(data.action){
+      case 'remember':{
+        if(id!=='mushroom'||won)return;
+        MushroomMemory.toggle();
+        feedback='';message='';playCue('tap');render();
+        const target=MushroomMemory.playing()?'.mm-block:enabled':'[data-action=remember]';
+        screen.querySelector(target)?.focus({preventScroll:true});
+        break;
+      }
       case 'check':move();break;
       case 'retry-coins':if(won && payout==='failed')awardStage();break;
       case 'home':show('home');break;
@@ -532,7 +563,9 @@
         screen.querySelector('[data-action=sound]').focus({preventScroll:true});
         playCue('good');
         break;
-      case 'reset':trailHistory=[];feedback='';board.reset();hint=null;message='';render();break;
+      case 'reset':
+        if(id==='mushroom')MushroomMemory.reset();
+        trailHistory=[];feedback='';board.reset();hint=null;message='';render();break;
       case 'hint':
         if(id==='trail'&&board.hintSlot()===-1){
           screen.querySelector('.trail-check').focus();return;
