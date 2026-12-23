@@ -72,7 +72,7 @@
     }
     button.onclick=start;
     if (!parent) layoutHomeTools();
-    try{if(!localStorage.getItem(key))requestAnimationFrame(start);}catch{}
+    try{if(location.hash!=='#activity' && !localStorage.getItem(key))requestAnimationFrame(start);}catch{}
   }
   document.addEventListener('brainspark-language-change',()=>{
     document.querySelectorAll('.tour-replay').forEach(button=>{labelReplay(button);});
