@@ -394,5 +394,48 @@ const SparkRounds = (() => {
         hi=i-1;return 'high';
       }};
   }
-  return {fishing,trail,dungeon,rocket,chef,builder,lights,vault};
+  function mushroom(g,s) {
+    const count=[6,8,9][s];
+    const sample=(from,to,n)=>shuffle(range(to-from+1).map(i=>i+from)).slice(0,n);
+    let values;
+    if(g===3){
+      // Mix exact quotients with products that have two small factors.
+      const products=range(101).filter(n=>n>=10 && factors(n).length);
+      values=shuffle([...sample(2,8,2+s),...shuffle(products).slice(0,count-2-s)]);
+    }else if(g===7){
+      // Both signs on every board, with zero also possible.
+      const bound=6+3*s, negatives=Math.floor(count/2);
+      values=shuffle([...sample(-bound,-1,negatives),...sample(0,bound,count-negatives)]);
+    }else{
+      const max=[0,10+5*s,50+20*s,0,16+16*s,12+7*s,14+8*s][g];
+      values=sample(g===2?20:2,max,count);
+    }
+    const order=shuffle(range(count)),draw=clueDeck(g,s);
+    const clues=order.map((index,i)=>draw(values[index],i));
+    // The last hidden tile would give the answer away. Bring back two
+    // earlier numbers and let the player solve a final, face-up challenge.
+    const golden=shuffle([order[count-1],...shuffle(order.slice(0,-2)).slice(0,2)]);
+    let step=0,combo=0,best=0,misses=0,revealed=[];
+    return {values,clues,order,golden,
+      get step(){return step},get combo(){return combo},get best(){return best},
+      get misses(){return misses},get revealed(){return revealed},
+      clue:()=>clues[step],hint:()=>order[step],
+      reset(){step=combo=best=misses=0;revealed=[]},
+      play(i){
+        const position=order.indexOf(i);
+        if(step===count || revealed.includes(i))return;
+        if(step===count-1?!golden.includes(i):position<step)return;
+        if(position!==step){
+          revealed.push(i);misses++;combo=0;
+          return values[i]<values[order[step]]?'low':'high';
+        }
+        if(!revealed.length){
+          combo++;
+          best=Math.max(best,combo);
+        }
+        revealed=[];
+        return ++step===count?'win':'good';
+      }};
+  }
+  return {fishing,trail,dungeon,rocket,chef,builder,lights,vault,mushroom};
 })();

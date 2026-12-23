@@ -1,4 +1,4 @@
-const RELEASE = '151';
+const RELEASE = '152';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -47,6 +47,7 @@ const ASSETS = [
   'minigame-chef.js',
   'minigame-builder.js',
   'minigames.js',
+  'mushroom-art.js', 'mushroom.js', 'mushroom.css',
   'arcade-art.js', 'arcade-rounds.js', 'arcade.js', 'arcade.css',
   'shop.js', 'shop-art.js', 'shop.css',
   'minigame-puzzles.js',

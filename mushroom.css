@@ -1,0 +1,368 @@
+/* From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/plastic-dolphin-67
+   MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü)
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE. */
+
+/* Three 16 × 16 sprites. All platform positions use physical coordinates, even in RTL. */
+.mm-platform {position:absolute;display:block;width:96px;height:32px;direction:ltr;left:50%;bottom:12px;transform:translateX(-50%) scale(var(--mm-scale,1));transform-origin:50% bottom;pointer-events:none}
+.mm-platform i {position:absolute;width:2px;height:2px;left:-2px;top:-2px;display:block}
+.mm-platform .mm-brick:nth-child(3) {left:62px}
+.mm-platform .mm-box,.mm-platform .mm-mush {left:30px}
+.mm-platform .mm-box {z-index:1}
+.mm-platform .mm-mush {opacity:0;transform-origin:18px 18px}
+.mm-platform .mm-brick {box-shadow: 2px 2px 0px #ff9999, 4px 2px 0px #ff9999, 6px 2px 0px #ff9999,
+    8px 2px 0px #ff9999, 10px 2px 0px #ff9999, 12px 2px 0px #ff9999,
+    14px 2px 0px #ff9999, 16px 2px 0px #ff9999, 18px 2px 0px #ff9999,
+    20px 2px 0px #ff9999, 22px 2px 0px #ff9999, 24px 2px 0px #ff9999,
+    26px 2px 0px #ff9999, 28px 2px 0px #ff9999, 30px 2px 0px #ff9999,
+    32px 2px 0px #ff9999, 2px 4px 0px #cc3300, 4px 4px 0px #cc3300,
+    6px 4px 0px #cc3300, 8px 4px 0px #cc3300, 10px 4px 0px #cc3300,
+    12px 4px 0px #cc3300, 14px 4px 0px #cc3300, 16px 4px 0px #000,
+    18px 4px 0px #cc3300, 20px 4px 0px #cc3300, 22px 4px 0px #cc3300,
+    24px 4px 0px #cc3300, 26px 4px 0px #cc3300, 28px 4px 0px #cc3300,
+    30px 4px 0px #cc3300, 32px 4px 0px #000, 2px 6px 0px #cc3300,
+    4px 6px 0px #cc3300, 6px 6px 0px #cc3300, 8px 6px 0px #cc3300,
+    10px 6px 0px #cc3300, 12px 6px 0px #cc3300, 14px 6px 0px #cc3300,
+    16px 6px 0px #000, 18px 6px 0px #cc3300, 20px 6px 0px #cc3300,
+    22px 6px 0px #cc3300, 24px 6px 0px #cc3300, 26px 6px 0px #cc3300,
+    28px 6px 0px #cc3300, 30px 6px 0px #cc3300, 32px 6px 0px #000,
+    2px 8px 0px #000, 4px 8px 0px #000, 6px 8px 0px #000, 8px 8px 0px #000,
+    10px 8px 0px #000, 12px 8px 0px #000, 14px 8px 0px #000, 16px 8px 0px #000,
+    18px 8px 0px #000, 20px 8px 0px #000, 22px 8px 0px #000, 24px 8px 0px #000,
+    26px 8px 0px #000, 28px 8px 0px #000, 30px 8px 0px #000, 32px 8px 0px #000,
+    2px 10px 0px #cc3300, 4px 10px 0px #cc3300, 6px 10px 0px #cc3300,
+    8px 10px 0px #000, 10px 10px 0px #cc3300, 12px 10px 0px #cc3300,
+    14px 10px 0px #cc3300, 16px 10px 0px #cc3300, 18px 10px 0px #cc3300,
+    20px 10px 0px #cc3300, 22px 10px 0px #cc3300, 24px 10px 0px #000,
+    26px 10px 0px #cc3300, 28px 10px 0px #cc3300, 30px 10px 0px #cc3300,
+    32px 10px 0px #cc3300, 2px 12px 0px #cc3300, 4px 12px 0px #cc3300,
+    6px 12px 0px #cc3300, 8px 12px 0px #000, 10px 12px 0px #cc3300,
+    12px 12px 0px #cc3300, 14px 12px 0px #cc3300, 16px 12px 0px #cc3300,
+    18px 12px 0px #cc3300, 20px 12px 0px #cc3300, 22px 12px 0px #cc3300,
+    24px 12px 0px #000, 26px 12px 0px #cc3300, 28px 12px 0px #cc3300,
+    30px 12px 0px #cc3300, 32px 12px 0px #cc3300, 2px 14px 0px #cc3300,
+    4px 14px 0px #cc3300, 6px 14px 0px #cc3300, 8px 14px 0px #000,
+    10px 14px 0px #cc3300, 12px 14px 0px #cc3300, 14px 14px 0px #cc3300,
+    16px 14px 0px #cc3300, 18px 14px 0px #cc3300, 20px 14px 0px #cc3300,
+    22px 14px 0px #cc3300, 24px 14px 0px #000, 26px 14px 0px #cc3300,
+    28px 14px 0px #cc3300, 30px 14px 0px #cc3300, 32px 14px 0px #cc3300,
+    2px 16px 0px #000, 4px 16px 0px #000, 6px 16px 0px #000, 8px 16px 0px #000,
+    10px 16px 0px #000, 12px 16px 0px #000, 14px 16px 0px #000,
+    16px 16px 0px #000, 18px 16px 0px #000, 20px 16px 0px #000,
+    22px 16px 0px #000, 24px 16px 0px #000, 26px 16px 0px #000,
+    28px 16px 0px #000, 30px 16px 0px #000, 32px 16px 0px #000,
+    2px 18px 0px #cc3300, 4px 18px 0px #cc3300, 6px 18px 0px #cc3300,
+    8px 18px 0px #cc3300, 10px 18px 0px #cc3300, 12px 18px 0px #cc3300,
+    14px 18px 0px #cc3300, 16px 18px 0px #000, 18px 18px 0px #cc3300,
+    20px 18px 0px #cc3300, 22px 18px 0px #cc3300, 24px 18px 0px #cc3300,
+    26px 18px 0px #cc3300, 28px 18px 0px #cc3300, 30px 18px 0px #cc3300,
+    32px 18px 0px #000, 2px 20px 0px #cc3300, 4px 20px 0px #cc3300,
+    6px 20px 0px #cc3300, 8px 20px 0px #cc3300, 10px 20px 0px #cc3300,
+    12px 20px 0px #cc3300, 14px 20px 0px #cc3300, 16px 20px 0px #000,
+    18px 20px 0px #cc3300, 20px 20px 0px #cc3300, 22px 20px 0px #cc3300,
+    24px 20px 0px #cc3300, 26px 20px 0px #cc3300, 28px 20px 0px #cc3300,
+    30px 20px 0px #cc3300, 32px 20px 0px #000, 2px 22px 0px #cc3300,
+    4px 22px 0px #cc3300, 6px 22px 0px #cc3300, 8px 22px 0px #cc3300,
+    10px 22px 0px #cc3300, 12px 22px 0px #cc3300, 14px 22px 0px #cc3300,
+    16px 22px 0px #000, 18px 22px 0px #cc3300, 20px 22px 0px #cc3300,
+    22px 22px 0px #cc3300, 24px 22px 0px #cc3300, 26px 22px 0px #cc3300,
+    28px 22px 0px #cc3300, 30px 22px 0px #cc3300, 32px 22px 0px #000,
+    2px 24px 0px #000, 4px 24px 0px #000, 6px 24px 0px #000, 8px 24px 0px #000,
+    10px 24px 0px #000, 12px 24px 0px #000, 14px 24px 0px #000,
+    16px 24px 0px #000, 18px 24px 0px #000, 20px 24px 0px #000,
+    22px 24px 0px #000, 24px 24px 0px #000, 26px 24px 0px #000,
+    28px 24px 0px #000, 30px 24px 0px #000, 32px 24px 0px #000,
+    2px 26px 0px #cc3300, 4px 26px 0px #cc3300, 6px 26px 0px #cc3300,
+    8px 26px 0px #000, 10px 26px 0px #cc3300, 12px 26px 0px #cc3300,
+    14px 26px 0px #cc3300, 16px 26px 0px #cc3300, 18px 26px 0px #cc3300,
+    20px 26px 0px #cc3300, 22px 26px 0px #cc3300, 24px 26px 0px #000,
+    26px 26px 0px #cc3300, 28px 26px 0px #cc3300, 30px 26px 0px #cc3300,
+    32px 26px 0px #cc3300, 2px 28px 0px #cc3300, 4px 28px 0px #cc3300,
+    6px 28px 0px #cc3300, 8px 28px 0px #000, 10px 28px 0px #cc3300,
+    12px 28px 0px #cc3300, 14px 28px 0px #cc3300, 16px 28px 0px #cc3300,
+    18px 28px 0px #cc3300, 20px 28px 0px #cc3300, 22px 28px 0px #cc3300,
+    24px 28px 0px #000, 26px 28px 0px #cc3300, 28px 28px 0px #cc3300,
+    30px 28px 0px #cc3300, 32px 28px 0px #cc3300, 2px 30px 0px #cc3300,
+    4px 30px 0px #cc3300, 6px 30px 0px #cc3300, 8px 30px 0px #000,
+    10px 30px 0px #cc3300, 12px 30px 0px #cc3300, 14px 30px 0px #cc3300,
+    16px 30px 0px #cc3300, 18px 30px 0px #cc3300, 20px 30px 0px #cc3300,
+    22px 30px 0px #cc3300, 24px 30px 0px #000, 26px 30px 0px #cc3300,
+    28px 30px 0px #cc3300, 30px 30px 0px #cc3300, 32px 30px 0px #cc3300,
+    2px 32px 0px #000, 4px 32px 0px #000, 6px 32px 0px #000, 8px 32px 0px #000,
+    10px 32px 0px #000, 12px 32px 0px #000, 14px 32px 0px #000,
+    16px 32px 0px #000, 18px 32px 0px #000, 20px 32px 0px #000,
+    22px 32px 0px #000, 24px 32px 0px #000, 26px 32px 0px #000,
+    28px 32px 0px #000, 30px 32px 0px #000, 32px 32px 0px #000;}
+.mm-platform .mm-mush {box-shadow: 14px 2px 0px #fc9838, 16px 2px 0px #fc9838, 18px 2px 0px #fc9838,
+    20px 2px 0px #fc9838, 12px 4px 0px #fc9838, 14px 4px 0px #fc9838,
+    16px 4px 0px #fc9838, 18px 4px 0px #fc9838, 20px 4px 0px #d82800,
+    22px 4px 0px #d82800, 10px 6px 0px #fc9838, 12px 6px 0px #fc9838,
+    14px 6px 0px #fc9838, 16px 6px 0px #fc9838, 18px 6px 0px #d82800,
+    20px 6px 0px #d82800, 22px 6px 0px #d82800, 24px 6px 0px #d82800,
+    8px 8px 0px #fc9838, 10px 8px 0px #fc9838, 12px 8px 0px #fc9838,
+    14px 8px 0px #fc9838, 16px 8px 0px #fc9838, 18px 8px 0px #d82800,
+    20px 8px 0px #d82800, 22px 8px 0px #d82800, 24px 8px 0px #d82800,
+    26px 8px 0px #d82800, 6px 10px 0px #fc9838, 8px 10px 0px #fc9838,
+    10px 10px 0px #fc9838, 12px 10px 0px #fc9838, 14px 10px 0px #fc9838,
+    16px 10px 0px #fc9838, 18px 10px 0px #fc9838, 20px 10px 0px #d82800,
+    22px 10px 0px #d82800, 24px 10px 0px #d82800, 26px 10px 0px #fc9838,
+    28px 10px 0px #fc9838, 4px 12px 0px #fc9838, 6px 12px 0px #fc9838,
+    8px 12px 0px #d82800, 10px 12px 0px #d82800, 12px 12px 0px #d82800,
+    14px 12px 0px #fc9838, 16px 12px 0px #fc9838, 18px 12px 0px #fc9838,
+    20px 12px 0px #fc9838, 22px 12px 0px #fc9838, 24px 12px 0px #fc9838,
+    26px 12px 0px #fc9838, 28px 12px 0px #fc9838, 30px 12px 0px #fc9838,
+    4px 14px 0px #fc9838, 6px 14px 0px #d82800, 8px 14px 0px #d82800,
+    10px 14px 0px #d82800, 12px 14px 0px #d82800, 14px 14px 0px #d82800,
+    16px 14px 0px #fc9838, 18px 14px 0px #fc9838, 20px 14px 0px #fc9838,
+    22px 14px 0px #fc9838, 24px 14px 0px #fc9838, 26px 14px 0px #fc9838,
+    28px 14px 0px #fc9838, 30px 14px 0px #fc9838, 2px 16px 0px #fc9838,
+    4px 16px 0px #fc9838, 6px 16px 0px #d82800, 8px 16px 0px #d82800,
+    10px 16px 0px #d82800, 12px 16px 0px #d82800, 14px 16px 0px #d82800,
+    16px 16px 0px #fc9838, 18px 16px 0px #fc9838, 20px 16px 0px #fc9838,
+    22px 16px 0px #fc9838, 24px 16px 0px #fc9838, 26px 16px 0px #d82800,
+    28px 16px 0px #d82800, 30px 16px 0px #fc9838, 32px 16px 0px #fc9838,
+    2px 18px 0px #fc9838, 4px 18px 0px #fc9838, 6px 18px 0px #d82800,
+    8px 18px 0px #d82800, 10px 18px 0px #d82800, 12px 18px 0px #d82800,
+    14px 18px 0px #d82800, 16px 18px 0px #fc9838, 18px 18px 0px #fc9838,
+    20px 18px 0px #fc9838, 22px 18px 0px #fc9838, 24px 18px 0px #fc9838,
+    26px 18px 0px #d82800, 28px 18px 0px #d82800, 30px 18px 0px #d82800,
+    32px 18px 0px #fc9838, 2px 20px 0px #fc9838, 4px 20px 0px #fc9838,
+    6px 20px 0px #fc9838, 8px 20px 0px #d82800, 10px 20px 0px #d82800,
+    12px 20px 0px #d82800, 14px 20px 0px #fc9838, 16px 20px 0px #fc9838,
+    18px 20px 0px #fc9838, 20px 20px 0px #fc9838, 22px 20px 0px #fc9838,
+    24px 20px 0px #fc9838, 26px 20px 0px #fc9838, 28px 20px 0px #d82800,
+    30px 20px 0px #d82800, 32px 20px 0px #fc9838, 2px 22px 0px #fc9838,
+    4px 22px 0px #fc9838, 6px 22px 0px #fc9838, 8px 22px 0px #fc9838,
+    10px 22px 0px #fc9838, 12px 22px 0px #fc9838, 14px 22px 0px #fc9838,
+    16px 22px 0px #fc9838, 18px 22px 0px #fc9838, 20px 22px 0px #fc9838,
+    22px 22px 0px #fc9838, 24px 22px 0px #fc9838, 26px 22px 0px #fc9838,
+    28px 22px 0px #fc9838, 30px 22px 0px #fc9838, 32px 22px 0px #fc9838,
+    4px 24px 0px #fc9838, 6px 24px 0px #d82800, 8px 24px 0px #d82800,
+    10px 24px 0px #d82800, 12px 24px 0px #fff, 14px 24px 0px #fff,
+    16px 24px 0px #fff, 18px 24px 0px #fff, 20px 24px 0px #fff,
+    22px 24px 0px #fff, 24px 24px 0px #d82800, 26px 24px 0px #d82800,
+    28px 24px 0px #d82800, 30px 24px 0px #fc9838, 10px 26px 0px #fff,
+    12px 26px 0px #fff, 14px 26px 0px #fff, 16px 26px 0px #fff,
+    18px 26px 0px #fff, 20px 26px 0px #fff, 22px 26px 0px #fff,
+    24px 26px 0px #fff, 10px 28px 0px #fff, 12px 28px 0px #fff,
+    14px 28px 0px #fff, 16px 28px 0px #fff, 18px 28px 0px #fff,
+    20px 28px 0px #fff, 22px 28px 0px #fc9838, 24px 28px 0px #fff,
+    10px 30px 0px #fff, 12px 30px 0px #fff, 14px 30px 0px #fff,
+    16px 30px 0px #fff, 18px 30px 0px #fff, 20px 30px 0px #fff,
+    22px 30px 0px #fc9838, 24px 30px 0px #fff, 12px 32px 0px #fff,
+    14px 32px 0px #fff, 16px 32px 0px #fff, 18px 32px 0px #fff,
+    20px 32px 0px #fc9838, 22px 32px 0px #fff;}
+.mm-platform .mm-box {box-shadow: 4px 2px 0px #ce3100, 6px 2px 0px #ce3100, 8px 2px 0px #ce3100,
+    10px 2px 0px #ce3100, 12px 2px 0px #ce3100, 14px 2px 0px #ce3100,
+    16px 2px 0px #ce3100, 18px 2px 0px #ce3100, 20px 2px 0px #ce3100,
+    22px 2px 0px #ce3100, 24px 2px 0px #ce3100, 26px 2px 0px #ce3100,
+    28px 2px 0px #ce3100, 30px 2px 0px #ce3100, 2px 4px 0px #ce3100,
+    4px 4px 0px #ff9c31, 6px 4px 0px #ff9c31, 8px 4px 0px #ff9c31,
+    10px 4px 0px #ff9c31, 12px 4px 0px #ff9c31, 14px 4px 0px #ff9c31,
+    16px 4px 0px #ff9c31, 18px 4px 0px #ff9c31, 20px 4px 0px #ff9c31,
+    22px 4px 0px #ff9c31, 24px 4px 0px #ff9c31, 26px 4px 0px #ff9c31,
+    28px 4px 0px #ff9c31, 30px 4px 0px #ff9c31, 32px 4px 0px #000,
+    2px 6px 0px #ce3100, 4px 6px 0px #ff9c31, 6px 6px 0px #000,
+    8px 6px 0px #ff9c31, 10px 6px 0px #ff9c31, 12px 6px 0px #ff9c31,
+    14px 6px 0px #ff9c31, 16px 6px 0px #ff9c31, 18px 6px 0px #ff9c31,
+    20px 6px 0px #ff9c31, 22px 6px 0px #ff9c31, 24px 6px 0px #ff9c31,
+    26px 6px 0px #ff9c31, 28px 6px 0px #000, 30px 6px 0px #ff9c31,
+    32px 6px 0px #000, 2px 8px 0px #ce3100, 4px 8px 0px #ff9c31,
+    6px 8px 0px #ff9c31, 8px 8px 0px #ff9c31, 10px 8px 0px #ff9c31,
+    12px 8px 0px #ce3100, 14px 8px 0px #ce3100, 16px 8px 0px #ce3100,
+    18px 8px 0px #ce3100, 20px 8px 0px #ce3100, 22px 8px 0px #ff9c31,
+    24px 8px 0px #ff9c31, 26px 8px 0px #ff9c31, 28px 8px 0px #ff9c31,
+    30px 8px 0px #ff9c31, 32px 8px 0px #000, 2px 10px 0px #ce3100,
+    4px 10px 0px #ff9c31, 6px 10px 0px #ff9c31, 8px 10px 0px #ff9c31,
+    10px 10px 0px #ce3100, 12px 10px 0px #ce3100, 14px 10px 0px #000,
+    16px 10px 0px #000, 18px 10px 0px #000, 20px 10px 0px #ce3100,
+    22px 10px 0px #ce3100, 24px 10px 0px #ff9c31, 26px 10px 0px #ff9c31,
+    28px 10px 0px #ff9c31, 30px 10px 0px #ff9c31, 32px 10px 0px #000,
+    2px 12px 0px #ce3100, 4px 12px 0px #ff9c31, 6px 12px 0px #ff9c31,
+    8px 12px 0px #ff9c31, 10px 12px 0px #ce3100, 12px 12px 0px #ce3100,
+    14px 12px 0px #000, 16px 12px 0px #ff9c31, 18px 12px 0px #ff9c31,
+    20px 12px 0px #ce3100, 22px 12px 0px #ce3100, 24px 12px 0px #000,
+    26px 12px 0px #ff9c31, 28px 12px 0px #ff9c31, 30px 12px 0px #ff9c31,
+    32px 12px 0px #000, 2px 14px 0px #ce3100, 4px 14px 0px #ff9c31,
+    6px 14px 0px #ff9c31, 8px 14px 0px #ff9c31, 10px 14px 0px #ce3100,
+    12px 14px 0px #ce3100, 14px 14px 0px #000, 16px 14px 0px #ff9c31,
+    18px 14px 0px #ff9c31, 20px 14px 0px #ce3100, 22px 14px 0px #ce3100,
+    24px 14px 0px #000, 26px 14px 0px #ff9c31, 28px 14px 0px #ff9c31,
+    30px 14px 0px #ff9c31, 32px 14px 0px #000, 2px 16px 0px #ce3100,
+    4px 16px 0px #ff9c31, 6px 16px 0px #ff9c31, 8px 16px 0px #ff9c31,
+    10px 16px 0px #ff9c31, 12px 16px 0px #000, 14px 16px 0px #000,
+    16px 16px 0px #ff9c31, 18px 16px 0px #ce3100, 20px 16px 0px #ce3100,
+    22px 16px 0px #ce3100, 24px 16px 0px #000, 26px 16px 0px #ff9c31,
+    28px 16px 0px #ff9c31, 30px 16px 0px #ff9c31, 32px 16px 0px #000,
+    2px 18px 0px #ce3100, 4px 18px 0px #ff9c31, 6px 18px 0px #ff9c31,
+    8px 18px 0px #ff9c31, 10px 18px 0px #ff9c31, 12px 18px 0px #ff9c31,
+    14px 18px 0px #ff9c31, 16px 18px 0px #ce3100, 18px 18px 0px #ce3100,
+    20px 18px 0px #000, 22px 18px 0px #000, 24px 18px 0px #000,
+    26px 18px 0px #ff9c31, 28px 18px 0px #ff9c31, 30px 18px 0px #ff9c31,
+    32px 18px 0px #000, 2px 20px 0px #ce3100, 4px 20px 0px #ff9c31,
+    6px 20px 0px #ff9c31, 8px 20px 0px #ff9c31, 10px 20px 0px #ff9c31,
+    12px 20px 0px #ff9c31, 14px 20px 0px #ff9c31, 16px 20px 0px #ce3100,
+    18px 20px 0px #ce3100, 20px 20px 0px #000, 22px 20px 0px #ff9c31,
+    24px 20px 0px #ff9c31, 26px 20px 0px #ff9c31, 28px 20px 0px #ff9c31,
+    30px 20px 0px #ff9c31, 32px 20px 0px #000, 2px 22px 0px #ce3100,
+    4px 22px 0px #ff9c31, 6px 22px 0px #ff9c31, 8px 22px 0px #ff9c31,
+    10px 22px 0px #ff9c31, 12px 22px 0px #ff9c31, 14px 22px 0px #ff9c31,
+    16px 22px 0px #ff9c31, 18px 22px 0px #000, 20px 22px 0px #000,
+    22px 22px 0px #ff9c31, 24px 22px 0px #ff9c31, 26px 22px 0px #ff9c31,
+    28px 22px 0px #ff9c31, 30px 22px 0px #ff9c31, 32px 22px 0px #000,
+    2px 24px 0px #ce3100, 4px 24px 0px #ff9c31, 6px 24px 0px #ff9c31,
+    8px 24px 0px #ff9c31, 10px 24px 0px #ff9c31, 12px 24px 0px #ff9c31,
+    14px 24px 0px #ff9c31, 16px 24px 0px #ce3100, 18px 24px 0px #ce3100,
+    20px 24px 0px #ff9c31, 22px 24px 0px #ff9c31, 24px 24px 0px #ff9c31,
+    26px 24px 0px #ff9c31, 28px 24px 0px #ff9c31, 30px 24px 0px #ff9c31,
+    32px 24px 0px #000, 2px 26px 0px #ce3100, 4px 26px 0px #ff9c31,
+    6px 26px 0px #ff9c31, 8px 26px 0px #ff9c31, 10px 26px 0px #ff9c31,
+    12px 26px 0px #ff9c31, 14px 26px 0px #ff9c31, 16px 26px 0px #ce3100,
+    18px 26px 0px #ce3100, 20px 26px 0px #000, 22px 26px 0px #ff9c31,
+    24px 26px 0px #ff9c31, 26px 26px 0px #ff9c31, 28px 26px 0px #ff9c31,
+    30px 26px 0px #ff9c31, 32px 26px 0px #000, 2px 28px 0px #ce3100,
+    4px 28px 0px #ff9c31, 6px 28px 0px #000, 8px 28px 0px #ff9c31,
+    10px 28px 0px #ff9c31, 12px 28px 0px #ff9c31, 14px 28px 0px #ff9c31,
+    16px 28px 0px #ff9c31, 18px 28px 0px #000, 20px 28px 0px #000,
+    22px 28px 0px #ff9c31, 24px 28px 0px #ff9c31, 26px 28px 0px #ff9c31,
+    28px 28px 0px #000, 30px 28px 0px #ff9c31, 32px 28px 0px #000,
+    2px 30px 0px #ce3100, 4px 30px 0px #ff9c31, 6px 30px 0px #ff9c31,
+    8px 30px 0px #ff9c31, 10px 30px 0px #ff9c31, 12px 30px 0px #ff9c31,
+    14px 30px 0px #ff9c31, 16px 30px 0px #ff9c31, 18px 30px 0px #ff9c31,
+    20px 30px 0px #ff9c31, 22px 30px 0px #ff9c31, 24px 30px 0px #ff9c31,
+    26px 30px 0px #ff9c31, 28px 30px 0px #ff9c31, 30px 30px 0px #ff9c31,
+    32px 30px 0px #000, 2px 32px 0px #000, 4px 32px 0px #000, 6px 32px 0px #000,
+    8px 32px 0px #000, 10px 32px 0px #000, 12px 32px 0px #000,
+    14px 32px 0px #000, 16px 32px 0px #000, 18px 32px 0px #000,
+    20px 32px 0px #000, 22px 32px 0px #000, 24px 32px 0px #000,
+    26px 32px 0px #000, 28px 32px 0px #000, 30px 32px 0px #000,
+    32px 32px 0px #000;}
+
+.mm-cover,.mm-garden {isolation:isolate;position:relative;background:#81d8ec}
+.mm-cover>svg,.mm-garden>svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.spark-grid .mm-cover {aspect-ratio:320/150;container-type:inline-size}
+.spark-game .mm-cover {height:124px}
+.mm-cover .mm-platform {bottom:24%;--mm-scale:1.28}
+.mm-cover>i {font:700 1.4rem Rubik,sans-serif;color:#fff8ae;text-shadow:0 2px #da7025;position:absolute;left:29%;top:27%;pointer-events:none}
+.mm-cover>i:last-child {top:17%;left:67%;font-size:1rem}
+.mm-cover .mm-mush,.mm-picked .mm-mush {opacity:1;transform:translateY(-34px)}
+.mm-gold .mm-mush {filter:sepia(1) saturate(4) brightness(1.23) drop-shadow(0 0 5px #ffe067)}
+.mm-gold .mm-box {filter:brightness(1.35) drop-shadow(0 0 5px #ffec7b)}
+.spark-game .spark-frame[data-world=mushroom] {--mm-border:color-mix(in srgb,var(--reading-line) 50%,transparent)}
+.mm-hud,.mm-tools {display:flex;justify-content:center;align-items:center;gap:8px}
+.mm-hud {padding:15px 16px 4px;color:var(--reading-muted);font-size:.89rem;font-weight:600;flex-wrap:wrap}
+.mm-hud>span:first-child {margin-inline-end:auto}
+.mm-hud>span:not(:first-child),.mm-record {padding:5px 10px;border-radius:11px;background:var(--example-fill);color:var(--reading-ink)}
+.mm-hud>span.mm-hot {background:#ffdf91;color:#6e3b16}
+.mm-prompt {display:flex;flex-direction:column;min-height:82px;align-items:center;justify-content:center;gap:6px;padding:8px 16px 14px;line-height:1.25;font-weight:500}
+.mm-prompt b {font-size:clamp(1.07rem,3vw,1.31rem)}
+.mm-prompt strong {font:700 clamp(1.36rem,5.6vw,1.9rem)/1.14 Fredoka,Rubik,sans-serif;word-spacing:.07em}
+.mm-garden {margin-inline:16px;border:1px solid var(--mm-border);border-radius:17px;overflow:hidden}
+.mm-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 5% 30px;max-width:630px;margin:auto}
+.mm-garden[data-size="8"] .mm-tiles {grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:2%}
+.spark .mm-tiles .mm-block {
+  position:relative;margin:auto;isolation:isolate;border:none;background:transparent;box-shadow:none;min-width:0;
+  width:100%;max-width:160px;padding:0;color:#1d2b4a;outline-offset:-3px;
+  min-height:clamp(112px,17vh,148px);touch-action:manipulation;overflow:visible;
+  transform:none!important;scale:1!important;translate:none!important;opacity:1;
+}
+.spark .mm-garden[data-size="9"] .mm-block {min-height:clamp(100px,13vh,126px)}
+.spark .mm-block:focus-visible {outline:3px solid #372360!important;background:#fffbdb70}
+[data-appearance=dark] .spark .mm-block:focus-visible {outline-color:#fff5a5!important;background:#fff5a51f}
+.spark .mm-block:disabled {cursor:default}
+.mm-garden .mm-platform {bottom:17px;filter:drop-shadow(0 4px #25173844)}
+.mm-value {display:block;position:absolute;left:50%;bottom:60px;transform:translateX(-50%);font:700 1.36rem/1.15 Fredoka,Rubik,sans-serif;padding:3px 9px;border:2px solid #253451;min-width:45px;border-radius:10px;background:#fffdf2;box-shadow:0 3px #29305255}
+.mm-value::after {content:"";position:absolute;bottom:-6px;left:calc(50% - 4px);width:8px;height:8px;background:inherit;border-right:2px solid #253451;border-bottom:2px solid #253451;transform:rotate(45deg)}
+.mm-wrong .mm-value {background:#ffd8bc}
+.mm-wrong .mm-box {filter:saturate(.42)}
+.mm-picked .mm-box {filter:grayscale(.8) brightness(.82)}
+.mm-picked .mm-platform::after {content:"✓";display:grid;place-items:center;position:absolute;bottom:3px;left:35px;width:26px;height:26px;border-radius:4px;background:#125e50;color:#fff;font:700 1.15rem Rubik,sans-serif;z-index:2}
+.mm-picked .mm-brick {filter:saturate(.62)}
+.spark-game .mm-tools {margin:10px 16px 17px}
+.spark-game .mm-tools button {min-width:44px;flex:1}
+.spark-game .mm-tools button[data-action=sound] {flex:0 0 46px;padding-inline:0}
+.spark-game .mm-tools button.mm-toggle {color:var(--contrast);background:var(--accent);font-weight:700}
+.spark-game .mm-garden[data-mode=study]+.mm-tools {margin-top:18px}
+.spark-game .mm-garden+output {padding:9px 10px 0;min-height:31px}
+.mm-record {font-size:1rem;font-weight:600}
+
+@keyframes mm-rise {
+  0% {transform:scale(.8) translateY(0)}
+  50% {transform:scale(1.1) translateY(-80px)}
+  100% {transform:scale(1.1) translateY(-35px)}
+}
+@keyframes mm-hit {0%,100%{translate:0 0}40%{translate:0 -9px}}
+@keyframes mm-wobble {0%,100%{translate:0 0}25%{translate:-5px 0}75%{translate:5px 0}}
+@keyframes mm-shine {0%,100%{opacity:.6}50%{opacity:1;scale:1.22}}
+@media(prefers-reduced-motion:no-preference){
+  .mm-fresh .mm-mush,.spark-game .mm-cover .mm-mush {animation:mm-rise .5s linear forwards}
+  .mm-fresh .mm-box {animation:mm-hit .24s ease-out}
+  .mm-wrong:focus .mm-platform {animation:mm-wobble .28s ease-out}
+  .mm-cover>i {animation:mm-shine 2s ease-in-out infinite alternate}
+  .mm-cover>i:last-child {animation-delay:.7s}
+  .mm-block:enabled .mm-platform {transition:translate .2s ease-out}
+  .mm-block:enabled:active .mm-platform {translate:0 3px}
+  @media(hover:hover){
+    .mm-block:enabled:hover .mm-platform {translate:0 -3px}
+    .mm-block:enabled:hover .mm-mush,.spark-grid button:hover .mm-cover .mm-mush {animation:mm-rise .5s linear forwards;opacity:1}
+  }
+}
+@media(max-width:550px){
+  .mm-hud {font-size:.8rem;gap:4px;padding:12px 10px 3px}
+  .mm-hud>span:not(:first-child) {padding:4px 6px}
+  .mm-tiles {padding:10px 1% 24px}
+  .mm-garden {margin-inline:9px}
+  .mm-garden[data-size="8"] .mm-platform {--mm-scale:.82}
+  .mm-prompt {font-size:.93rem;min-height:76px;padding:9px 10px}
+  .mm-value {font-size:1.18rem;min-width:37px;padding:3px 6px}
+  .spark-game .mm-tools {margin-inline:10px}
+}
+@media(max-width:450px){
+  .spark-grid .mm-cover .mm-platform {--mm-scale:.8;bottom:18%}
+  .mm-cover>i {left:17%;font-size:1rem}
+  .mm-cover>i:last-child {left:76%;font-size:.8rem}
+  .mm-garden .mm-platform {--mm-scale:.88}
+  .mm-garden[data-size="8"] .mm-platform {--mm-scale:.68}
+  .mm-garden[data-size="8"] .mm-value {bottom:51px}
+  .mm-value {bottom:56px}
+}
+@media(max-width:360px){
+  .mm-garden .mm-platform {--mm-scale:.73}
+  .mm-garden[data-size="8"] .mm-platform {--mm-scale:.58}
+  .mm-hud {font-size:.73rem}
+  .spark-grid .mm-cover .mm-platform {--mm-scale:.65}
+}
+
+/* Keep the focus ring on the control, with the surrounding sky still tappable. */
+.spark .mm-tiles .mm-block:focus-visible {outline:none!important;background:transparent}
+.spark .mm-block:focus-visible .mm-platform {outline:3px solid #32244e;outline-offset:4px;border-radius:4px}
+[data-appearance=dark] .spark .mm-block:focus-visible .mm-platform {outline-color:#ffed9a}
+.mm-garden.mm-finale .mm-tiles {grid-template-columns:repeat(3,minmax(0,1fr));padding-block:42px 55px}
+.spark .mm-finale .mm-tiles .mm-block {min-height:148px}
+.mm-finale .mm-value {bottom:68px;color:#563300;background:#fff4b8;border-color:#8d5419}
+.mm-finale .mm-value::after {border-color:#8d5419}
+.mm-finale .mm-tiles .mm-wrong {opacity:.55}
+.mm-finale .mm-block:enabled .mm-box {filter:brightness(1.23) drop-shadow(0 0 7px #fff489)}
+.mm-finale .mm-block:enabled .mm-mush {display:none}
+.mm-finale .mm-block:enabled:hover .mm-value {background:#ffe180}
+.mm-garden.mm-finale .mm-platform {--mm-scale:1}
+@media(max-width:450px){
+  .mm-garden.mm-finale .mm-platform {--mm-scale:.83}
+}
+@media(max-width:360px){
+  .mm-garden.mm-finale .mm-platform {--mm-scale:.7}
+}
