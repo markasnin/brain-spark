@@ -186,6 +186,7 @@ function submitAns() {
     const userOp = exprState.op;
 
     const eqResult = checkWordEquation(userA, userOp, userB, q);
+    if (!qs.attempts) window.BrainActivity?.question(q);
     const inp = ansInpEl;
 
     if (eqResult === 'correct') {
@@ -250,6 +251,7 @@ function submitAns() {
   // ── All other question types: just check the number ──
   const userAns = numericAnswer(ansInpEl.value,q.fraction);
   if (isNaN(userAns)) { showToast('✏️ הכנס מספר!'); return; }
+  if (!qs.attempts) window.BrainActivity?.question(q);
   const ok = userAns === q.answer;
   const inp = ansInpEl;
   if (ok) {
@@ -484,6 +486,7 @@ function submitExamAns(){
   if(isNaN(ua)){showToast('✏️ הכנס מספר!');return;}
   const ok=ua===q.answer;
   qs.done=true;
+  window.BrainActivity?.question(q);
   qs.examAnswers.push({q,userAns:ua,correct:ok});
   recordHistory(q,ua,ok);
   if(inp){inp.disabled=true;inp.blur();}

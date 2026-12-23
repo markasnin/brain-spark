@@ -10,6 +10,22 @@ service cloud.firestore {
     function reportPath(id) { return /databases/$(database)/documents/feedback/$(id); }
     function filePath(id) { return /databases/$(database)/documents/feedbackFiles/$(id); }
     function quotaPath() { return /databases/$(database)/documents/feedbackQuota/total; }
+    match /activitySessions/{sessionId} {
+      function validSession(d) {
+        return own(d.uid) && sessionId.matches('[a-zA-Z0-9-]{20,36}')
+          && d.keys().hasOnly(['uid','grade','signIn','isNew','started','updated','activeSeconds','stats'])
+          && (validGrade(d.grade) || d.grade in ['parent','unknown'])
+          && d.signIn is bool && d.isNew is bool
+          && d.activeSeconds is int && d.activeSeconds >= 0 && d.activeSeconds <= 86400
+          && d.stats is string && d.stats.size() <= 20000
+          && d.updated == request.time;
+      }
+      allow read: if own('gCw35pToIaYbmejcOox7DY5XQn73');
+      allow create: if validSession(request.resource.data) && request.resource.data.started == request.time;
+      allow update: if validSession(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated','activeSeconds','stats'])
+        && request.resource.data.activeSeconds >= resource.data.activeSeconds;
+    }
     match /feedbackFiles/{id} {
       allow get: if own('gCw35pToIaYbmejcOox7DY5XQn73');
       allow create: if signed() && !exists(reportPath(id))

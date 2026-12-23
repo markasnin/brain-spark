@@ -195,6 +195,7 @@ window.ChefGame = (function () {
     const inp = document.getElementById('chefAns'); if (!inp) return;
     const ua = numericAnswer(inp.value), c = st.activeOrder;
     if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor=c.color+'88',500); return; }
+    window.BrainActivity?.question(st.activeQ);
     if (ua === st.activeQ.answer) {
       st.customers = st.customers.filter(x=>x.id!==c.id);
       const earn = c.tip + Math.ceil(c.patienceLeft / 3);
@@ -228,16 +229,19 @@ window.ChefGame = (function () {
   }
 
   function endDay() {
+    window.BrainActivity?.finishGame('chef');
     if (st.spawnTimer) { clearInterval(st.spawnTimer); st.spawnTimer = null; }
     st.customers = []; st.activeOrder = null; st.phase = 'dayend'; render();
   }
 
   function nextDay() {
+    window.BrainActivity?.startGame('chef');
     st.day++; st.served = 0; st.failed = 0; st.phase = 'bakery'; render();
     setTimeout(startSpawning, 500);
   }
 
   function restart() {
+    window.BrainActivity?.startGame('chef');
     if (st.spawnTimer) clearInterval(st.spawnTimer);
     st = {phase:'bakery',coins:0,day:1,served:0,failed:0,customers:[],nextId:0,activeOrder:null,ovenLevel:1,activeQ:null,spawnTimer:null};
     render(); setTimeout(startSpawning, 800);

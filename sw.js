@@ -1,4 +1,4 @@
-const RELEASE = '152';
+const RELEASE = '153';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -36,6 +36,7 @@ const ASSETS = [
   'ui.js',
   'tour.js',
   'firebase.js',
+  'activity-tracker.js', 'activity-report.js', 'activity.css',
   'feedback.js',
   'family.js',
   'qrcode.js',

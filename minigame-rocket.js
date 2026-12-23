@@ -316,6 +316,7 @@ window.RocketGame = (function () {
     const ua=numericAnswer(inp.value);
     const ctx=st.questionCtx;
     if(isNaN(ua)){startTimer();return;}
+    window.BrainActivity?.question(st.activeQ);
     const correct=ua===st.activeQ.answer;
     if(correct){
       st.streak++;
@@ -330,7 +331,7 @@ window.RocketGame = (function () {
       if(ctx==='asteroid'){st.hp--;window.showToast&&window.showToast('💥 אסטרואיד פגע!');if(st.hp<=0){st.phase='gameover';}else{st.phase='cockpit';}}
       if(ctx==='boss')    {st.hp--;window.showToast&&window.showToast('👾 הבוס פגע בך!');if(st.hp<=0){st.phase='gameover';}else{st.activeQ=makeQ('hard');render();return;}}
     }
-    if(st.phase==='win') SparkShop.earn(2);
+    if(st.phase==='win') { window.BrainActivity?.finishGame('rocket'); SparkShop.earn(2); }
     else if(st.phase==='gameover') SparkShop.earn(1);
     render();
   }
@@ -354,6 +355,7 @@ window.RocketGame = (function () {
   function continueFlying(){st.phase='cockpit';render();}
 
   function restart(){
+    window.BrainActivity?.startGame('rocket');
     clearTimer();
     if(st.animFrame){cancelAnimationFrame(st.animFrame);st.animFrame=null;}
     st={phase:'cockpit',planetIdx:0,fuel:MAX_FUEL,hp:MAX_HP,pts:0,streak:0,collected:[],activeQ:null,questionCtx:null,bossHp:8,bossMaxHp:8,qTimer:null,qTimeLeft:0,animFrame:null};

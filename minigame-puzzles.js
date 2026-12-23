@@ -64,6 +64,7 @@ function createArcadePuzzle(mode) {
       button.addEventListener('click',()=>{
         difficulty=button.dataset.difficulty;
         started=true;
+        window.BrainActivity?.startGame(mode);
         startRound();
         render();
       });
@@ -84,6 +85,7 @@ function createArcadePuzzle(mode) {
       if (form.hasAttribute('data-code')) {
         if (value === digits.join('')) {
           unlocked=true;
+          window.BrainActivity?.finishGame(mode);
           SparkShop.earn(2);
           render();
         }
@@ -95,6 +97,7 @@ function createArcadePuzzle(mode) {
   }
 
   function checkAnswer(value) {
+    if (Number.isFinite(value)) window.BrainActivity?.question(question);
     if (value !== question.answer) {
       message='לא נכון, נסה שוב';
       const screen=document.getElementById('minigameScreen');
@@ -103,7 +106,7 @@ function createArcadePuzzle(mode) {
     }
     if (!trail) digits.push(String(Math.trunc(Math.abs(question.answer)) % 10));
     round++;
-    if (trail && round === rounds) SparkShop.earn(2);
+    if (trail && round === rounds) { window.BrainActivity?.finishGame(mode); SparkShop.earn(2); }
     message=round===rounds?'':'נכון!';
     if (round<rounds) startRound();
     render();

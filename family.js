@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=152';
+import qrcode from './qrcode.js?v=153';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -286,7 +286,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=152');
+   await import('./jsQR.js?v=153');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -536,6 +536,8 @@ function play(t){
      // Projects running the previous rules still accept the original progress update.
      applied=await save(false);
    }
+   // A transaction can retry or lose a race to another device.
+   if(applied && window._fbUser?.uid===t.child)window.BrainActivity?.question(q);
    if(active!==t.id)return;
    const next=(await getDoc(taskRef(t))).data();if(active!==t.id)return;
    if(applied)showToast(correct?'✅ '+interfaceText('נכון!'):'✏️ '+interfaceText('תשובה')+' '+(q.fraction?q.fraction.join('/'):q.answer));

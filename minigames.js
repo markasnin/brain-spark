@@ -31,13 +31,18 @@ const arcadeLaunchers = {
   builder:'BuilderGame', trail:'TrailGame', vault:'VaultGame',
 };
 
-window._launchGame = id => window[arcadeLaunchers[id]]?.open();
+window._launchGame = id => {
+  window.BrainActivity?.stopGame();
+  window[arcadeLaunchers[id]]?.open();
+  if (!['trail','vault','lights','fishing'].includes(id)) window.BrainActivity?.resumeGame(id);
+};
 
 window.HanukkahGame = {
   open() {
     let lit = 0;
     const screen = document.getElementById('minigameScreen');
     show('minigameScreen');
+    window.BrainActivity?.startGame('lights');
     function render() {
       const done = lit === 8;
       const question = done ? null : minigameQuestion(lit < 3 ? 'easy' : lit < 6 ? 'medium' : 'hard');
@@ -59,13 +64,15 @@ window.HanukkahGame = {
       else screen.querySelector('form').onsubmit = event => {
         event.preventDefault();
         const input = event.currentTarget.querySelector('input');
-        if (numericAnswer(input.value,question.fraction) !== question.answer) {
+        const value = numericAnswer(input.value,question.fraction);
+        if (Number.isFinite(value)) window.BrainActivity?.question(question);
+        if (value !== question.answer) {
           screen.querySelector('.puzzle-card output').textContent = interfaceText('לא נכון, נסה שוב');
           input.select();
           return;
         }
         lit++;
-        if (lit === 8) SparkShop.earn(2);
+        if (lit === 8) { window.BrainActivity?.finishGame('lights'); SparkShop.earn(2); }
         render();
         screen.querySelector('input,[data-replay]')?.focus({preventScroll:true});
       };
