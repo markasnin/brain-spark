@@ -629,6 +629,49 @@ html[lang="ar"] body { font-family:Tahoma,Rubik,sans-serif; }
 
 
 .question-language[hidden] { display:none; }
+/* Keep each instruction, expression and numbered subquestion together. */
+.exercise-copy,.exercise-note,.exercise-list,.exercise-math {display:block}
+.exercise-copy,.exercise-note {text-wrap:pretty;line-height:1.5}
+.exercise-note {margin-top:.22em;color:var(--reading-muted);font-size:.86em;font-weight:500}
+.exercise-list {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  margin-block:.65em;white-space:normal;text-align:center;
+}
+.exercise-list:last-child {margin-block-end:0}
+.exercise-list:first-child {margin-block-start:0}
+.exercise-row {
+  display:flex;align-items:center;gap:.55em;min-width:0;
+  padding:.52em .65em;background:var(--reading-fill);color:var(--reading-ink);
+  border:1px solid var(--reading-line);border-radius:12px;
+}
+.exercise-index {
+  flex:none;display:grid;place-items:center;align-self:flex-start;
+  width:1.85em;height:1.85em;line-height:1;font-weight:750;font-size:.88em;
+  border-radius:9px;background:#c7eee5;color:#185649;
+}
+.exercise-row:nth-child(even) .exercise-index,figure:nth-child(even)>.exercise-index {background:#e4dcfa;color:#4c397a}
+.question-visual figure>.exercise-index {margin-block-end:.45em}
+.exercise-content {min-width:0;flex:1}
+.exercise-row:has(.exercise-index):not(:has(.exercise-copy)) {display:grid;grid-template-columns:1.6em minmax(0,1fr) 1.6em}
+.exercise-row:not(:has(.exercise-copy)) .exercise-index {align-self:center}
+.exercise-math+.exercise-math {margin-block-start:.45em}
+.exercise-content .exercise-copy {font-size:.94em;text-align:start;font-weight:550}
+.exercise-math {
+  text-align:center;line-height:1.45;letter-spacing:normal;
+  font-variant-numeric:tabular-nums;overflow-wrap:normal;word-break:normal;text-wrap:balance;
+}
+.exercise-list .exercise-math {font-size:1.16em;font-weight:750}
+.exercise-content .exercise-copy+.exercise-math {margin-top:.24em}
+.exercise-math .math-token:not(:has(.math-token,.math-fraction)) {white-space:nowrap}
+html[data-appearance] .scr .exercise-row :is(.math-token,.math-fraction) {color:inherit}
+:is(.gcard,.exam-question) .qtxt:has(.exercise-list) {
+  font-size:clamp(1rem,3.4vw,1.18rem);line-height:1.5;font-weight:600;
+}
+@media(max-width:480px) {
+  .exercise-row {padding:8px;gap:7px}
+  .exercise-index {border-radius:7px}
+  .exercise-list .exercise-math {font-size:1.1em}
+}
 .math-fraction { display:inline-grid; grid-template-rows:auto auto; vertical-align:middle; align-items:center; text-align:center; line-height:1.08; margin-inline:.14em; min-inline-size:1ch; padding:.12em .12em; }
 .math-fraction > span:first-child { padding:0 .17em .09em; border-block-end:.085em solid currentColor; }
 .math-fraction > span:last-child { padding:.09em .17em 0; }

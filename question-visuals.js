@@ -72,14 +72,105 @@ function triangleText(text,source) {
   return text.replace(/\bx\b|□|__+|[■●]|🔺|🔵|⬜\uFE0F?|\?(?=\s*[/⁄=+×÷−-])|(?<=[/⁄])\?/gu,'▲');
 }
 
-function questionPrompt(q) {
+// Split exercises before adding math markup. A bullet between calculations
+// separates tasks, while bullets between plain values belong to a single list.
+function exerciseLines(line,nested){
+  const math=line.replace(/[\u2066\u2069]/g,'').trim();
+  const numbered=math.match(/^\(1\)\s+(.+?)\s+\(2\)\s+(.+)$/u);
+  if(numbered)return numbered.slice(1).map((part,i)=>nested?'('+(i+1)+')  '+part:part);
+  const terms=math.split(/\s+[•·]\s+/u);
+  if(terms.length>1){
+    const calculation=/(?:[\d)□▲]\s*[+−×÷=-]|^\d+\/\d+$)/u;
+    return terms.every(t=>calculation.test(t))?terms:[];
+  }
+  // Related multiplication and division facts share a line in older questions.
+  const facts=math.split(/\s{3,}/);
+  if(facts.length>1 && facts.every(f=>f.includes('=')))return facts;
+  return [math];
+}
+
+function exerciseLayout(text,q,language){
+  const dir=supportedLanguages[language];
+  const formula=value=>'<bdi class="exercise-math" dir="ltr">'+formatMathTokens(value)+'</bdi>';
+  const row=(html,index)=>'<span class="exercise-row" role="listitem">'+
+    (index==null?'':'<span class="exercise-index">'+(index+1)+'</span> ')+
+    '<span class="exercise-content">'+html+'</span></span>';
+  const list=rows=>'<span class="exercise-list" role="list" dir="'+dir+'">'+rows.join(' ')+'</span>';
+  const copy=value=>'<span class="exercise-copy">'+formatQuestionMath(value)+'</span>';
+  // The generators use isolated math after a newline or a colon. Story
+  // quantities, units, and negative signs within sentences must stay together.
+  function parts(source,nested=false){
+    const items=[];
+    for(const line of source.split('\n')){
+      const suffix=!line.startsWith('\u2066') && line.match(/^(.+?[:：])\s*(.+)$/u);
+      const value=suffix?suffix[2]:line;
+      const isolated=/^\u2066[^\u2069]+\u2069(?:\s+[•·]\s+\u2066[^\u2069]+\u2069)*[.]?$/u.test(value);
+      const arithmetic=/^[\d\s+−×÷=/.(),?²³√▲□x•·-]+$/u.test(value) && /[+−×÷=√-]/.test(value);
+      if((isolated || arithmetic) && (!suffix || /[=+−×÷/√▲□]/u.test(value))){
+        const expressions=exerciseLines(value.replace(/\.$/,''),nested);
+        if(expressions.length){
+          if(suffix)items.push({copy:suffix[1]});
+          for(const math of expressions)items.push({math});
+          continue;
+        }
+      }
+      const circles=line.match(/^(.+[:：])\s*\u2066([^\u2069]*○[^\u2069]+)\u2069\.\s*(.+)$/u);
+      if(circles){
+        items.push({copy:circles[1]},{math:circles[2]},{copy:circles[3]});
+        continue;
+      }
+      const equation=q.cat==='equations' && line.match(/^(.+?)\s*\u2066([^\u2069]*=[^\u2069]+)\u2069\.(.+)$/u);
+      if(equation){
+        items.push({copy:equation[1]+'.'+equation[3]},{math:equation[2]});
+      }else items.push({copy:line});
+    }
+    return items;
+  }
+
+  // Number whole subquestions, including any continuation lines, just once.
+  // The same indices identify the diagrams and the answer choices.
+  const groups=text.split(/\n(?=[①②]\s)/u);
+  if(groups.length===3 && groups[1].startsWith('①') && groups[2].startsWith('②')){
+    const rows=groups.slice(1).map((group,i)=>{
+      const body=parts(group.slice(1).trim(),true).map(p=>p.math?formula(p.math):copy(p.copy));
+      return row(body.join(' '),i);
+    });
+    return copy(groups[0])+' '+list(rows);
+  }
+
+  const items=parts(text);
+  const count=items.filter(p=>p.math).length;
+  if(!count)return '';
+  if(items.length===1)return formula(items[0].math);
+  let number=0;
+  const blocks=[];
+  for(const item of items){
+    if(item.math){
+      const html=row(formula(item.math),count>1?number++:null);
+      if(!Array.isArray(blocks.at(-1)))blocks.push([]);
+      blocks.at(-1).push(html);
+    }else if(/:(?:lower|higher)-result$/.test(q.variantKey)){
+      // Keep the tie rule visible, with less emphasis than the main task.
+      const split=item.copy.lastIndexOf('. ');
+      blocks.push(split<0?copy(item.copy):copy(item.copy.slice(0,split+1))+
+        ' <span class="exercise-note">'+formatQuestionMath(item.copy.slice(split+2))+'</span>');
+    }else blocks.push(copy(item.copy));
+  }
+  return blocks.map(block=>Array.isArray(block)?list(block):block).join(' ');
+}
+
+function questionPrompt(q,{inline=false}={}) {
   return Object.keys(supportedLanguages).map(language => {
     const index = ['en','ru','ar'].indexOf(language);
     const text = q.extraLocalizations?.[language] || (index >= 0 && q.localized?.[index]) || interfaceText(q.text,language);
     const localized=localizeMeasurementUnits(text,language);
     const separate=q.visual?.kind==='worksheetPair'||q.workedCheck||q.variantKey?.includes(':lab-');
-    const prompt=separate?localized.split('\n').map(formatQuestionMath).join('<br>'):
-      usesTriangle(q)?missingNumberPrompt(triangleText(localized,q.text)):formatQuestionMath(localized);
+    const triangle=!separate && usesTriangle(q);
+    const source=triangle?triangleText(localized,q.text):localized;
+    // Preserve the original text in saved family answer snapshots and summaries.
+    const layout=inline?'':exerciseLayout(source,q,language);
+    const prompt=layout || (separate||(!inline&&source.includes('\n'))?source.split('\n').map(formatQuestionMath).join('<br>'):
+      triangle?missingNumberPrompt(source):formatQuestionMath(source));
     return `<span class="question-language" data-language="${language}" dir="auto"${language===activeLanguage?'':' hidden'}>${prompt}</span>`;
   }).join('');
 }
@@ -126,7 +217,8 @@ function mountQuestionVisual(container, q) {
       const figure=document.createElement('figure');
       figure.style.margin='0.5em auto';
       const caption=document.createElement('figcaption');
-      caption.textContent=index?'②':'①';
+      caption.className='exercise-index';
+      caption.textContent=String(index+1);
       const visual=document.createElement('div');
       figure.append(caption,visual);
       container.append(figure);
