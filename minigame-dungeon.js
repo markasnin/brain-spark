@@ -114,14 +114,14 @@ window.DungeonGame = (function () {
           <div id="qTimerBar" style="width:${pct}%;height:100%;background:${timeColor};border-radius:4px;transition:width 1s linear"></div>
         </div>
         <div style="display:flex;gap:8px">
-          <input id="dungAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.DungeonGame.submitAns()" autofocus
+          <input id="dungAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.DungeonGame.submitAns()"
             style="flex:1;padding:11px;background:rgba(255,255,255,.1);border:2px solid ${m.color}66;color:#fff;border-radius:12px;font-size:1.2rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
           <button onclick="window.DungeonGame.submitAns()" style="padding:11px 18px;background:${m.color};border:none;border-radius:12px;font-size:1.2rem;cursor:pointer;font-weight:900">&#x2694;&#xFE0F;</button>
         </div>
       </div>
       <div style="text-align:center;color:#ddd1f3;font-size:.75rem;font-family:Rubik,sans-serif">נכון=פוגע | שגוי=נפגע | זמן נגמר=נפגע</div>
     `;
-    setTimeout(()=>{const i=document.getElementById('dungAns');if(i)i.focus();},100);
+    setTimeout(()=>{const i=document.getElementById('dungAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
     startTimer();
   }
 
@@ -134,12 +134,12 @@ window.DungeonGame = (function () {
         <div style="font-family:'Fredoka',sans-serif;font-size:1.1rem;color:#fbbf24;margin-bottom:10px">פתח את הארגז! פתור:</div>
         <div style="font-family:'Rubik',sans-serif;font-size:1.1rem;color:#fff;font-weight:700;margin-bottom:12px;direction:${st.activeQ.dir || 'inherit'}" class="minigame-prompt">${questionPrompt(st.activeQ)}</div>
         <div style="display:flex;gap:8px;justify-content:center">
-          <input id="treasAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.DungeonGame.submitTreasure()" autofocus
+          <input id="treasAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.DungeonGame.submitTreasure()"
             style="width:120px;padding:12px;background:rgba(255,255,255,.15);border:2px solid #fbbf2466;color:#fff;border-radius:12px;font-size:1.2rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
           <button onclick="window.DungeonGame.submitTreasure()" style="padding:12px 20px;background:#fbbf24;border:none;border-radius:12px;font-size:1.2rem;cursor:pointer;font-weight:900">🔓</button>
         </div>
       </div>`;
-    setTimeout(()=>{const i=document.getElementById('treasAns');if(i)i.focus();},100);
+    setTimeout(()=>{const i=document.getElementById('treasAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
   }
 
   function renderGameOver(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F480;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff9397;margin-bottom:8px">נפלת בקרב!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">הגעת עד חדר ${st.room+1} עם ${st.gold} &#x1FA99;</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#991b1b,#7f1d1d);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; נסה שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← עזוב</button></div>`;}

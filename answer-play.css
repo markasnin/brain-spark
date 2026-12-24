@@ -1,0 +1,224 @@
+/* The same manipulatives are embedded in the worksheet, exam, family and arcade. */
+.ap-board {
+  --sea:#167262;--sky:#286ca3;--iris:#7253ae;--gold:#a75614;--rose:#ae4569;
+  --soft:#e5f3ed;--face:#fffefa;--edge:#b4c9d2;--ink:#213953;--muted:#405d70;
+  border:1px solid var(--edge);border-radius:19px;background:linear-gradient(135deg,#edf7f3,#f0f4fa);
+  padding:12px 15px 15px;color:var(--ink);margin:0 auto 12px;
+  user-select:none;-webkit-user-select:none;container-type:inline-size;
+  box-shadow:0 3px 0 #23334c12;font-variant-numeric:tabular-nums
+}
+html[data-appearance=dark] .ap-board {
+  --sea:#77e1c3;--sky:#89cafa;--iris:#c3adff;--gold:#ffc279;--rose:#ff99b7;
+  --soft:#254745;--face:#24364c;--edge:#4d6780;--ink:#eff6ff;--muted:#c4d6e7;
+  background:linear-gradient(140deg,#1e3741,#1d2b42);box-shadow:0 3px 0 #0c12263d
+}
+.ap-top,.ap-controls,.ap-word-chips,.ap-scales {display:flex;align-items:center;gap:7px}
+.ap-top {justify-content:space-between;font-size:.91rem;line-height:1.25;text-align:start}
+.ap-top strong {color:var(--sea);font-weight:700}
+.ap-mode,.ap-board button,.ap-word-chips button {
+  background:var(--face);color:var(--ink);border:1px solid var(--edge);
+  font:600 .96rem/1.2 Rubik,system-ui,sans-serif;min-width:0;border-radius:12px;
+  padding:5px 9px;margin:0;cursor:pointer;box-shadow:0 2px 0 var(--edge)
+}
+.ap-board .ap-mode {
+  min-height:38px;max-width:55%;font-size:.9rem;color:var(--sea);
+  border-color:color-mix(in srgb,var(--sea) 48%,var(--face));box-shadow:none
+}
+.ap-board button:disabled {opacity:.32}
+.ap-board .ap-reset {
+  min-width:38px;min-height:38px;border-radius:50%;background:transparent;box-shadow:none;
+  color:var(--muted);border-color:var(--edge);font:600 1.36rem/1 system-ui
+}
+.ap-out {
+  margin-inline-start:auto;max-width:48%;overflow-wrap:anywhere;padding:3px 10px;
+  min-width:42px;text-align:center;border:1px dashed var(--edge);border-radius:10px;
+  color:var(--muted);font:600 1.2rem/1.22 Fredoka,Rubik,system-ui
+}
+.ap-out.ap-set {background:var(--soft);border:1px solid var(--sea);color:var(--sea)}
+.ap-help {font:500 .9rem/1.45 Rubik,system-ui,sans-serif;margin:9px 0 12px;text-align:start;color:var(--muted)}
+.ap-body,.expr-wrap {position:relative}
+.ap-body {text-align:center}
+.ap-body,.ap-body button,.ap-paint button,.ap-word-chips button {font-variant-numeric:tabular-nums}
+.ap-stage,.ap-bank,.ap-slots,.ap-array,.ap-counters,.ap-strip,.ap-word-chips,.ap-frame {position:relative}
+.ap-board button:is([aria-pressed=true],.ap-live),.ap-board .ap-use {
+  border-color:var(--sea);background:var(--soft);color:var(--sea)
+}
+.ap-board :is(button,select,input):focus-visible {outline:3px solid var(--sky);outline-offset:2px}
+.ap-board button:enabled.ap-over,#exprWrap .ap-over,.ap-board .ap-over {
+  outline:3px solid var(--sea);outline-offset:2px;background:var(--soft)
+}
+.ap-board .ap-held,.ap-word-chips .ap-held {opacity:.62}
+.ap-stage svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ap-stage svg path {stroke:var(--lead);stroke-width:3.6;stroke-linecap:round;fill:none;pointer-events:none}
+.ap-hue0 {--lead:var(--sea)}.ap-hue1 {--lead:var(--iris)}.ap-hue2 {--lead:var(--sky)}
+.ap-hue3 {--lead:var(--gold)}.ap-hue4 {--lead:var(--rose)}
+.ap-stage {display:grid;align-items:center;max-width:420px;margin-inline:auto}
+.ap-choices {grid-template-columns:23% minmax(0,1fr);gap:26%;max-width:365px}
+.ap-board .ap-port {
+  position:relative;font:600 1.16rem/1.2 Fredoka,Rubik,system-ui;
+  min-height:43px;overflow:visible;overflow-wrap:anywhere;width:100%;cursor:grab
+}
+.ap-port i {
+  position:absolute;top:50%;width:13px;height:13px;border:3px solid var(--lead);
+  background:var(--face);border-radius:50%;transform:translate(-50%,-50%);
+}
+.ap-port .ap-left {left:0}.ap-port .ap-right {left:100%}
+.ap-port:is([aria-pressed=true],.ap-live,.ap-connected) i {background:var(--lead);box-shadow:0 0 0 4px color-mix(in srgb,var(--lead) 15%,transparent)}
+.ap-board .ap-bolt {
+  justify-self:center;width:min(100%,68px);aspect-ratio:1;border:2px solid #daa44c;border-radius:50%;
+  background:#fff2cd;box-shadow:0 4px 0 #dbb063,0 0 0 7px #e4a22924;font-size:1.85rem
+}
+.ap-board .ap-bolt.ap-live {background:#ffe49a;box-shadow:0 3px 0 #ce9846,0 0 22px #ffbf4280}
+.ap-board .ap-option span {font:600 .95rem Rubik,system-ui;direction:inherit}
+.ap-targets,.ap-pins,.ap-places {display:grid;gap:8px}
+.ap-board .ap-option[aria-pressed=true] {color:var(--lead);border-color:var(--lead);background:var(--face);box-shadow:0 2px 0 var(--lead)}
+.ap-circuit {grid-template-columns:clamp(42px,15%,58px) minmax(88px,30%) clamp(42px,15%,58px);justify-content:space-between}
+.ap-board .ap-socket {justify-content:space-evenly;padding-inline:7px;gap:3px}
+.ap-board .ap-socket small {font:600 .76rem Rubik,system-ui;color:var(--muted)}
+.ap-board .ap-socket bdi {color:var(--lead)}
+.ap-board .ap-socket[aria-pressed=true] {outline:2px solid var(--lead);outline-offset:1px;background:var(--face);box-shadow:none;border-color:transparent}
+.ap-board .ap-sign {position:absolute;inset:auto auto 0 50%;transform:translateX(-50%);z-index:1}
+.ap-body:has(.ap-sign) {padding-bottom:48px}
+.ap-bank,.ap-slots {display:grid;grid-template-columns:repeat(var(--size,5),minmax(0,1fr));gap:8px}
+.ap-slots {margin-top:15px}
+.ap-board :is(.ap-tile,.ap-slot),.ap-word-chips .ap-tile {min-height:44px;font:600 1.2rem/1.2 Fredoka,Rubik,system-ui;padding:5px 1px}
+.ap-board .ap-tile,.ap-word-chips .ap-tile {cursor:grab}
+.ap-board .ap-tile:nth-child(3n+1) {color:var(--sky)}
+.ap-board .ap-tile:nth-child(3n+2) {color:var(--iris)}
+.ap-board .ap-tile:nth-child(3n) {color:var(--sea)}
+.ap-board .ap-slot {box-shadow:none;border:2px dashed var(--edge);background:transparent}
+.ap-board .ap-slot.ap-filled {background:var(--face);border-style:solid;cursor:grab}
+.ap-board .ap-target {border-color:var(--sea);background:var(--soft);color:var(--sea)}
+.ap-board .ap-target.ap-filled {box-shadow:0 3px 0 var(--sea)}
+.ap-board[data-mode=sort] :is(.ap-tile,.ap-slot) {font-size:clamp(.75rem,3.6cqw,1.12rem);overflow-wrap:anywhere}
+.ap-order-note {display:block;margin-top:10px;color:var(--gold)}
+.ap-board[data-mode=tiles] .ap-bank:has(:nth-child(11)) {--size:6}
+.ap-board[data-mode=tiles] .ap-bank:has(:nth-child(13)) {--size:5}
+.ap-frame {
+  display:flex;align-items:center;gap:4px;margin-top:13px;min-height:53px;
+  background:var(--face);border:2px dashed var(--edge);padding:5px;border-radius:14px
+}
+.ap-chain {display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;flex:1}
+.ap-char,.ap-empty {padding:3px 6px;border-radius:7px;color:var(--sea);background:var(--soft);font:600 1.27rem Fredoka,Rubik,system-ui}
+.ap-empty {background:none;color:var(--muted)}
+.ap-board .ap-delete {box-shadow:none;flex-shrink:0;min-width:42px}
+.ap-ghost {position:absolute;z-index:10;pointer-events:none;transform:translate(-50%,-110%) rotate(-5deg);
+  color:white;background:#255c6b;box-shadow:0 5px 12px #101c3038;border-radius:13px;padding:9px 14px;font:600 1.3rem Fredoka,Rubik,system-ui}
+.ap-word-chips {justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.ap-word-chips .ap-tile {color:var(--reading-ink);background:var(--card);border-color:var(--reading-line);min-width:50px}
+.ap-counters {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:292px;margin:auto}
+.ap-board .ap-counter {background:var(--face);box-shadow:none;min-height:39px;padding:3px}
+.ap-counter:nth-child(n+6):nth-child(-n+10) {margin-bottom:5px}
+.ap-counter::after {content:'';width:28px;height:28px;border-radius:50%;background:var(--edge);opacity:.5}
+.ap-counter[aria-pressed=true]::after {
+  background:radial-gradient(circle at 34% 28%,#d5fff5 0 9%,#44c5a9 12%,#218c78 67%,#196758 68%);opacity:1
+}
+.ap-counter:nth-child(n+11)[aria-pressed=true]::after {background:radial-gradient(circle at 34% 28%,#fff5d3 0 9%,#ffc16c 12%,#e78c2c 67%,#a85b21 68%)}
+.ap-controls {margin:12px auto 0;justify-content:center}
+.ap-controls button {font-size:.95rem;min-height:40px;flex:1;max-width:66px}
+.ap-array {display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:256px;margin:auto}
+.ap-board .ap-array button {
+  min-height:0;aspect-ratio:1;border-radius:5px;padding:0;box-shadow:none;background:var(--face)
+}
+.ap-board .ap-array .ap-lit {background:var(--sea);border-color:var(--sea)}
+.ap-size {display:block;color:var(--sea);margin-top:8px;font-size:1.1rem;font-weight:700}
+.ap-track {padding:12px 10px 0}
+.ap-board input.ap-range {
+  width:100%;height:40px;cursor:ew-resize;accent-color:var(--sea);
+  margin:0;padding:0;display:block;background:none;box-shadow:none;border:0
+}
+.ap-ticks {display:flex;justify-content:space-between;margin-inline:8px;color:var(--muted)}
+.ap-ticks bdi {display:flex;align-items:center;flex-direction:column;font-size:.85rem;width:0}
+.ap-ticks bdi::before {content:'';width:2px;height:7px;background:var(--edge);margin-bottom:4px}
+.ap-ticks .ap-picked {color:var(--sea);font-weight:700}
+.ap-ticks .ap-picked::before {background:var(--sea);width:4px}
+.ap-scales {justify-content:center}
+.ap-strip {display:flex;gap:1px;min-height:56px;border-radius:12px;overflow:hidden;border:1px solid var(--edge)}
+.ap-board .ap-strip button {min-height:56px;min-width:0;flex:1;padding:0;border:0;box-shadow:none;border-radius:0}
+.ap-board .ap-strip button[aria-pressed=true] {background:var(--sea)}
+.ap-parts {display:flex;gap:12px;margin-top:8px;justify-content:space-evenly}
+.ap-parts div {display:grid;grid-template-columns:1fr 2.1em 1fr;align-items:center;row-gap:5px}
+.ap-parts span {grid-column:1/-1;color:var(--muted);font-size:.85rem}
+.ap-parts button {min-width:38px;min-height:40px}
+.math-desk.ap-compact {max-width:410px}
+.ap-compact .ap-board {padding:10px 12px}
+.ap-compact [data-mode=tiles] .ap-bank {gap:6px}
+.ap-compact [data-mode=tiles] .ap-tile {min-height:39px}
+body .math-desk .ap-board :is(.ap-port,.ap-tile,.ap-slot,.ap-counter,.ap-strip button,.ap-array button),
+body .question-visual .ap-paint button,body .ap-word-chips .ap-tile {
+  touch-action:none!important;transform:none!important;scale:none!important;translate:none!important;-webkit-touch-callout:none
+}
+@media(prefers-reduced-motion:no-preference){
+  .ap-port,.ap-counter::after,.ap-tile,.ap-slot {transition:background-color .17s,box-shadow .17s,border-color .17s}
+  .ap-char:last-child,.ap-counter[aria-pressed=true]::after,.ap-slot.ap-filled {animation:ap-pop .19s ease-out}
+  @keyframes ap-pop {from{opacity:.3;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+}
+@container (max-width:330px) {
+  .ap-bank,.ap-slots,.ap-parts,.ap-controls,.ap-scales {gap:5px}
+  .ap-board .ap-mode {max-width:52%;font-size:.82rem;padding-inline:5px}
+  .ap-controls button,.ap-parts button {padding-inline:5px;font-size:.84rem}
+  .ap-parts div {grid-template-columns:1fr 1.9em 1fr}
+  .ap-help {font-size:.84rem}
+  .ap-board .ap-choices {gap:18%;grid-template-columns:25% 1fr}
+  .ap-board .ap-option span {font-size:.8rem}
+}
+@media(max-width:520px) {
+  .ap-board {padding:10px 11px 13px;border-radius:16px}
+}
+
+/* Keep the editable value in reach when the child uses a manipulative. */
+.ap-top :is(#numAnsWrap,.ans-row) {margin:0;min-width:0}
+.ap-top>#numAnsWrap,.ap-top>.ans-row {margin-inline-start:auto}
+.ap-top .ans-row {gap:4px;max-width:100%}
+.ap-top .ans-row:not(.triangle-answer) .ans-eq {display:none}
+.ap-top .triangle-answer .ans-eq {font-size:.92rem;white-space:nowrap}
+body :is(#qCard,.exam-question) .ap-top .ans-inp {
+  height:42px;min-height:0;width:clamp(80px,25cqw,122px);max-width:100%;min-width:0;
+  font-size:1.13rem;border-width:1.5px;border-radius:11px;text-align:center;padding:3px 5px;
+  font-variant-numeric:tabular-nums;appearance:textfield;margin:0;box-shadow:none
+}
+.ap-top .ans-inp::-webkit-inner-spin-button {appearance:none}
+.ap-top .ans-inp:focus {outline:none}
+.ap-top .ans-inp:focus-visible {outline:2px solid var(--sea);outline-offset:1px}
+.ap-top:has(.triangle-answer) .ap-mode {max-width:39%}
+.ap-top strong {min-width:0;overflow-wrap:anywhere}
+.ap-compact [data-mode=tiles] .ap-out {display:none}
+.ap-board[data-mode=wipe] .ap-help {margin-bottom:0}
+html[data-appearance=light] .ap-word-chips button {background:var(--practice-paper);color:var(--practice-ink);border:1px solid var(--practice-edge)}
+html[data-appearance=dark] .ap-word-chips button {background:#293c52;color:#ebf5ff;border:1px solid #68849f}
+
+.ap-dial {width:min(100%,320px);touch-action:none;cursor:grab;margin-inline:auto}
+.ap-dial.ap-clock {width:min(100%,240px)}
+.ap-dial svg {display:block;width:100%;pointer-events:none;overflow:visible}
+.ap-dial text {font:600 14px Rubik,system-ui;fill:var(--ink)}
+.ap-dial line {stroke-linecap:round}
+.ap-rim {fill:var(--face);stroke:var(--edge);stroke-width:2}
+.ap-major {stroke:var(--ink);stroke-width:2}
+.ap-minor {stroke:var(--muted);stroke-width:1.3}
+.ap-wedge {fill:var(--sea);opacity:.24}
+.ap-base {stroke:var(--ink);stroke-width:4}
+.ap-hand {stroke:var(--sea);stroke-width:6}
+.ap-knob,.ap-pivot {stroke:var(--face);stroke-width:2;fill:var(--sea)}
+.ap-controls .ap-size {margin:0;min-width:42px}
+.ap-board[data-mode=bundles] .ap-tile {font-size:clamp(.73rem,3.5cqw,1rem);color:var(--lead);font-family:Rubik,system-ui}
+.ap-totals {align-items:stretch;gap:4px;min-height:82px}
+.ap-totals .ap-stack {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+  background:linear-gradient(to top,color-mix(in srgb,var(--lead) 20%,transparent) var(--level),transparent var(--level));
+  border:1px solid var(--edge);color:var(--lead);font-size:1.12rem;padding:3px 0;flex:1 1 0;box-shadow:none
+}
+.ap-totals button.ap-stack:disabled {opacity:1;color:var(--muted);border-style:dashed}
+.ap-totals .ap-stack small {font-size:clamp(.62rem,2.9cqw,.81rem);color:var(--muted);font-weight:500}
+body .math-desk .ap-board .ap-stack {touch-action:none!important;transform:none!important;scale:none!important;translate:none!important}
+
+.ap-board[data-mode=strip] .ap-parts {gap:4px;align-items:end}
+.ap-board .ap-parts button {min-width:32px;padding:3px}
+.ap-board .ap-parts div {grid-template-columns:1fr 1.65em 1fr}
+.ap-parts span {overflow-wrap:anywhere}
+@container (max-width:305px){
+  .ap-board .ap-parts div {display:flex;flex-direction:column;gap:4px;flex:1;align-items:center}
+  .ap-board .ap-parts button {width:100%}
+  .ap-board .ap-parts button:last-child {order:1}
+  .ap-board .ap-parts button:first-of-type {order:3}
+  .ap-board .ap-parts bdi {order:2}
+}

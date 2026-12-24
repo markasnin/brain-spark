@@ -110,7 +110,7 @@ window.ChefGame = (function () {
           <div style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:.9rem;margin-bottom:8px">&#x1F9EE; \u05e4\u05ea\u05d5\u05e8 \u05d0\u05ea \u05d4\u05ea\u05e8\u05d2\u05d9\u05dc:</div>
           <div style="color:#fff;font-family:'Rubik',sans-serif;font-size:1.4rem;font-weight:900;direction:${q.dir || 'inherit'};margin-bottom:12px" class="minigame-prompt">${questionPrompt(q)}</div>
           <div style="display:flex;gap:8px">
-            <input id="chefAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.ChefGame.submit()" autofocus
+            <input id="chefAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.ChefGame.submit()"
               style="flex:1;padding:13px;background:rgba(255,255,255,.12);border:2px solid ${c.color}88;color:#fff;border-radius:12px;font-size:1.3rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
             <button onclick="window.ChefGame.submit()" style="padding:13px 22px;background:${c.color};border:none;border-radius:12px;font-size:1.4rem;cursor:pointer;font-weight:900">&#x1F373;</button>
           </div>
@@ -121,7 +121,7 @@ window.ChefGame = (function () {
         <button onclick="window.ChefGame.hint()" style="padding:10px;background:rgba(255,211,42,.1);border:1px solid #ffca3a55;color:#ffca3a;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x1F4A1; \u05e8\u05de\u05d6 (-2&#x1FA99;)</button>
       </div>
     `;
-    setTimeout(()=>{const i=document.getElementById('chefAns');if(i)i.focus();},80);
+    setTimeout(()=>{const i=document.getElementById('chefAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
   }
 
   function renderDayEnd(el) {
@@ -206,8 +206,8 @@ window.ChefGame = (function () {
       if(st.served >= 10) { endDay(); return; }
       st.phase = 'bakery';
     } else {
-      inp.value = ''; inp.style.borderColor = '#ff9397';
-      setTimeout(()=>{ inp.style.borderColor = c.color+'88'; if(inp)inp.focus(); }, 500);
+      inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
+      setTimeout(()=>{ inp.style.borderColor = c.color+'88'; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 500);
       if(window.showToast) window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05e0\u05e1\u05d4 \u05e9\u05d5\u05d1!');
       return;
     }

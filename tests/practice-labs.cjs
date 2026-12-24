@@ -9,7 +9,7 @@ function run(s){return vm.runInContext(s,ctx);}
 function source(file){return fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8');}
 for(const file of ['translations','i18n','config','question-visuals','curriculum','question-variants',
   'worksheet-extensions','worksheet-skills','practice-skills','labs-early','labs-upper','labs-middle',
-  'practice-labs','math-desk','questions'])run(source(file));
+  'practice-labs','math-desk','answer-play','questions'])run(source(file));
 run(source('ui').split('function cleanUsername')[0]);
 function audit(){
   const grade=GRADE_CONFIG.gradeId;
@@ -18,6 +18,30 @@ function audit(){
   const topics=Object.keys(worksheetGrades[grade]||curriculum[grade]);
   const unique=new Set(),ids=new Set();
   let samples=0,original=0,options=0,visuals=0;
+  const boards=new Set();
+  function checkBoard(q){
+    const [mode,...modes]=AnswerPlay.plan(q);
+    const id=grade+'/'+q.cat+'/'+q.variantKey;
+    boards.add(mode);
+    if(mode==='sort'){
+      const digits=(q.text.match(/\d/g)||[]).map(Number);
+      const value=q.orderCards?[...q.orderCards.values].sort((a,b)=>a-b)[q.orderCards.slot]:
+        Number(digits.sort((a,b)=>b-a).join(''));
+      assert.equal(value,q.answer,id);
+    }else if(mode==='wipe')assert(q.answer>=0&&q.answer<=q.visual.cells,id);
+    else if(mode==='wires')assert(deskAnswers(q).includes(q.answer),id);
+    else {
+      assert(mode==='tiles'||modes.includes('tiles'),id);
+      const answer=q.fraction?q.fraction.join('/'):String(q.answer);
+      assert(/^-?\d+(?:[./]\d+)?$/.test(answer),id+' '+answer);
+      assert.equal(numericAnswer(answer,q.fraction),q.answer,id);
+      if(mode==='array')assert(Array.from({length:10},(_,i)=>i+1).some(n=>q.answer%n===0&&q.answer/n<=10),id);
+      if(mode==='count')assert(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<=20,id);
+      if(mode==='dial')assert(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<=180,id);
+      if(mode==='clock')assert(Number.isInteger(q.answer)&&q.answer>=1&&q.answer<=12,id);
+      if(mode==='strip')assert(q.fraction[1]<=100 && q.answer<=100,id);
+    }
+  }
   for(const cat of topics){
     const before=practiceChoices(grade,cat,7).filter(c=>c.make);
     const now=practiceChoices(grade,cat).filter(c=>c.make);
@@ -87,6 +111,7 @@ function audit(){
     for(const choice of now){
       for(let i=0;i<24;i++){
         const q=seededPractice(grade+cat+choice.key+i,choice.make);
+        checkBoard(q);
         const alternatives=deskAnswers(q);
         if(alternatives.length)assert(alternatives.includes(q.answer),JSON.stringify(q));
         assert(Number.isFinite(q.answer),grade+' '+cat+' '+q.text);
@@ -99,7 +124,8 @@ function audit(){
     assert(pool.some(q=>q.variantKey?.includes(':lab-')),'mixed '+cat);
     for(const q of pool)assert.equal(q.cat,cat);
   }
-  return {grade,topics:topics.length,original,newTracks:ids.size,samples,distinct:unique.size,options,visuals};
+  assert(boards.size>=4,grade);
+  return {grade,boards:boards.size,topics:topics.length,original,newTracks:ids.size,samples,distinct:unique.size,options,visuals};
 }
 const rows=[];
 for(let i=1;i<=7;i++){

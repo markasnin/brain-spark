@@ -117,7 +117,7 @@ function loadQ(q) {
     if (!pictured) buildMulGroups(q.mulA,q.mulB,q.mulEmoji);
     buildMulTable(q.mulA,q.mulB);
   } else mv.style.display = 'none';
-  window._shapeAnswer = function(v) { const el=document.getElementById('ansInp'); if(el&&!qs.done){el.value=Math.round(v);} };
+  window._shapeAnswer = function(v) { const el=document.getElementById('ansInp'); if(el&&!qs.done){el.value=Math.round(v);el.dispatchEvent(new Event('input'));} };
   const na=document.getElementById('numAnsWrap'),wa=document.getElementById('wordAnsWrap'),ew=document.getElementById('exprWrap');
   if (q.type==='word') {
     na.style.display='block'; wa.style.display='block'; ew.style.display='block';
@@ -125,6 +125,7 @@ function loadQ(q) {
     let ex=document.getElementById('multiStepBadge'); if(ex)ex.remove();
     if (q.multiStep) { const badge=document.createElement('div'); badge.id='multiStepBadge'; badge.className='multistep-badge'; badge.innerHTML='🔗 שאלה רב-שלבית!'; document.getElementById('qTxt').insertAdjacentElement('afterend',badge); }
     document.getElementById('wordInp').value='';
+    answerInput.className='ans-inp';
     document.getElementById('ansInp').value=''; document.getElementById('ansInp').placeholder='תשובה סופית (מספר)';
   } else {
     let ex=document.getElementById('multiStepBadge'); if(ex)ex.remove();
@@ -179,7 +180,6 @@ function submitAns() {
     const userAns = numericAnswer(ansInpEl.value,q.fraction);
     if (isNaN(userAns)) { showToast('✏️ הכנס מספר בתשובה הסופית!'); return; }
     const wordInp = document.getElementById('wordInp');
-    if (!wordInp?.value?.trim()) { showToast('✏️ כתוב משפט תשובה!'); return; }
 
     const userA  = parseFloat(document.getElementById('exprNumA')?.value);
     const userB  = parseFloat(document.getElementById('exprNumB')?.value);
@@ -189,13 +189,14 @@ function submitAns() {
     if (!qs.attempts) window.BrainActivity?.question(q);
     const inp = ansInpEl;
 
-    if (eqResult === 'correct') {
+    if (eqResult === 'correct' && userAns === q.answer) {
       // ✅ Right equation AND right answer → full points
       inp.classList.add('ok'); inp.classList.remove('bad');
       document.getElementById('ad'+qs.attempts).classList.add('ok');
       const pts = Math.max(q.pts - (qs.hintUsed ? cfg.ptsHint : 0) - qs.attempts * 2, 1);
       addPts(pts); showPtsPop(pts); handleStreak(true);
-      showWordFb(document.getElementById('wordInp').value.trim(), q);
+      if(wordInp.value.trim())showWordFb(wordInp.value.trim(), q);
+      else showFb('ok','🎉 נכון!',String(worksheetAnswerLabel(q)));
       recordHistory(q, userAns, true);
       spawnConf();
       endQ();
@@ -310,6 +311,7 @@ function endQ() {
   qs.done = true;
   const inp = document.getElementById('ansInp');
   if (inp) { inp.disabled = true; inp.blur(); }
+  document.querySelector('#qCard .math-desk').inert=true;
   document.querySelector('#qBtns .bsubmit').disabled = true;
   document.getElementById('qBtns').style.display = 'none';
   document.getElementById('nextBtns').style.display = 'flex';
@@ -490,6 +492,7 @@ function submitExamAns(){
   qs.examAnswers.push({q,userAns:ua,correct:ok});
   recordHistory(q,ua,ok);
   if(inp){inp.disabled=true;inp.blur();}
+  inp.closest('.exam-question').querySelector('.math-desk').inert=true;
   if(ok){
     qs.examScore+=q.pts;
     inp.classList.add('ok');

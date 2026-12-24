@@ -168,7 +168,7 @@ window.RocketGame = (function () {
           <span id="rqTimer" style="color:#ffca3a;font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:900">⏱ ${st.qTimeLeft}</span>
         </div>
         <div style="display:flex;gap:8px">
-          <input id="rktAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.RocketGame.submit()" autofocus
+          <input id="rktAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.RocketGame.submit()"
             style="flex:1;padding:12px;background:rgba(255,255,255,.1);border:2px solid ${color}66;color:#fff;border-radius:12px;font-size:1.2rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
           <button onclick="window.RocketGame.submit()" style="padding:12px 18px;background:${color};border:none;border-radius:12px;font-size:1.2rem;cursor:pointer;font-weight:900">✅</button>
         </div>
@@ -181,7 +181,7 @@ window.RocketGame = (function () {
     const titles={fuel:'⛽ תדלוק',planet:'🪐 קרב כוכב',asteroid:'☄️ אסטרואיד!',boss:'👾 הבוס תוקף!'};
     const colors={fuel:'#1982c4',planet:'#a78bfa',asteroid:'#ff9397',boss:'#ff595e'};
     el.innerHTML = qCard(titles[ctx]||'❓', colors[ctx]||'#fff', q, '✅');
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
+    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
@@ -201,7 +201,7 @@ window.RocketGame = (function () {
       <div style="font-family:'Fredoka',sans-serif;font-size:1.4rem;color:#ff9397;margin-bottom:12px">אסטרואיד!!!</div>
       ${qCard('☄️ התחמק!','#ff9397',st.activeQ,'🛡️')}
     </div>`;
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
+    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
@@ -217,7 +217,7 @@ window.RocketGame = (function () {
         <div style="font-size:.75rem;color:#adb5bd;font-family:Rubik,sans-serif">HP: ${st.bossHp}/${st.bossMaxHp}</div>
       </div>
       ${qCard('⚔️ תקוף!','#ff595e',st.activeQ,'💥')}`;
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i)i.focus();},80);
+    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
