@@ -60,6 +60,7 @@ window.HanukkahGame = {
         <form class="puzzle-form"><input dir="ltr" aria-label="תשובה" inputmode="${question.fraction?'text':'decimal'}" maxlength="32" required><button class="auth-btn">בדוק</button></form>
         <output aria-live="polite"></output>`}</div></section>`;
       screen.querySelector('[data-menu]').onclick = window.openMinigames;
+      if (!done) AnswerPlay.game(question,screen.querySelector('form input'));
       if (done) screen.querySelector('[data-replay]').onclick = () => window.HanukkahGame.open();
       else screen.querySelector('form').onsubmit = event => {
         event.preventDefault();
@@ -74,7 +75,7 @@ window.HanukkahGame = {
         lit++;
         if (lit === 8) { window.BrainActivity?.finishGame('lights'); SparkShop.earn(2); }
         render();
-        screen.querySelector('input,[data-replay]')?.focus({preventScroll:true});
+        if (lit===8 || matchMedia('(pointer:fine)').matches) screen.querySelector('input,[data-replay]')?.focus({preventScroll:true});
       };
       localizeSubtree(screen);
     }

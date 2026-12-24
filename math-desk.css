@@ -24,21 +24,14 @@ html[data-appearance=dark] .math-desk {
 .shape-diagram [data-counter]:focus-visible {outline:2px solid var(--reading-ink);outline-offset:1px}
 .desk-given {cursor:pointer;border-radius:.24em;transition:background-color .18s ease}
 .desk-given[aria-pressed=true] {background:#ffcd6259;box-shadow:0 0 0 .08em #ffcd6259,inset 0 -2px #ce8426}
-.desk-tools,.desk-answers,.desk-footer,.desk-caption,.desk-bank,.desk-slots,.desk-jumps,.desk-shift {
+.desk-tools,.desk-footer,.desk-jumps,.desk-shift {
   display:flex;align-items:center;justify-content:center;gap:8px;
 }
-.desk-tools,.desk-answers,.desk-footer {flex-wrap:wrap}
-.desk-answers,.desk-sort {margin-block-end:14px}
+.desk-tools,.desk-footer {flex-wrap:wrap}
 .desk-preview {display:block;text-align:center;color:var(--reading-ink);font-size:1.04rem}
-.math-desk .desk-option,.desk-bank button,.desk-slots button {
-  font-size:1.12rem;min-height:44px;flex:1 1 auto;min-width:46px;max-width:158px;
-  box-shadow:0 3px 0 var(--reading-line);font-variant-numeric:tabular-nums;
-}
-.desk-answers .desk-option[aria-pressed=true]{box-shadow:0 3px 0 var(--pick)}
-.desk-option span {font-size:.9rem}
 .math-desk .desk-tool {font-size:.88rem;min-height:40px;padding-inline:13px;border-radius:22px;color:var(--ink);border-color:transparent;background:var(--tint)}
 .desk-tool svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.desk-panel,.desk-sort {
+.desk-panel {
   background:var(--example-fill);padding:14px;border-radius:16px;
   border:1px solid var(--reading-line);margin-block-start:10px;
 }
@@ -58,14 +51,6 @@ html[data-appearance=dark] .math-desk {
 .desk-pieces {display:flex;flex:1;gap:1px;border-radius:8px;overflow:hidden}
 .desk-pieces button {flex:1;padding:0;border-radius:0;min-height:44px}
 .desk-pieces button:focus-visible {outline-offset:-4px}
-.desk-caption {margin-bottom:10px;text-align:start;justify-content:space-between}
-.desk-reset {flex:none;font-size:1.2rem!important}
-.desk-bank,.desk-slots {gap:6px}
-.desk-bank button,.desk-slots button {flex:1 1 0;min-width:0;padding:4px 1px;font-size:clamp(.86rem,3.7vw,1.06rem)}
-.desk-slots {margin-top:10px}
-.desk-slots button {box-shadow:none}
-.desk-slots button:disabled {border:1.5px dashed var(--reading-muted);opacity:.7}
-.desk-slots .desk-target {background:var(--pick);color:var(--pick-ink);border:1.5px solid var(--pick);opacity:1}
 .desk-track {padding:6px 10px 0;margin-inline:4px}
 .math-desk .desk-track input.desk-range,#familyBody .desk-track input.desk-range {
   direction:ltr;display:block;padding:0;border:none;box-shadow:none;min-height:36px;width:100%;margin:0;cursor:pointer;
@@ -87,11 +72,10 @@ html[data-appearance=dark] .math-desk {
 }
 @media(max-width:520px){
   .math-desk {margin-bottom:14px}
-  .desk-panel,.desk-sort {padding:10px}
+  .desk-panel {padding:10px}
   .math-desk .desk-tool {font-size:.81rem;padding-inline:9px}
   .desk-footer button {font-size:.79rem;padding:6px 8px}
   .desk-footer,.desk-tools,.desk-strip,.desk-shift {gap:5px}
   .desk-grid {gap:2px}
-  .desk-answers {gap:6px}
   .desk-paper {min-height:128px}
 }

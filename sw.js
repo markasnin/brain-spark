@@ -1,4 +1,4 @@
-const RELEASE = '154';
+const RELEASE = '155';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -29,7 +29,7 @@ const ASSETS = [
   'labs-upper.js',
   'labs-middle.js',
   'practice-labs.js',
-  'math-desk.js',
+  'math-desk.js', 'answer-play.js', 'answer-play.css',
   'questions.js',
   'daily-streak.js', 'game.js',
   'lessons.js',

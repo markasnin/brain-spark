@@ -11,11 +11,8 @@ const deskText={
   use:'העברה לתשובה|Use as answer|Ввести как ответ|استخدم كإجابة|Saisir la réponse|Ввести як відповідь',
   parts:'מספר החלקים|Equal parts|Равные части|أجزاء متساوية|Parts égales|Рівні частини',
   drawHere:'ציירו או כתבו כאן|Draw or write here|Нарисуй или напиши здесь|ارسم أو اكتب هنا|Dessine ou écris ici|Малюй або пиши тут',
-  order:'סדרו מהקטן לגדול בלחיצה על הכרטיסים. המשבצת המסומנת היא התשובה.|Tap the cards from smallest to largest. The marked spot gives your answer.|Нажимай по возрастанию. Число в отмеченной ячейке станет ответом.|اضغط على البطاقات من الأصغر إلى الأكبر. الخانة المحددة تعطي إجابتك.|Touche les cartes dans l’ordre croissant. La case marquée donne ta réponse.|Натискай від найменшого до найбільшого. Число в позначеній клітинці стане відповіддю.',
   correct:'נכון|Correct|Верно|صحيح|Vrai|Правильно',
   wrong:'שגוי|Incorrect|Неверно|خطأ|Faux|Неправильно',
-  choices:'בחירת תשובה|Choose an answer|Выбери ответ|اختر إجابة|Choisis une réponse|Вибери відповідь',
-  digits:'הרכיבו מספר בלחיצה על הספרות.|Tap the digits to build a number.|Нажимай на цифры, чтобы составить число.|اضغط على الأرقام لتكوين عدد.|Touche les chiffres pour former un nombre.|Натискай на цифри, щоб утворити число.'
 };
 for(const [key,line] of Object.entries(deskText)){
   const [he,...rest]=line.split('|');
@@ -50,7 +47,11 @@ function deskBoard(q,grade){
 }
 
 function mountMathDesk(q,prompt,visual,input){
-  visual.parentElement.querySelector(':scope > .math-desk')?.remove();
+  // The practice input is reused across rounds, including old word problems.
+  const old=visual.parentElement.querySelector(':scope > .math-desk');
+  const field=old?.querySelector('#numAnsWrap');
+  if(field)document.getElementById('wordAnsWrap').before(field);
+  old?.remove();
   const grade=q.grade||window.GRADE_CONFIG?.gradeId;
   const node=(tag,cls,text)=>{
     const item=document.createElement(tag);
@@ -101,12 +102,10 @@ function mountMathDesk(q,prompt,visual,input){
     });
   }
 
-  const answers=deskAnswers(q);
   // Lists are part of the saved question. Drop an exact duplicate when the
   // learner already has these same values on cards, keeping other data intact.
   const order=q.orderCards, digits=q.variantKey==='place:makeNumber';
   const cards=order?.values||(digits?(q.text.match(/\d/g)||[]).map(Number):q.choices);
-  const degrees=q.variantKey?.endsWith(':lab-angle-size');
   if(cards){
     for(const copy of prompt.querySelectorAll('.question-language')){
       const list=copy.lastElementChild;
@@ -118,61 +117,7 @@ function mountMathDesk(q,prompt,visual,input){
       }
     }
   }
-  if(answers.length){
-    const row=node('div','desk-answers');
-    row.setAttribute('role','group');row.setAttribute('aria-label',deskText.choices);
-    row.dir='ltr';
-    for(const n of answers){
-      const label=q.workedCheck?(n?deskText.correct:deskText.wrong):null;
-      const sign=q.variantKey==='place:sign'?['<','=','>'][n-1]:'';
-      const card=button(null,()=>enter(n),'desk-option');
-      card.append(node('bdi','',degrees?n+'°':n));
-      if(label||sign)card.append(node('span','',label||sign));
-      pressed(card,false);row.append(card);
-    }
-    input.oninput=()=>[...row.children].forEach((b,i)=>pressed(b,input.value!==''&&Number(input.value)===answers[i]));
-    host.append(row);
-  }
-
-  if(order||digits){
-    const values=cards;
-    const tray=node('div','desk-sort'),bank=node('div','desk-bank'),slots=node('div','desk-slots');
-    bank.dir=slots.dir='ltr';
-    const placed=values.map(()=>null);
-    const reset=button('↺',()=>{placed.fill(null);sync();},'desk-reset');
-    reset.setAttribute('aria-label',deskText.clear);
-    const help=node('div','desk-caption');
-    help.append(node('span','',digits?deskText.digits:deskText.order),reset);
-    tray.append(help,bank,slots);host.append(tray);
-    const slotText=i=>order?.slot===i?'?':'·';
-    function sync(){
-      placed.forEach((index,i)=>{
-        const cell=slots.children[i];
-        cell.textContent=index==null?slotText(i):values[index];
-        cell.disabled=index==null;
-        bank.children[i].disabled=placed.includes(i);
-      });
-      const complete=!placed.includes(null);
-      const value=digits ? placed.map(i=>values[i]).join('') : values[placed[order.slot]];
-      enter(complete?value:'');
-    }
-    values.forEach((val,i)=>{
-      const card=button(val,()=>{
-        if(input.disabled)return;
-        placed[placed.indexOf(null)]=i;sync();
-      });
-      bank.append(card);
-      const slot=button(slotText(i),()=>{
-        if(input.disabled)return;
-        placed[i]=null;sync();
-      });
-      if(order?.slot===i)slot.classList.add('desk-target');
-      slot.disabled=true;slots.append(slot);
-    });
-    input.oninput=()=>{
-      if(!input.value && !placed.includes(null)){placed.fill(null);sync();}
-    };
-  }
+  AnswerPlay.mount(q,input,host,visual);
 
   const bar=node('div','desk-tools'),panel=node('div','desk-panel');
   panel.hidden=true;host.append(bar,panel);
@@ -185,6 +130,8 @@ function mountMathDesk(q,prompt,visual,input){
     ten:'M4 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
   };
   for(const kind of [board,'sketch']){
+    const duplicate={line:'line',ten:'count',grid:'array',fraction:'strip'}[kind];
+    if(duplicate && host.querySelector('option[value="'+duplicate+'"]'))continue;
     const tool=button('',()=>{
       const open=tool.getAttribute('aria-expanded')!=='true';
       for(const b of bar.children)b.setAttribute('aria-expanded',String(open&&b===tool));
@@ -206,7 +153,7 @@ function mountMathDesk(q,prompt,visual,input){
     tool.setAttribute('aria-expanded','false');bar.append(tool);
   }
 
-  if(!host.querySelector('.desk-answers,.desk-sort') && matchMedia('(pointer:fine)').matches){
+  if(!host.querySelector('[data-mode=wires],[data-mode=sort]') && matchMedia('(pointer:fine)').matches){
     input.focus({preventScroll:true});
   }
 

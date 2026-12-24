@@ -129,14 +129,14 @@ window.BuilderGame = (function () {
         ${isBuild ? `<div style="color:#adb5bd;font-size:.85rem;font-family:Rubik,sans-serif;margin-bottom:10px">\u05e2\u05dc\u05d5\u05ea: ${b.cost}&#x1F9F1; | \u05ea\u05e8\u05d5\u05d5\u05d9\u05d7: ${b.reward}&#x2B50;</div>` : `<div style="color:#adb5bd;font-size:.85rem;font-family:Rubik,sans-serif;margin-bottom:10px">\u05e4\u05ea\u05d5\u05e8 \u05e0\u05db\u05d5\u05df &#x2192; +\u05d7\u05d5\u05de\u05e8\u05d9\u05dd!</div>`}
         <div style="color:#fff;font-family:'Rubik',sans-serif;font-size:1.4rem;font-weight:900;direction:${q.dir || 'inherit'};margin-bottom:14px" class="minigame-prompt">${questionPrompt(q)}</div>
         <div style="display:flex;gap:8px">
-          <input id="bldAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.BuilderGame.submit()" autofocus
+          <input id="bldAns" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter')window.BuilderGame.submit()"
             style="flex:1;padding:13px;background:rgba(255,255,255,.12);border:2px solid ${isBuild?b.color+'88':'#ffca3a88'};color:#fff;border-radius:12px;font-size:1.3rem;font-family:'Rubik',sans-serif;text-align:center;outline:none">
           <button onclick="window.BuilderGame.submit()" style="padding:13px 22px;background:${isBuild?b.color:'#ffca3a'};border:none;border-radius:12px;font-size:1.4rem;cursor:pointer;font-weight:900">${isBuild?'&#x1F3D7;&#xFE0F;':'&#x2714;'}</button>
         </div>
       </div>
       <button onclick="window.BuilderGame.cancelQ()" style="width:100%;padding:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">&#x2190; \u05d1\u05d9\u05d8\u05d5\u05dc</button>
     `;
-    setTimeout(()=>{const i=document.getElementById('bldAns');if(i)i.focus();},80);
+    setTimeout(()=>{const i=document.getElementById('bldAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
   }
 
   function renderWin(el) {
@@ -194,8 +194,8 @@ window.BuilderGame = (function () {
       }
       st.phase = 'city';
     } else {
-      st.streak = 0; inp.value = ''; inp.style.borderColor = '#ff9397';
-      setTimeout(()=>{ inp.style.borderColor=''; inp.focus(); },500);
+      st.streak = 0; inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
+      setTimeout(()=>{ inp.style.borderColor=''; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); },500);
       window.showToast && window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05d0\u05d1\u05d3\u05d5 2 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
       st.resources = Math.max(0, st.resources - 2); return;
     }
