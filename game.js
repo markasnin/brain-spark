@@ -549,7 +549,7 @@ function finishExam(){
     return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:${ok?'rgba(46,213,115,.08)':'rgba(255,71,87,.08)'};border:1px solid ${ok?'rgba(46,213,115,.22)':'rgba(255,71,87,.22)'};border-radius:12px;margin-bottom:7px">
       <span style="font-size:1.3rem;flex-shrink:0">${ok?'✅':'❌'}</span>
       <div style="flex:1;min-width:0">
-        <div style="font-size:.85rem;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. ${questionPrompt(a.q)}</div>
+        <div style="font-size:.85rem;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. ${questionPrompt(a.q,{inline:true})}</div>
         <div style="font-size:.72rem;color:var(--txt2);margin-top:1px">${catNames[a.q.cat]||a.q.cat} · ${a.q.diff==='easy'?'קל':a.q.diff==='medium'?'בינוני':'קשה'}</div>
         ${!ok?`<div style="font-size:.78rem;margin-top:3px">הגשת <strong style="color:#ff8090">${a.userAns}</strong> · נכון: <strong style="color:#68ffaa">${worksheetAnswerLabel(a.q)}</strong></div>`:''}
       </div>

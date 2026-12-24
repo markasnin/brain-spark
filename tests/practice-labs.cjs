@@ -11,6 +11,37 @@ for(const file of ['translations','i18n','config','question-visuals','curriculum
   'worksheet-extensions','worksheet-skills','practice-skills','labs-early','labs-upper','labs-middle',
   'practice-labs','math-desk','answer-play','questions'])run(source(file));
 run(source('ui').split('function cleanUsername')[0]);
+function checkExerciseLayout(){
+  const expressions='\n\u206610 + 6\u2069     •     \u206614 + 22\u2069';
+  const [he,en,ru,ar,fr,uk]=compareCalculationCopy.small.map(s=>s+expressions);
+  const q={text:he,localized:[en,ru,ar],extraLocalizations:{fr,uk},variantKey:'add:lower-result'};
+  const html=questionPrompt(q);
+  assert.equal((html.match(/class="exercise-row"/g)||[]).length,12);
+  assert.equal((html.match(/class="exercise-note"/g)||[]).length,6);
+  assert.equal((html.match(/role="list" dir="rtl"/g)||[]).length,2);
+  assert.equal((html.match(/role="list" dir="ltr"/g)||[]).length,4);
+  assert(!html.includes('•'));
+  assert(questionPrompt(q,{inline:true}).includes('•'),'preserve saved parent reports');
+  const math=markup=>{
+    const plain=markup.replace(/<bdi dir="ltr" class="math-token">([^<]+)<\/bdi>/g,'$1');
+    return Array.from(plain.matchAll(/class="exercise-math" dir="ltr">([^<]+)/g),m=>m[1]);
+  };
+  const render=text=>exerciseLayout(text,{},'he');
+  assert.deepEqual(math(render(he)),['10 + 6','14 + 22']);
+  assert.deepEqual(math(render('חשבו: \u2066(−2) × 5\u2069')),['(−2) × 5']);
+  assert.deepEqual(math(render('Solve\n\u20662 + 5 × 2   •   (2 + 5) × 2\u2069')),['2 + 5 × 2','(2 + 5) × 2']);
+  assert.deepEqual(math(render('Solve\n\u20667 × 4 = 28     28 ÷ □ = 7\u2069')),['7 × 4 = 28','28 ÷ □ = 7']);
+  assert.deepEqual(math(render('Solve\n\u20662 : 4 = 5 : □\u2069')),['2 : 4 = 5 : □']);
+  assert.deepEqual(math(render('Choose\n① Calculate: \u20664 + 9\u2069\n② Calculate: \u20663 + 10\u2069')),['4 + 9','3 + 10']);
+  const nested=render('Choose\n① Compare\n\u2066(1)  1/2    (2)  1/3\u2069\n② Compare\n\u2066(1)  1/3    (2)  1/4\u2069');
+  assert.equal((nested.match(/class="exercise-row"/g)||[]).length,2);
+  assert.equal((nested.match(/class="math-fraction/g)||[]).length,4);
+  assert.equal((nested.match(/\(<bdi dir="ltr" class="math-token">2<\/bdi>\)/g)||[]).length,2);
+  assert.equal(render('Sort\n\u20663 · 5 · 2\u2069'),'','plain number lists stay available to the card tray');
+  assert.equal(render('It was −4°C. How much warmer is 5°C?'),'');
+  assert(render('Compare\n\u20661 < 2\u2069').includes('&lt;'));
+}
+run('('+checkExerciseLayout.toString()+')()');
 function audit(){
   const grade=GRADE_CONFIG.gradeId;
   const division=formatQuestionMath('□ ÷ 9/10 = 100');

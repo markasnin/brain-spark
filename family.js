@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=155';
+import qrcode from './qrcode.js?v=156';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -286,7 +286,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=155');
+   await import('./jsQR.js?v=156');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -473,7 +473,7 @@ function assignmentQuestion(task,index){
 }
 function snapshotQuestion(q){
  const prompt=document.createElement('template');
- prompt.innerHTML=questionPrompt(q);
+ prompt.innerHTML=questionPrompt(q,{inline:true});
  for(const frac of prompt.content.querySelectorAll('.math-fraction')){if(frac.children.length===2)frac.replaceWith([...frac.children].map(n=>n.textContent).join('/'));}
  for(const br of prompt.content.querySelectorAll('br'))br.replaceWith(' ');
  return Object.fromEntries([...prompt.content.children].map(node=>[node.dataset.language,node.textContent]));
