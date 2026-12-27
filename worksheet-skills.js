@@ -95,6 +95,12 @@ function worksheetDiagram(body) {
   return diagram('',body);
 }
 
+// Keep one diagram for previews and history. In a live question each
+// selectable drawing can be moved into its own equal-scale button.
+function worksheetFigure(view,body) {
+  return '<g data-choice-view="'+view+'">'+body+'</g>';
+}
+
 function worksheetLine(x,y,u,v,color='#51669b',width=3) {
   return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
 }
@@ -252,7 +258,7 @@ function worksheetProblem(grade,cat,diff,key){
     case 'transform': case 'congruent': {
       const correct=rnd(1,2);answer=correct;instruction=key;
       const path='M0 0H42L0 -35Z';
-      const shape=(x,transform)=>'<g transform="translate('+x+' 114) '+transform+'">'+outline(path)+'</g>';
+      const shape=(x,transform)=>worksheetFigure((x===36?5:x-52)+' 62 104 104','<g transform="translate('+x+' 114) '+transform+'">'+outline(path)+'</g>');
       const good=key==='congruent'?'rotate(90)':'',bad=key==='congruent'?'scale(.65)':'rotate(-90)';
       visual=worksheetDiagram(shape(36,'')+worksheetLine(110,45,110,166)+shape(172,correct===1?good:bad)+shape(260,correct===2?good:bad)+dimension(177,177,1)+dimension(263,177,2));break;
     }
@@ -262,7 +268,8 @@ function worksheetProblem(grade,cat,diff,key){
       values=[wanted===0?['מקביל','parallel','параллельна','متوازٍ','parallèle','паралельна']:['מאונך','perpendicular','перпендикулярна','متعامد','perpendiculaire','перпендикулярна']];
       const paths=['M8 55H74L8 8Z','M5 55L41 6L76 55Z','M2 55H77L19 28Z'];
       const lines=[worksheetLine(8,24,74,24)+worksheetLine(8,48,74,48),worksheetLine(6,35,76,35)+worksheetLine(42,8,42,62),worksheetLine(5,25,77,51)+worksheetLine(7,49,72,13)];
-      visual=worksheetDiagram(order.map((n,i)=>`<g transform="translate(${13+101*i} 49)">${key==='triangleType'?outline(paths[n]):lines[n]}</g>`+dimension(55+101*i,151,i+1)).join(''));break;
+      visual=worksheetDiagram(order.map((n,i)=>worksheetFigure((4+101*i)+' 32 100 96',
+        `<g transform="translate(${13+101*i} 49)">${key==='triangleType'?outline(paths[n]):lines[n]}</g>`)+dimension(55+101*i,151,i+1)).join(''));break;
     }
     case 'net': {
       const cube=rnd(0,1);const square=(x,y)=>`<rect x="${x}" y="${y}" width="37" height="37" stroke="#50679c" fill="#bfe6f1"/>`;
@@ -405,7 +412,8 @@ function worksheetProblem(grade,cat,diff,key){
       const type=rnd(0,2),term=[['חדה','acute','острый','حادة','aigu','гострий'],['ישרה','right','прямой','قائمة','droit','прямий'],['קהה','obtuse','тупой','منفرجة','obtus','тупий']][key==='rightAngles'?1:type];
       const i=key==='rightAngles'?1:type;answer=angles.indexOf([...angles].sort((x,y)=>x-y)[i])+1;
       instruction='angle';values=[term];
-      visual=worksheetDiagram(angles.map((deg,j)=>{const x=48+103*j,t=deg*Math.PI/180;return worksheetLine(x,115,x+42,115)+worksheetLine(x,115,x+42*Math.cos(t),115-42*Math.sin(t))+dimension(x+8,152,j+1);}).join(''));break;
+      visual=worksheetDiagram(angles.map((deg,j)=>{const x=48+103*j,t=deg*Math.PI/180;return worksheetFigure((x-50)+' 45 100 96',
+        worksheetLine(x,115,x+42,115)+worksheetLine(x,115,x+42*Math.cos(t),115-42*Math.sin(t)))+dimension(x+8,152,j+1);}).join(''));break;
     }
     case 'height': {
       const xs=worksheetShuffle([95,155,211]);answer=xs.indexOf(155)+1;
@@ -485,7 +493,7 @@ for(const row of Object.values(worksheetTitles)){
   const [he,...others]=row.split('|'); uiTranslations.set(he,others);
 }
 
-function worksheetChoices(grade,cat,expanded=8){
+function worksheetChoices(grade,cat,expanded=9){
   const keys=worksheetGrades[grade]?.[cat];
   if(!keys)return [];
   const choices=[];

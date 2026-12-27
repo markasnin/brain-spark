@@ -42,12 +42,74 @@ function orderingLab(grade,cat){
   })];
 }
 
+// Digit cards from the place-value and create-num exercises. The Roman
+// numerals topic in grade 6 uses the same slots for a different skill.
+function placeBuildLab(grade,cat){
+  if(cat!=='place'||!['א','ב','ג','ד','ו'].includes(grade))return [];
+  const caption=grade==='ו'
+    ? 'מרומית לספרות|From Roman numerals to digits|Из римских цифр в арабские|من الأرقام الرومانية إلى الأرقام العادية|Des chiffres romains aux chiffres usuels|Від римських цифр до арабських'
+    : 'בונים מספר|Build a number|Составь число|كوّن عددًا|Construire un nombre|Склади число';
+  return [lab('place-build','אב'.includes(grade)?'easy':'medium',caption,()=>{
+    // Every card is used exactly once. Derive the answer and the tray from
+    // the same digits, even when a place has a zero.
+    const build=(digits,prompt,values=[],expression)=>{
+      const weights=digits.map((_,i)=>10**(digits.length-1-i));
+      const placeBuild={weights,digits:worksheetShuffle(digits)};
+      return task(prompt,Number(digits.join('')),values,{expression,placeBuild});
+    };
+    if(grade==='א'){
+      const ones=rnd(2,9);
+      return build([1,ones],'ספרת העשרות היא 1 וספרת היחידות היא #. מה המספר?|The tens digit is 1 and the ones digit is #. What is the number?|В разряде десятков 1, а в разряде единиц #. Какое это число?|رقم العشرات 1 ورقم الآحاد #. ما العدد؟|Le chiffre des dizaines est 1 et celui des unités est #. Quel est le nombre ?|У розряді десятків 1, а в розряді одиниць #. Яке це число?',[ones]);
+    }
+    const first=rnd(1,grade==='ו'?3:9);
+    const [b,c,d]=worksheetShuffle([1,2,3,4,5,6,7,8,9].filter(n=>n!==first));
+    if(grade==='ב'){
+      const tens=rnd(0,3)?b:0;
+      return build([first,tens,c],'ספרת היחידות היא #, ספרת המאות היא @ וספרת העשרות היא %. מה המספר?|The ones digit is #, the hundreds digit is @ and the tens digit is %. What is the number?|В разряде единиц #, сотен @, десятков %. Какое это число?|رقم الآحاد # ورقم المئات @ ورقم العشرات %. ما العدد؟|Le chiffre des unités est #, celui des centaines est @ et celui des dizaines est %. Quel est le nombre ?|У розряді одиниць #, сотень @, десятків %. Яке це число?',[c,first,tens]);
+    }
+    if(grade==='ו'){
+      const tens=['','X','XX','XXX','XL','L','LX','LXX','LXXX','XC'][b];
+      const ones=['','I','II','III','IV','V','VI','VII','VIII','IX'][c];
+      return build([first,b,c],'בנו את המספר בספרות רגילות.|Build this number using ordinary digits.|Составь это число из арабских цифр.|كوّن هذا العدد بالأرقام العادية.|Compose ce nombre avec les chiffres usuels.|Склади це число з арабських цифр.',[],'C'.repeat(first)+tens+ones);
+    }
+    const prompt='איזה מספר מתקבל מהפירוק הזה?|Which number does this expanded form represent?|Какое число записано в виде этой суммы?|ما العدد الذي تمثّله هذه الصيغة التحليلية؟|Quel nombre représente cette décomposition ?|Яке число записано у вигляді цієї суми?';
+    if(grade==='ג'){
+      const terms=worksheetShuffle([1000*first,100*b,10*c,d]);
+      return build([first,b,c,d],prompt,[],terms.join(' + '));
+    }
+    // Grade 4: group the thousands and hundreds, then leave one place empty.
+    const tail=rnd(0,1)?[c,0]:[0,c];
+    return build([first,b,...tail],prompt,[],(10*first+b)+' × 100 + '+(10*tail[0]+tail[1]));
+  })];
+}
+
+// Complement pairs. Keep the two sets in the saved prompt as well as the
+// interactive exercise, so reviews and printed previews retain the givens.
+function complementLab(grade,cat){
+  const opposite=cat==='negatives' && grade==='ז';
+  if(!opposite && (cat!=='add'||!'אבג'.includes(grade)))return [];
+  const caption=opposite?'זוגות נגדיים|Opposite pairs|Противоположные пары|الأعداد المتعاكسة|Paires de nombres opposés|Пари протилежних чисел':
+    'זוגות לסכום|Pairs that add up|Пары с заданной суммой|أزواج لها نفس المجموع|Paires à additionner|Пари із заданою сумою';
+  return [lab('partners','medium',caption,()=>{
+    const unit=opposite?1:10**'אבג'.indexOf(grade);
+    const total=opposite?0:10*unit;
+    const pool=worksheetShuffle([1,2,3,4,5,6,7,8,9]).slice(0,4);
+    const values=pool.map((n,i)=>opposite?(i%2?-1:1)*(10*(n-1)+rnd(1,9)):n*unit);
+    const left=worksheetShuffle(values.slice(0,3));
+    const right=worksheetShuffle(values.map(n=>total-n));
+    const expression=[left,right].map(row=>row.join(' · ')).join('\n');
+    return task('חברו זוגות שסכומם #. איזה מספר יישאר בלי זוג?|Connect pairs that add up to #. Which number will be left over?|Соедини числа в пары с суммой #. Какое число останется без пары?|صِل كل عددين مجموعهما #. ما العدد الذي سيبقى بلا زوج؟|Relie les nombres deux par deux pour obtenir #. Quel nombre restera seul ?|З’єднай числа в пари із сумою #. Яке число залишиться без пари?',total-values[3],[total],{expression,wirePairs:{left,right,total}});
+  })];
+}
+
 const labCatalog=new Map();
-function labChoices(grade,cat){
-  const key=grade+'.'+cat;
+function labChoices(grade,cat,edition=9){
+  const key=grade+'.'+cat+'.'+edition;
   if(!labCatalog.has(key)){
     const bank=grade==='ז'?middleLabs:'דהו'.includes(grade)?upperLabs:earlyLabs;
     const entries=[...bank(grade,cat),...orderingLab(grade,cat)];
+    // Saved mixed assignments draw from the exact deck used when assigned.
+    if(edition>=9)entries.push(...placeBuildLab(grade,cat),...complementLab(grade,cat));
     labCatalog.set(key,entries.map(({key,diff,caption,generate})=>{
       const msg=labHint(grade,cat,key);
       registerSkillCaption(grade+'.'+cat+'.'+key,caption);
@@ -67,6 +129,12 @@ function labHint(grade,cat,key){
   let text;
   if(key.endsWith('-dots')){
     text='געו בכל נקודה שלא נמחקה כדי לסמן אותה. ספרו בקול תוך כדי הסימון.|Tap each dot without a cross. Count aloud as you mark the dots.|Касайся точек без крестика. Считай вслух, отмечая каждую точку.|المس كل نقطة غير مشطوبة. عُدّ بصوت عالٍ وأنت تحدّد النقاط.|Touche chaque point non barré. Compte à voix haute en les marquant.|Торкайся кожної незакресленої крапки. Рахуй уголос, позначаючи крапки.';
+  }else if(key==='lab-partners'){
+    text='התחילו במספר אחד. איזה מספר צריך להוסיף לו כדי להגיע לסכום המבוקש?|Start with one number. What must you add to reach the target sum?|Начни с одного числа. Что нужно прибавить, чтобы получить нужную сумму?|ابدأ بعدد واحد. ماذا تضيف إليه لتصل إلى المجموع المطلوب؟|Pars d’un nombre. Combien faut-il lui ajouter pour obtenir la somme demandée ?|Почни з одного числа. Що треба додати, щоб отримати потрібну суму?';
+  }else if(key==='lab-place-build'){
+    if(grade==='ו')text='פענחו בנפרד את המאות, העשרות והיחידות. זכרו ש־IV הוא 4 ו־IX הוא 9.|Read hundreds, tens and ones separately. Remember that IV is 4 and IX is 9.|Разбери сотни, десятки и единицы отдельно. Помни, что IV — это 4, а IX — это 9.|اقرأ المئات والعشرات والآحاد كلًّا على حدة. تذكّر أن IV تعني 4 وأن IX تعني 9.|Lis les centaines, les dizaines et les unités séparément. Pense à IV pour 4 et à IX pour 9.|Розбери сотні, десятки й одиниці окремо. Пам’ятай, що IV — це 4, а IX — це 9.';
+    else if(grade==='ד')text='חשבו קודם את המכפלה. באיזה מקום יישאר אפס אחרי החיבור?|Multiply first. Which place will still have a zero after you add?|Сначала умножь. В каком разряде после сложения останется ноль?|اضرب أولًا. في أيّ منزلة سيبقى الصفر بعد الجمع؟|Multiplie d’abord. À quel rang restera un zéro après l’addition ?|Спочатку помнож. У якому розряді після додавання залишиться нуль?';
+    else text='התחילו בספרת היחידות בצד ימין. משמאלה נמצאת ספרת העשרות.|Start with the ones digit on the right. The tens digit goes just to its left.|Начни с единиц справа. Десятки стоят слева от единиц.|ابدأ برقم الآحاد على اليمين. ضَع رقم العشرات إلى يساره مباشرةً.|Commence par les unités à droite. Les dizaines sont juste à leur gauche.|Почни з одиниць праворуч. Десятки стоять ліворуч від одиниць.';
   }else if(key==='lab-sort'){
     text='מצאו את המספר הקטן ביותר בכל פעם. בדקו איזה כרטיס נמצא במקום המסומן.|Pick the smallest remaining number each time. Check the card in the marked spot.|Каждый раз выбирай наименьшее из оставшихся чисел. Посмотри на отмеченную ячейку.|اختر أصغر عدد متبقٍ كل مرة. انظر إلى البطاقة في الخانة المحددة.|Choisis à chaque fois le plus petit nombre restant. Regarde la case marquée.|Щоразу вибирай найменше з решти чисел. Подивися на позначену клітинку.';
   }else{

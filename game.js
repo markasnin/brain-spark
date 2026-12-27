@@ -82,6 +82,7 @@ function loadQ(q) {
   qs.dailyResult = null;
   DailyStreak.question();
   const qt = document.getElementById('qTxt');
+  qt.inert=false;
   qt.innerHTML = questionPrompt(q);
   const answerInput=document.getElementById('ansInp');
   answerInput.type=q.fraction?'text':'number';
@@ -94,6 +95,7 @@ function loadQ(q) {
   document.getElementById('qCard').dataset.topic = q.cat;
   const progress = document.getElementById('questionProgress');
   progress.textContent = `שאלה ${qs.idx+1} מתוך ${qs.pool.length}`;
+  document.getElementById('shapeCanvas').inert=false;
   mountQuestionVisual(document.getElementById('shapeCanvas'), q);
   const attemptsRow = document.getElementById('attsRow');
   attemptsRow.querySelectorAll('.adot').forEach(dot => dot.remove());
@@ -251,7 +253,7 @@ function submitAns() {
 
   // ── All other question types: just check the number ──
   const userAns = numericAnswer(ansInpEl.value,q.fraction);
-  if (isNaN(userAns)) { showToast('✏️ הכנס מספר!'); return; }
+  if (isNaN(userAns)) { showToast(interfaceText(ansInpEl.dataset.instruction||'✏️ הכנס מספר!')); return; }
   if (!qs.attempts) window.BrainActivity?.question(q);
   const ok = userAns === q.answer;
   const inp = ansInpEl;
@@ -312,6 +314,8 @@ function endQ() {
   const inp = document.getElementById('ansInp');
   if (inp) { inp.disabled = true; inp.blur(); }
   document.querySelector('#qCard .math-desk').inert=true;
+  document.getElementById('shapeCanvas').inert=true;
+  document.getElementById('qTxt').inert=true;
   document.querySelector('#qBtns .bsubmit').disabled = true;
   document.getElementById('qBtns').style.display = 'none';
   document.getElementById('nextBtns').style.display = 'flex';
@@ -485,7 +489,7 @@ function submitExamAns(){
   const inp=document.getElementById('eInp');
   if(inp?.disabled)return;
   const ua=numericAnswer(inp.value,q.fraction);
-  if(isNaN(ua)){showToast('✏️ הכנס מספר!');return;}
+  if(isNaN(ua)){showToast(interfaceText(inp.dataset.instruction||'✏️ הכנס מספר!'));return;}
   const ok=ua===q.answer;
   qs.done=true;
   window.BrainActivity?.question(q);
@@ -493,6 +497,8 @@ function submitExamAns(){
   recordHistory(q,ua,ok);
   if(inp){inp.disabled=true;inp.blur();}
   inp.closest('.exam-question').querySelector('.math-desk').inert=true;
+  document.getElementById('examVisual').inert=true;
+  inp.closest('.exam-question').querySelector('.qtxt').inert=true;
   if(ok){
     qs.examScore+=q.pts;
     inp.classList.add('ok');

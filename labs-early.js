@@ -194,11 +194,11 @@ function earlyLabs(grade,cat) {
   if(cat==='clock')return [
     entry('next','easy','בעוד שעה|An hour later|Через час|بعد ساعة|Une heure plus tard|За годину',()=>{
       const h=rnd(1,12),n=h%12+1;
-      return task('מה תהיה השעה בעוד שעה אחת?|What hour will the clock show one hour later?|Который час будет через час?|كم ستكون الساعة بعد ساعة واحدة؟|Quelle heure indiquera l’horloge une heure plus tard ?|Котра година буде за годину?',n,[],{visual:worksheetClock(h,0),choices:[h,n,n%12+1]});
+      return task('מה תהיה השעה בעוד שעה אחת?|What hour will the clock show one hour later?|Который час будет через час?|كم ستكون الساعة بعد ساعة واحدة؟|Quelle heure indiquera l’horloge une heure plus tard ?|Котра година буде за годину?',n,[],{visual:worksheetClock(h,0),clockStart:h,choices:[h,n,n%12+1]});
     }),
     entry('previous','medium','שעה קודם|An hour earlier|Час назад|قبل ساعة|Une heure plus tôt|Годину тому',()=>{
       const h=rnd(1,12);
-      return task('מה הראה השעון לפני שעה אחת?|What hour did the clock show one hour ago?|Какой час был час назад?|كم كانت الساعة قبل ساعة واحدة؟|Quelle heure indiquait l’horloge il y a une heure ?|Котра година була годину тому?',h===1?12:h-1,[],{visual:worksheetClock(h,0),choices:[h===1?12:h-1,h,h%12+1]});
+      return task('מה הראה השעון לפני שעה אחת?|What hour did the clock show one hour ago?|Какой час был час назад?|كم كانت الساعة قبل ساعة واحدة؟|Quelle heure indiquait l’horloge il y a une heure ?|Котра година була годину тому?',h===1?12:h-1,[],{visual:worksheetClock(h,0),clockStart:h,choices:[h===1?12:h-1,h,h%12+1]});
     }),
     entry('wait','hard','עד ההצגה|Showtime|До спектакля|موعد العرض|Avant le spectacle|До вистави',()=>{
       const h=rnd(1,8),d=rnd(1,4);
