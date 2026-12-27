@@ -282,7 +282,7 @@ function minigameQuestion(diff) {
   const grade=arcadeGradeId();
   if(!grade)throw new Error('A learner grade is required for games');
   const fits=q=>q && q.text && Number.isFinite(q.answer) &&
-    (!q.grade || q.grade===grade) && !q.visual && !q.shapeHtml && !q.fraction && !q.choices && !q.orderCards;
+    (!q.grade || q.grade===grade) && !q.visual && !q.shapeHtml && !q.fraction && !q.choices && !q.orderCards && !q.placeBuild && !q.wirePairs;
   // Classic games have a single numeric input and cannot show a worksheet diagram.
   if(window.GRADE_CONFIG?.gradeId===grade){
     const worksheet=worksheetGrades[grade];
@@ -303,7 +303,7 @@ function numericAnswer(value, fraction) {
     const parts=value.trim().match(/^(\d{1,8})\s*[/⁄]\s*(\d{1,8})$/u);
     if(parts) return Number(parts[2]) ? Number(parts[1])/Number(parts[2]) : NaN;
   }
-  const text = value.trim();
+  const text = value.trim().replace(/^−/,'-').replace(/^(-?)(\d+),(\d+)$/,'$1$2.$3');
   const number = text ? Number(text) : NaN;
   return Number.isFinite(number) ? number : NaN;
 }

@@ -512,7 +512,14 @@ function chainQuestion(grade,cat,diff,key,build){
     extraLocalizations:{fr:texts[4],uk:texts[5]},answer,variantKey:'chain:'+cat+':'+key,
     pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
 }
+// Asking "which question's answer is 2?" about two sets of numbered
+// diagrams makes the pupil compare option labels instead of doing maths.
+const directWorksheetSkills=new Set([
+  'sign','makeNumber','largest','even','compareEstimate','compareFractions','fractionBenchmark',
+  'triangleType','pairLines','classifyAngle','rightAngles','transform','congruent','height'
+]);
 function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
+  if(edition>=9 && directWorksheetSkills.has(key))return make();
   const appliedSet=appliedWorksheetSets[grade];
   if(edition>=7 && appliedSet?.tracks.includes(cat+':'+key) && rnd(0,3)===0)
     return situationQuestion(grade,cat,diff,appliedSet);
@@ -641,7 +648,7 @@ function expandedChoices(choices,grade,cat,edition){
   const original=choices.map(choice=>choice.make
     ? {...choice,make:()=>expandSkillQuestion(grade,cat,choice.diff,choice.key,choice.make,edition)}
     : choice);
-  const deck = edition>=8 ? original.concat(labChoices(grade,cat)) : original;
+  const deck = edition>=8 ? original.concat(labChoices(grade,cat,edition)) : original;
   // Preserve the selected skill even when its generator deals a different story.
   return deck.map((choice,index)=>choice.make ? {...choice,make:()=>{
     const q=choice.make();

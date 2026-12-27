@@ -623,7 +623,6 @@ function mountMinigameVisual(root, question) {
   const anchor = prompt.tagName === 'SPAN' ? prompt.parentElement : prompt;
   anchor.after(visual);
   mountQuestionVisual(visual, question);
-  AnswerPlay.game(question,root.querySelector('input[id$="Ans"]'),visual);
 }
 
 

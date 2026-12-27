@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=156';
+import qrcode from './qrcode.js?v=157';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -286,7 +286,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=156');
+   await import('./jsQR.js?v=157');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -440,7 +440,7 @@ async function editor(link,initialView='build'){
  builder.append(action(label('add'),()=>{
    const n=Number(count.value);
    if(!Number.isInteger(n)||n<1||parts.reduce((sum,p)=>sum+p.count,n)>100){showToast(label('limit'));return;}
-   parts.push({bank:8,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
+   parts.push({bank:9,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
  }),draft,action(label('send'),async()=>{
    if(!parts.length){showToast(label('limit'));return;}
    const total=parts.reduce((sum,p)=>sum+p.count,0);
@@ -522,7 +522,7 @@ function play(t){
  const input=element('input');input.id='familyAnswer';input.type=q.fraction?'text':'number';input.step='any';input.placeholder='?';input.setAttribute('aria-label',interfaceText('תשובה'));
  const answerLabel=element('label',usesTriangle(q)?'▲ =':interfaceText('תשובה'));answerLabel.htmlFor=input.id;root.append(prompt,visual,answerLabel,input);mountQuestionVisual(visual,q);
  const submit=action(label('submit'),async()=>{
-   const answer=numericAnswer(input.value,q.fraction);if(!Number.isFinite(answer)){showToast(label('number'));return;}
+   const answer=numericAnswer(input.value,q.fraction);if(!Number.isFinite(answer)){showToast(input.dataset.instruction?interfaceText(input.dataset.instruction):label('number'));return;}
    const correct=Math.abs(answer-q.answer)<1e-8;
    const submission={index:t.index,value:input.value.trim(),expected:q.fraction?q.fraction.join('/'):String(q.answer),prompts:snapshotQuestion(q)};
    const save=withDetails=>runTransaction(db(),async tx=>{

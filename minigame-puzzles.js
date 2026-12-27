@@ -71,7 +71,6 @@ function createArcadePuzzle(mode) {
     }
     const hint = screen.querySelector('.puzzle-hint');
     if (hint) {
-      if (!trail) AnswerPlay.game(question,screen.querySelector('.puzzle-form input'));
       const visual = hint.querySelector('.question-visual');
       mountQuestionVisual(visual,question);
       hint.hidden = visual.hidden;
