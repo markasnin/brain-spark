@@ -83,7 +83,7 @@ function loadQ(q) {
   DailyStreak.question();
   const qt = document.getElementById('qTxt');
   qt.inert=false;
-  qt.innerHTML = questionPrompt(q);
+  qt.innerHTML = questionPrompt(q,{playing:true});
   const answerInput=document.getElementById('ansInp');
   answerInput.type=q.fraction?'text':'number';
   answerInput.inputMode=q.fraction?'text':'decimal';
@@ -293,12 +293,21 @@ function showWordFb(writtenText, q) {
   showFb('ok', `🎉 נכון! (${q.answer})`, `${tip}<br><br>🌟 דוגמה: "${example}"`);
 }
 
+function worksheetResponseLabel(q,value){
+  if(!q.fullSet)return value;
+  // A saved question may come from history. Escape its text before rendering.
+  const label=document.createElement('bdi');
+  label.dir='ltr';label.className='ap-response';
+  label.textContent=cardAnswerText(q,value);
+  return label.outerHTML;
+}
 function worksheetAnswerLabel(q){
+  if(q.fullSet)return worksheetResponseLabel(q,q.answer);
   if(!Array.isArray(q.fraction)||!q.fraction.every(Number.isSafeInteger))return q.answer;
   const [numerator,denominator]=q.fraction;
   return denominator===1?numerator:fractionMarkup(numerator,denominator);
 }
-function buildExpl(q){if(q.fraction)return `התשובה: ${worksheetAnswerLabel(q)}`;if(q.explanation)return `התשובה: <strong>${q.answer}</strong><br>${q.explanation}`;if(q.cat==='word'){let s=`התשובה: <strong>${q.answer}</strong>`;if(q.steps?.length)s+=`<br><br>${q.steps.map(st=>`→ ${st}`).join('<br>')}`;s+=`<br><br>🌟 "${q.exampleAnswer||q.answer}"`;return s;}if(q.cat==='mul'&&q.mulA!=null&&q.mulB!=null)return`התשובה: ${q.answer}<br>${q.mulA} × ${q.mulB} = ${q.answer}`;if(q.cat==='div'&&q.mulB!=null)return`התשובה: ${q.answer}<br>${q.mulB} × ${q.answer} = ${q.mulB*q.answer}`;return`התשובה: ${q.answer}`;}
+function buildExpl(q){if(q.fullSet||q.fraction)return `התשובה: ${worksheetAnswerLabel(q)}`;if(q.explanation)return `התשובה: <strong>${q.answer}</strong><br>${q.explanation}`;if(q.cat==='word'){let s=`התשובה: <strong>${q.answer}</strong>`;if(q.steps?.length)s+=`<br><br>${q.steps.map(st=>`→ ${st}`).join('<br>')}`;s+=`<br><br>🌟 "${q.exampleAnswer||q.answer}"`;return s;}if(q.cat==='mul'&&q.mulA!=null&&q.mulB!=null)return`התשובה: ${q.answer}<br>${q.mulA} × ${q.mulB} = ${q.answer}`;if(q.cat==='div'&&q.mulB!=null)return`התשובה: ${q.answer}<br>${q.mulB} × ${q.answer} = ${q.mulB*q.answer}`;return`התשובה: ${q.answer}`;}
 
 function showFb(type,title,txt){
   const box = document.getElementById('fbBox');
@@ -357,7 +366,7 @@ function openHistory(){show('history-scr');renderHistory('all');const total=st.h
 
 function filterHist(type){['all','ok','bad'].forEach(t=>document.getElementById('hf'+t.charAt(0).toUpperCase()+t.slice(1)).style.background=t===type?'rgba(30,144,255,.2)':'rgba(255,255,255,.06)');renderHistory(type);}
 
-function renderHistory(filter){const list=document.getElementById('histList');list.innerHTML='';const items=[...st.history].reverse().slice(0,50);const filtered=filter==='all'?items:items.filter(h=>filter==='ok'?h.correct:!h.correct);if(filtered.length===0){list.innerHTML='<div style="color:var(--txt2);text-align:center;padding:20px">אין פריטים להציג</div>';return;}const catNames={add:'חיבור',sub:'חיסור',mul:'כפל',div:'חילוק',word:'מילוליות',shapes:'גיאומטריה',fractions:'שברים'};filtered.forEach(h=>{const d=new Date(h.ts);const timeStr=`${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${d.getMinutes().toString().padStart(2,'0')}`;const el=document.createElement('div');el.className='hist-entry';el.innerHTML=`<div class="hist-icon">${h.correct?'✅':'❌'}</div><div class="hist-info"><div class="hist-q">${questionPrompt(h.qObj || {text:h.q,cat:h.cat})}</div><div class="hist-meta">${catNames[h.cat]||CAT_NAMES[h.cat]||h.cat} • ${h.diff==='easy'?'קל':h.diff==='medium'?'בינוני':'קשה'} • ${timeStr}</div>${!h.correct?`<div style="font-size:.78rem;color:var(--a1)">תשובה נכונה: ${h.answer}</div>`:''}</div><span class="hist-status ${h.correct?'hs-ok':'hs-bad'}">${h.correct?'✓':'✗'}</span>`;el.onclick=()=>retryFromHistory(h);list.appendChild(el);});}
+function renderHistory(filter){const list=document.getElementById('histList');list.innerHTML='';const items=[...st.history].reverse().slice(0,50);const filtered=filter==='all'?items:items.filter(h=>filter==='ok'?h.correct:!h.correct);if(filtered.length===0){list.innerHTML='<div style="color:var(--txt2);text-align:center;padding:20px">אין פריטים להציג</div>';return;}const catNames={add:'חיבור',sub:'חיסור',mul:'כפל',div:'חילוק',word:'מילוליות',shapes:'גיאומטריה',fractions:'שברים'};filtered.forEach(h=>{const d=new Date(h.ts);const timeStr=`${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${d.getMinutes().toString().padStart(2,'0')}`;const el=document.createElement('div');el.className='hist-entry';el.innerHTML=`<div class="hist-icon">${h.correct?'✅':'❌'}</div><div class="hist-info"><div class="hist-q">${questionPrompt(h.qObj || {text:h.q,cat:h.cat})}</div><div class="hist-meta">${catNames[h.cat]||CAT_NAMES[h.cat]||h.cat} • ${h.diff==='easy'?'קל':h.diff==='medium'?'בינוני':'קשה'} • ${timeStr}</div>${!h.correct?`<div style="font-size:.78rem;color:var(--a1)">תשובה נכונה: ${worksheetAnswerLabel(h.qObj||h)}</div>`:''}</div><span class="hist-status ${h.correct?'hs-ok':'hs-bad'}">${h.correct?'✓':'✗'}</span>`;el.onclick=()=>retryFromHistory(h);list.appendChild(el);});}
 
 function retryFromHistory(h){if(!h.qObj)return;qs.practiceGenerator=undefined;qs.pool=[h.qObj];qs.idx=0;qs.isDaily=false;qs.isMistakes=false;qs.isExam=false;qs.cat=h.cat;qs.diff=h.diff;show('q-scr');loadQ(h.qObj);}
 
@@ -457,7 +466,7 @@ function loadExamQ(){
         <span style="color:var(--txt2);font-size:.78rem">${qs.examIdx+1} / 10</span>
       </div>
       <div style="font-size:.78rem;color:var(--a6);text-align:center;margin-bottom:5px">${q.label||''}</div>
-      <div class="qtxt ${q.dir==='ltr'?'is-equation':''}" dir="${q.dir||'auto'}">${questionPrompt(q)}</div>
+      <div class="qtxt ${q.dir==='ltr'?'is-equation':''}" dir="${q.dir||'auto'}">${questionPrompt(q,{playing:true})}</div>
       <div class="question-visual" id="examVisual" hidden></div>
       ${q.showMul&&!arithmeticPictureData(q)?'<div id="emv" style="margin-bottom:10px"></div>':''}
       <div style="background:rgba(255,71,87,.07);border:1.5px solid rgba(255,71,87,.28);border-radius:12px;padding:8px 14px;margin-bottom:16px;font-size:.8rem;color:#ff8090;text-align:center;font-weight:600">
@@ -509,7 +518,7 @@ function submitExamAns(){
     inp.classList.add('bad');
     const fb=document.getElementById('eFb');
     fb.className='fb-box on fb-bad';
-    fb.innerHTML=`<div class="fb-title">❌ לא נכון</div><div>הגשת: <strong style="color:#ff8090">${ua}</strong> &nbsp;|&nbsp; נכון: <strong style="color:#68ffaa">${worksheetAnswerLabel(q)}</strong></div>`;
+    fb.innerHTML=`<div class="fb-title">❌ לא נכון</div><div>הגשת: <strong style="color:#ff8090">${worksheetResponseLabel(q,ua)}</strong> &nbsp;|&nbsp; נכון: <strong style="color:#68ffaa">${worksheetAnswerLabel(q)}</strong></div>`;
   }
   localizeSubtree(document.getElementById('eFb'));
   document.getElementById('eBtns').style.display='none';
@@ -557,7 +566,7 @@ function finishExam(){
       <div style="flex:1;min-width:0">
         <div style="font-size:.85rem;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i+1}. ${questionPrompt(a.q,{inline:true})}</div>
         <div style="font-size:.72rem;color:var(--txt2);margin-top:1px">${catNames[a.q.cat]||a.q.cat} · ${a.q.diff==='easy'?'קל':a.q.diff==='medium'?'בינוני':'קשה'}</div>
-        ${!ok?`<div style="font-size:.78rem;margin-top:3px">הגשת <strong style="color:#ff8090">${a.userAns}</strong> · נכון: <strong style="color:#68ffaa">${worksheetAnswerLabel(a.q)}</strong></div>`:''}
+        ${!ok?`<div style="font-size:.78rem;margin-top:3px">הגשת <strong style="color:#ff8090">${worksheetResponseLabel(a.q,a.userAns)}</strong> · נכון: <strong style="color:#68ffaa">${worksheetAnswerLabel(a.q)}</strong></div>`:''}
       </div>
       <span style="font-weight:800;font-size:.85rem;color:${ok?'#68ffaa':'#ff8090'};flex-shrink:0">${ok?'+'+a.q.pts:'0'}</span>
     </div>`;

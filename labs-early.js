@@ -1,9 +1,13 @@
 // Original activities following the early-grade Examples sheets. The same visual
 // puzzle can have different number ranges and operations in different grades.
-function earlyLabs(grade,cat) {
+function earlyLabs(grade,cat,edition=10) {
   const g='אבג'.indexOf(grade)+1;
   if(!g)return [];
   const add=cat==='add', unit=[0,1,10,100][g];
+  // Grade 2 focuses on multiples of 2, 4, 5 and 10, and telling time
+  // in quarters of an hour. Keep saved assignments on their original ranges.
+  const gradeTwo=g===2 && edition>=10;
+  const factor=()=>gradeTwo?pick([2,4,5]):rnd(2,g===2?5:9);
   const missing='איזה מספר חסר?|Which number is missing?|Какого числа не хватает?|ما العدد الناقص؟|Quel nombre manque ?|Якого числа бракує?';
   const equal='השלימו כך ששני הצדדים יהיו שווים.|Make both sides equal.|Уравняй обе части.|اجعل الطرفين متساويين.|Complète pour obtenir une égalité.|Зрівняй обидві частини.';
   const finish='מה המספר בסוף המסלול?|What number ends the trail?|Какое число в конце пути?|ما العدد في نهاية المسار؟|Quel nombre termine le parcours ?|Яке число в кінці шляху?';
@@ -50,7 +54,9 @@ function earlyLabs(grade,cat) {
       return line(a,`□ + □ = ${a*2}`,'אותו מספר בשתי המשבצות. מהו?|Both boxes hold the same number. What is it?|В обоих окнах одно число. Какое?|في المربعين العدد نفسه. ما هو؟|Les deux cases ont le même nombre. Lequel ?|В обох клітинках одне число. Яке?');
     }),
     entry('chain','hard','שתי פעולות|Two moves|Два действия|خطوتان|Deux étapes|Дві дії',()=>{
-      const a=rnd(2,g===1?9:10),b=g===1?rnd(1,8):rnd(2,g===2?5:10),c=rnd(1,a);
+      const a=rnd(2,g===1?9:10),b=g===1?rnd(1,8):gradeTwo?factor():rnd(2,g===2?5:10),drop=rnd(1,a);
+      // Avoid undoing the first move completely in a two-step challenge.
+      const c=edition>=10 && g===1 && drop===b ? drop%a+1 : drop;
       const expr=g===1?track('□','+ '+b,'− '+c,a+b-c):track('□','× '+b,'− '+c,a*b-c);
       return line(a,expr);
     })
@@ -78,31 +84,32 @@ function earlyLabs(grade,cat) {
   // multiplication-board, distributive-2-3, division-law, miluli-division-3
   if(cat==='mul')return [
     entry('array','easy','שורות וטורים|Rows and columns|Ряды и столбцы|صفوف وأعمدة|Lignes et colonnes|Рядки й стовпці',()=>{
-      const c=rnd(2,g===2?5:10),r=rnd(2,g===2?4:7);
+      const c=gradeTwo?factor():rnd(2,g===2?5:10),r=rnd(2,g===2?4:7);
       return task(count,c*r,[],{visual:worksheetDiagram(dots(160-(c-1)*11.5,100-(r-1)*11.5,r*c,c)),board:'grid'});
     }),
     entry('table','medium','פינה בלוח הכפל|Multiplication corner|Уголок таблицы умножения|ركن جدول الضرب|Table de multiplication|Куточок таблиці множення',()=>{
       const a=rnd(2,g===2?4:8),b=rnd(2,g===2?4:8),x=rnd(1,3),y=rnd(1,3);
-      const visual=worksheetGrid(4,4,(r,c)=>!r?(!c?'×':a+c-1):!c?b+r-1:r===x&&c===y?'?':(a+c-1)*(b+r-1),'',(r,c)=>!r||!c);
-      return task(missing,(a+y-1)*(b+x-1),[],{visual,board:'grid'});
+      const rows=gradeTwo?pick([[2,4,5],[4,5,10]]):[b,b+1,b+2];
+      const visual=worksheetGrid(4,4,(r,c)=>!r?(!c?'×':a+c-1):!c?rows[r-1]:r===x&&c===y?'?':(a+c-1)*rows[r-1],'',(r,c)=>!r||!c);
+      return task(missing,(a+y-1)*rows[x-1],[],{visual,board:'grid'});
     }),
     entry('split','hard','פירוק מכפלה|Split a product|Разбиваем произведение|تفكيك الضرب|Décomposer un produit|Розкладаємо добуток',()=>{
-      const a=rnd(2,g===2?5:9),b=g===2?5:10*rnd(1,9),c=rnd(1,g===2?5:9);
+      const a=factor(),b=g===2?5:10*rnd(1,9),c=rnd(1,g===2?5:9);
       return line(a*c,`${a} × ${b+c} = ${a} × ${b} + □`,equal,'grid');
     })
   ];
   if(cat==='div')return [
     entry('teams','easy','קבוצות שוות|Equal teams|Равные команды|فرق متساوية|Équipes égales|Рівні команди',()=>{
-      const r=rnd(2,g===2?4:6),c=rnd(2,g===2?5:8);
+      const r=gradeTwo?factor():rnd(2,g===2?4:6),c=rnd(2,g===2?5:8);
       const visual=worksheetDiagram(dots(160-(r-1)*11.5,100-(c-1)*11.5,r*c,r));
       return task('כל נקודה היא שחקן. מחלקים את כולם ל־# קבוצות שוות. כמה שחקנים בכל קבוצה?|Each dot is a player. Make # equal teams. How many players per team?|Каждая точка — игрок. Раздели всех на # равных команд. Сколько игроков в команде?|كل نقطة لاعب. قسّم اللاعبين إلى # فرق متساوية. كم لاعبًا في كل فريق؟|Chaque point est un joueur. Forme # équipes égales. Combien de joueurs par équipe ?|Кожна крапка — гравець. Поділи всіх на # рівних команд. Скільки гравців у команді?',c,[r],{visual,board:'grid'});
     }),
     entry('packs','medium','אריזת מתנות|Gift boxes|Коробки подарков|علب الهدايا|Coffrets cadeaux|Коробки подарунків',()=>{
-      const a=rnd(3,g===2?6:9),b=rnd(2,g===2?5:10);
+      const a=rnd(3,g===2?6:9),b=gradeTwo?pick([2,4,5,10]):rnd(2,g===2?5:10);
       return task('אורזים # עפרונות, @ בכל קופסה. כמה קופסאות צריך?|Pack # pencils, @ in each box. How many boxes do you need?|Разложи карандаши по @ в коробку. Всего их #. Сколько нужно коробок?|نوزّع # قلمًا في علب، في كل علبة @ أقلام. كم علبة نحتاج؟|Range # crayons par boîtes de @. Combien de boîtes faut-il ?|Розклади олівці по @ у коробку. Усього їх #. Скільки потрібно коробок?',a,[a*b,b],{board:'grid'});
     }),
     g===2?entry('mirror','hard','כפל וחילוק|Fact families|Связь действий|الضرب والقسمة|Opérations inverses|Зв’язок дій',()=>{
-      const a=rnd(3,9),b=rnd(2,9);
+      const a=rnd(3,9),b=gradeTwo?pick([2,4,5,10]):rnd(2,9);
       return line(b,`${a} × ${b} = ${a*b}     ${a*b} ÷ □ = ${a}`,missing,'grid');
     }):entry('left','hard','שוק הפרחים|Flower market|Цветочный рынок|سوق الزهور|Marché aux fleurs|Квітковий ринок',()=>{
       const a=rnd(3,9),b=rnd(3,9),r=rnd(1,a-1);
@@ -113,6 +120,17 @@ function earlyLabs(grade,cat) {
   if(cat==='divisibility')return [
     entry('spots','easy','חלוקה לזוגות|Making pairs|Составляем пары|تكوين أزواج|Former des paires|Складаємо пари',()=>{
       const list=Array.from({length:g===2?4:6},()=>rnd(10,g===2?99:999));
+      if(edition>=10){
+        // Distinct entries avoid "count it once or twice?" and both parities
+        // must occur. Ask for the count, without a second list of numbers.
+        const even=rnd(1,list.length-1),values=[];
+        list.forEach((n,i)=>{
+          let value=n-n%2+Number(i>=even);
+          while(values.includes(value))value=value>=(g===2?98:998)?10+value%2:value+2;
+          values.push(value);
+        });
+        return task('כמה מספרים זוגיים יש ברשימה?|How many numbers in the list are even?|Сколько в списке чётных чисел?|كم عددًا زوجيًا في القائمة؟|Combien y a-t-il de nombres pairs dans la liste ?|Скільки в списку парних чисел?',even,[],{expression:worksheetShuffle(values).join('  •  ')});
+      }
       return task('כמה מהמספרים זוגיים?|How many of these numbers are even?|Сколько здесь чётных чисел?|كم عدد الأعداد الزوجية هنا؟|Combien de ces nombres sont pairs ?|Скільки тут парних чисел?',list.filter(n=>n%2===0).length,[],{expression:list.join('  •  '),choices:Array.from({length:list.length+1},(_,i)=>i)});
     }),
     entry('five','medium','קפיצות של חמש|Counting in fives|Шаги по пять|قفزات خمسية|De cinq en cinq|Кроки по п’ять',()=>{
@@ -121,7 +139,7 @@ function earlyLabs(grade,cat) {
     }),
     entry('ten','hard','עד העשרת|Fill a ten|До десятка|أكمل العشرة|Vers la dizaine|До десятка',()=>{
       const a=rnd(1,9),n=rnd(2,g===2?9:99)*10+a;
-      return task('מה המספר השלם הקטן ביותר שצריך להוסיף ל־# כדי לקבל כפולה של 10?|What is the least you must add to # to reach a multiple of 10?|Сколько нужно прибавить к # до следующего десятка?|ما أقل عدد نضيفه إلى # لنحصل على مضاعف للعدد 10؟|Combien ajouter au minimum à # pour atteindre un multiple de 10 ?|Скільки слід додати до # до наступного десятка?',10-a,[n],{board:'ten'});
+      return task('כמה צריך להוסיף ל־# כדי להגיע לעשרת הבאה?|How much must you add to # to reach the next multiple of 10?|Сколько нужно прибавить к # до следующего десятка?|كم نضيف إلى # للوصول إلى مضاعف العدد 10 التالي؟|Combien faut-il ajouter à # pour atteindre la dizaine suivante ?|Скільки слід додати до # до наступного десятка?',10-a,[n],{board:'ten'});
     })
   ];
   if(cat==='rounding'){
@@ -143,15 +161,15 @@ function earlyLabs(grade,cat) {
   // PEMDAS-beginners, sharsheret, math-order-3
   if(cat==='order')return [
     entry('multiply','easy','הכפל קודם|Multiply first|Сначала умножь|الضرب أولًا|Multiplier d’abord|Спочатку помнож',()=>{
-      const a=rnd(2,9),b=rnd(2,g===2?5:9),c=rnd(2,g===2?5:9);
+      const a=rnd(2,9),b=rnd(2,g===2?5:9),c=factor();
       return line(a+b*c,`${a} + ${b} × ${c} = □`);
     }),
     entry('group','medium','בתוך הסוגריים|Inside parentheses|В скобках|داخل القوسين|Entre parenthèses|У дужках',()=>{
-      const a=rnd(2,5),b=rnd(1,5),c=rnd(2,g===2?5:9);
+      const a=rnd(2,5),b=rnd(1,5),c=factor();
       return line((a+b)*c,`(${a} + ${b}) × ${c} = □`);
     }),
     entry('largest','hard','שתי דרכים|Two paths|Два пути|طريقان|Deux chemins|Два шляхи',()=>{
-      const a=rnd(2,7),b=rnd(2,5),c=rnd(2,g===2?5:9),base=`${a} + ${b}`;
+      const a=rnd(2,gradeTwo?5:7),b=rnd(2,5),c=factor(),base=`${a} + ${b}`;
       return line((a+b)*c,worksheetShuffle([`(${base}) × ${c}`,`${base} × ${c}`]).join('   •   '),'חשבו את שני התרגילים וכתבו את התוצאה הגדולה יותר.|Solve both and enter the larger result.|Вычисли оба значения и запиши большее.|احسب العبارتين واكتب الناتج الأكبر.|Calcule les deux expressions et écris le plus grand résultat.|Обчисли обидва вирази й запиши більший результат.');
     })
   ];
@@ -161,11 +179,11 @@ function earlyLabs(grade,cat) {
   if(cat==='word'){
     const stories=[
       entry('garden','easy','גינת הכיתה|Class garden|Наш сад|حديقة الصف|Jardin de la classe|Наш сад',()=>{
-        const a=rnd(5,10),b=rnd(5,10);
+        const a=rnd(5,10),b=gradeTwo?pick([2,4,5,10]):rnd(5,10);
         if(g===1)return task('בגינה # פרחים אדומים ו־@ פרחים צהובים. כמה פרחים יש בגינה בסך הכול?|There are # red flowers and @ yellow flowers in the garden. How many flowers in all?|В саду # красных и @ жёлтых цветов. Сколько всего цветов?|في الحديقة # زهور حمراء و@ زهور صفراء. كم زهرة في الحديقة؟|Au jardin, il y a # fleurs rouges et @ fleurs jaunes. Combien de fleurs en tout ?|У саду # червоних і @ жовтих квітів. Скільки всього квітів?',a+b,[a,b],{board:'ten'});
         if(g===2)return task('שתלנו # שורות של פרחים, @ בכל שורה. כמה פרחים שתלנו?|We planted # rows of @ flowers each. How many flowers did we plant?|Мы посадили # рядов по @ цветов. Сколько всего цветов посадили?|زرعنا # صفوف من الزهور، في كل صف @ زهور. كم زهرة زرعنا؟|On a planté # rangées de @ fleurs. Combien de fleurs a-t-on plantées ?|Ми посадили # рядів по @ квітів. Скільки всього квітів посадили?',a*b,[a,b],{board:'grid'});
         const c=rnd(5,9);
-        return task('בכל אחת מ־# השורות נשתלו @ שתילים. מתוכם % שתילים לא נקלטו בכל הגינה יחד. כמה נקלטו?|We planted # rows of @ seedlings each. In the whole garden, % did not take root. How many took root?|Посадили # рядов по @ саженцев. Во всём саду не прижилось % саженцев. Сколько прижилось?|زرعنا # صفوف في كل منها @ شتلات. لم تنجح زراعة % شتلات في الحديقة كلها. كم شتلة نمت؟|On a planté # rangées de @ plants. Dans tout le jardin, % plants n’ont pas pris. Combien ont pris ?|Посадили # рядів по @ саджанців. В усьому саду не прижилося % саджанців. Скільки прижилося?',a*b-c,[a,b,c],{board:'grid'});
+        return task('שתלנו # שורות של שתילים, @ בכל שורה. בסך הכול % שתילים לא נקלטו. כמה שתילים נקלטו?|We planted # rows of @ seedlings each. In the whole garden, % did not take root. How many took root?|Посадили # рядов по @ саженцев. Во всём саду не прижилось % саженцев. Сколько прижилось?|زرعنا # صفوف في كل منها @ شتلات. لم تنجح زراعة % شتلات في الحديقة كلها. كم شتلة نمت؟|On a planté # rangées de @ plants. Dans tout le jardin, % plants n’ont pas pris. Combien ont pris ?|Посадили # рядів по @ саджанців. В усьому саду не прижилося % саджанців. Скільки прижилося?',a*b-c,[a,b,c],{board:'grid'});
       }),
       entry('bridge','medium','על הגשר|On the bridge|На мосту|على الجسر|Sur le pont|На мосту',()=>{
         const a=rnd(5,10),b=rnd(5,10),c=rnd(5,9);
@@ -243,7 +261,7 @@ function earlyLabs(grade,cat) {
       return task('בשקית # גרם אורז. כמה גרם נוסיף כדי להגיע לקילוגרם אחד?|A bag holds # grams of rice. How many grams must we add to reach one kilogram?|В пакете # г риса. Сколько граммов добавить до килограмма?|في الكيس # غرامًا من الأرز. كم غرامًا نضيف ليصبح الوزن كيلوغرامًا؟|Le sac contient # g de riz. Combien de grammes faut-il ajouter pour atteindre un kilogramme ?|У пакеті # г рису. Скільки грамів додати до кілограма?',1000-grams,[grams]);
     }),
     entry('ride','hard','זמן הנסיעה|Train ride|Поездка|رحلة بالقطار|Trajet en train|Поїздка',()=>{
-      const h=rnd(8,14),a=pick([30,40,45,50]),b=pick([10,15,20,25]),hours=g===2?1:rnd(2,4);
+      const h=rnd(8,14),a=pick(gradeTwo?[30,45]:[30,40,45,50]),b=pick(gradeTwo?[15,30]:[10,15,20,25]),hours=g===2?1:rnd(2,4);
       return task('הרכבת יצאה בשעה # והגיעה בשעה @ באותו יום. כמה דקות נמשכה הנסיעה?|A train leaves at # and arrives at @ on the same day. How many minutes is the trip?|Поезд вышел в # и прибыл в @ в тот же день. Сколько минут длилась поездка?|غادر القطار الساعة # ووصل الساعة @ في اليوم نفسه. كم دقيقة استغرقت الرحلة؟|Le train part à # et arrive à @ le même jour. Combien de minutes dure le trajet ?|Поїзд вирушив о # і прибув о @ того ж дня. Скільки хвилин тривала поїздка?',60*hours-a+b,[h+':'+a,(h+hours)+':'+b],{board:'line'});
     })
   ];
@@ -289,11 +307,13 @@ function earlyLabs(grade,cat) {
   if(cat==='angles'){
     const angle=(degrees,i)=>{
       const a=degrees*Math.PI/180,x=45+103*i,y=118;
-      return worksheetLine(x,y,x+51,y)+worksheetLine(x,y,x+51*Math.cos(a),y-51*Math.sin(a))+
-        `<path d="M${x+18} ${y}A18 18 0 0 0 ${x+18*Math.cos(a)} ${y-18*Math.sin(a)}" fill="none" stroke="#a94819" stroke-width="2"/>`+dimension(x+10,153,i+1);
+      const drawing=worksheetLine(x,y,x+51,y)+worksheetLine(x,y,x+51*Math.cos(a),y-51*Math.sin(a))+
+        `<path d="M${x+18} ${y}A18 18 0 0 0 ${x+18*Math.cos(a)} ${y-18*Math.sin(a)}" fill="none" stroke="#a94819" stroke-width="2"/>`;
+      const figure=edition>=10?worksheetFigure((x-48)+' 42 104 104',drawing):drawing;
+      return figure+dimension(x+10,153,i+1);
     };
     return [
-      ['right','זווית ישרה|Right angle|Прямой угол|زاوية قائمة|Angle droit|Прямий кут','מה המספר של הזווית הישרה?|Which number labels the right angle?|Какой номер у прямого угла?|ما رقم الزاوية القائمة؟|Quel numéro indique l’angle droit ?|Який номер прямого кута?'],
+      ['right','זווית ישרה|Right angle|Прямой угол|زاوية قائمة|Angle droit|Прямий кут','איזו זווית היא ישרה?|Which is the right angle?|Какой угол прямой?|أي زاوية قائمة؟|Quel angle est droit ?|Який кут прямий?'],
       ['acute','זווית חדה|Acute angle|Острый угол|زاوية حادة|Angle aigu|Гострий кут','איזו זווית קטנה מזווית ישרה? כתבו את מספרה.|Which angle is smaller than a right angle? Give its number.|Какой угол меньше прямого? Укажи номер.|أي زاوية أصغر من الزاوية القائمة؟ اكتب رقمها.|Quel angle est plus petit qu’un angle droit ? Donne son numéro.|Який кут менший за прямий? Укажи номер.'],
       ['widest','מפתח הזווית|Angle size|Величина угла|قياس الزاوية|Ouverture d’un angle|Величина кута','איזו זווית היא הגדולה ביותר? כתבו את מספרה.|Which angle is largest? Give its number.|Какой угол наибольший? Укажи номер.|أي زاوية هي الأكبر؟ اكتب رقمها.|Quel angle est le plus grand ? Donne son numéro.|Який кут найбільший? Укажи номер.']
     ].map(([id,title,prompt],index)=>entry(id,['easy','medium','hard'][index],title,()=>{
@@ -313,7 +333,7 @@ function earlyLabs(grade,cat) {
       return task('המשבצות הצבועות כבר מרוצפות. כמה אריחים חסרים למלבן שלם?|Shaded squares are already tiled. How many tiles will complete the rectangle?|Цветные клетки уже покрыты плиткой. Сколько ещё плиток нужно для полного прямоугольника?|وُضع البلاط في المربعات الملوّنة. كم بلاطة نحتاج لإكمال المستطيل؟|Les cases coloriées sont déjà carrelées. Combien de carreaux manque-t-il pour finir le rectangle ?|Кольорові клітинки вже вкрито плиткою. Скільки ще плиток потрібно для повного прямокутника?',x*y,[],{visual:grid(cols,rows,(r,c)=>c>=x||r>=y),board:'grid'});
     }),
     entry('rows','hard','מספר השורות|How many rows?|Сколько рядов?|عدد الصفوف|Nombre de rangées|Скільки рядів?',()=>{
-      const cols=rnd(3,8),rows=rnd(2,7);
+      const cols=gradeTwo?factor():rnd(3,8),rows=rnd(2,7);
       return task('במלבן # משבצות, @ בכל שורה. כמה שורות יש בו?|A rectangle has # squares, @ in each row. How many rows are there?|В прямоугольнике # клеток, по @ в ряду. Сколько рядов?|في المستطيل # مربعًا، في كل صف @ مربعات. كم صفًّا فيه؟|Un rectangle a # cases, @ par rangée. Combien de rangées a-t-il ?|У прямокутнику # клітинок, по @ у ряду. Скільки рядів?',rows,[cols*rows,cols],{board:'grid'});
     })
   ];
@@ -340,7 +360,11 @@ function earlyLabs(grade,cat) {
     const denominator=()=>pick(g===2?[2,4]:[3,4,5,6,7,8,9]);
     return [
       entry('strip','easy','חלק מהרצועה|Part of a strip|Часть полоски|جزء من شريط|Part d’une bande|Частина смужки',()=>{
-        const d=denominator(),n=rnd(2,g===2?4:5);
+        // Use the shading exercise from fractions-2-2 for the next step
+        // after halves and quarters. Keep cells large enough for a phone.
+        const paint=edition>=10 && g===3;
+        const d=paint?pick([3,4,5,6]):denominator(),n=rnd(2,g===2?4:5);
+        if(paint)return task(worksheetPrompts.shadeCells,n,['1/'+d],{visual:{kind:'shadeCells',columns:d,cells:d*n}});
         return task('כמה משבצות הן # מכל הרצועה?|How many squares make up # of the whole strip?|Сколько клеток составляют # всей полоски?|كم مربّعًا يساوي # من الشريط كله؟|Combien de cases représentent # de la bande entière ?|Скільки клітинок становлять # усієї смужки?',n,['1/'+d],{visual:grid(d,n,()=>false),board:'fraction'});
       }),
       entry('tray','medium','מגש עוגיות|Cookie tray|Противень печенья|صينية الكعك|Plateau de biscuits|Таця печива',()=>{
@@ -360,6 +384,10 @@ function earlyLabs(grade,cat) {
     }),
     entry('larger','medium','אותו מונה|Same numerator|Общий числитель|البسط نفسه|Même numérateur|Однаковий чисельник',()=>{
       const a=rnd(3,7),b=rnd(a+1,10),n=rnd(1,a-1),values=worksheetShuffle([a,b]);
+      if(edition>=10){
+        const expression=values.map((d,i)=>`(${i+1})  ${n}/${d}`).join('      ');
+        return task(worksheetPrompts.compareFractions,values.indexOf(a)+1,[],{expression,choices:[1,2]});
+      }
       return task('איזה שבר גדול יותר? כתבו את המכנה שלו.|Which fraction is larger? Enter its denominator.|Какая дробь больше? Запиши её знаменатель.|أي كسر أكبر؟ اكتب مقامه.|Quelle fraction est la plus grande ? Écris son dénominateur.|Який дріб більший? Запиши його знаменник.',a,[],{expression:values.map(d=>n+'/'+d).join('   •   '),choices:values,board:'fraction'});
     }),
     entry('half','hard','משלימים לחצי|Make a half|Дополни до половины|أكمل النصف|Faire la moitié|Доповни до половини',()=>{
@@ -375,6 +403,17 @@ function earlyLabs(grade,cat) {
 function earlyLabHint(cat,key,grade){
   const id=key.split('-').pop();
   switch(cat){
+    case 'add':
+    case 'sub':
+      if(id==='trail')return 'התחילו במספר הראשון ובצעו קפיצה אחת בכל פעם.|Start at the first number and make one jump at a time.|Начни с первого числа и двигайся по одному шагу.|ابدأ بالعدد الأول واقفز قفزة واحدة كل مرة.|Pars du premier nombre et fais un saut à la fois.|Почни з першого числа й роби по одному кроку.';
+      if(id==='balance'||id==='bridge')return 'חשבו את הצד השמאלי. איזה מספר ישלים את הצד הימני לאותה תוצאה?|Calculate the left side. What number makes the right side equal to it?|Вычисли левую часть. Какое число даст такой же результат справа?|احسب الطرف الأيسر. ما العدد الذي يجعل الطرف الأيمن مساويًا له؟|Calcule le côté gauche. Quel nombre donne le même résultat à droite ?|Обчисли ліву частину. Яке число дасть такий самий результат праворуч?';
+      break;
+    case 'word':
+      if(id==='market'&&grade==='ג')return 'מצאו קודם כמה עולה שקית אחת.|First find the price of one bag.|Сначала найди цену одного пакета.|جد سعر كيس واحد أولًا.|Trouve d’abord le prix d’un sachet.|Спочатку знайди ціну одного пакета.';
+      if(id==='garden'&&grade==='ג')return 'חשבו כמה שתילים שתלנו בכל השורות יחד. כמה מהם לא נקלטו?|How many seedlings were planted in all? How many did not take root?|Сколько всего саженцев посадили? Сколько из них не прижилось?|كم شتلة زُرعت في المجموع؟ كم شتلة لم تنمُ؟|Combien de plants a-t-on plantés en tout ? Combien n’ont pas pris ?|Скільки всього саджанців посадили? Скільки з них не прижилося?';
+      if(id==='album'&&grade==='ג')return 'חשבו כמה מדבקות כבר יש בדפים המלאים.|Find how many stickers are on the full pages.|Сколько наклеек на заполненных страницах?|كم ملصقًا على الصفحات الممتلئة؟|Combien d’autocollants y a-t-il sur les pages pleines ?|Скільки наліпок на заповнених сторінках?';
+      if(id==='bridge'&&grade==='ג')return 'כמה אנשים נשארו על הגשר לפני שעלו אנשים נוספים?|How many people were left on the bridge before more joined them?|Сколько людей осталось на мосту до того, как пришли другие?|كم شخصًا بقي على الجسر قبل أن يصعد آخرون؟|Combien de personnes restaient sur le pont avant l’arrivée des autres ?|Скільки людей залишилося на мосту до приходу інших?';
+      return 'דמיינו את הסיפור. מה ידוע לכם ומה צריך למצוא?|Picture the story. What do you know? What do you need to find?|Представь ситуацию. Что известно? Что нужно найти?|تخيّل القصة. ماذا تعرف؟ وماذا عليك أن تجد؟|Imagine la scène. Que sais-tu ? Que dois-tu trouver ?|Уяви ситуацію. Що відомо? Що треба знайти?';
     case 'unknown':
       if(id==='twins')return 'חלקו את הסכום לשתי קבוצות שוות.|Split the total into two equal groups.|Раздели сумму на две равные группы.|قسّم المجموع إلى مجموعتين متساويتين.|Partage le total en deux groupes égaux.|Поділи суму на дві рівні групи.';
       return 'התחילו בסוף המסלול ובצעו את הפעולה ההפוכה.|Start at the end of the trail and undo the last move.|Начни с конца пути и выполни обратное действие.|ابدأ من نهاية المسار واعكس الخطوة الأخيرة.|Pars de la fin du parcours et fais l’opération inverse.|Почни з кінця шляху й виконай обернену дію.';
@@ -401,8 +440,11 @@ function earlyLabHint(cat,key,grade){
       if(id==='mass')return 'בקילוגרם אחד יש אלף גרם. כמה חסר בשקית?|One kilogram is a thousand grams. How much is missing from the bag?|В одном килограмме тысяча граммов. Сколько не хватает в пакете?|الكيلوغرام الواحد يساوي ألف غرام. كم ينقص الكيس؟|Un kilogramme vaut mille grammes. Combien manque-t-il dans le sac ?|В одному кілограмі тисяча грамів. Скільки бракує в пакеті?';
       return 'סמנו את שעת היציאה ואת שעת ההגעה על ציר זמן.|Mark departure and arrival on a timeline.|Отметь отправление и прибытие на линии времени.|حدّد وقتَي المغادرة والوصول على خط الزمن.|Place le départ et l’arrivée sur une ligne du temps.|Познач відправлення й прибуття на шкалі часу.';
     case 'shapes':
+      if(id==='rectangles')return 'בדקו את כל הפינות בכל צורה. גם ריבוע הוא מלבן.|Check every corner of each shape. A square is also a rectangle.|Проверь все углы каждой фигуры. Квадрат тоже прямоугольник.|افحص كل زاوية في كل شكل. المربع مستطيل أيضًا.|Vérifie chaque angle. Un carré est aussi un rectangle.|Перевір усі кути кожної фігури. Квадрат теж є прямокутником.';
+      if(id==='triangle')return 'קראו את האורך הרשום ליד כל צלע וספרו את הצלעות המתאימות.|Read the length by each side and count the matching sides.|Прочитай длину каждой стороны и сосчитай подходящие стороны.|اقرأ طول كل ضلع وعُدّ الأضلاع المطابقة.|Lis la longueur de chaque côté et compte ceux qui conviennent.|Прочитай довжину кожної сторони й порахуй відповідні сторони.';
       return 'התחילו בפינה אחת ועברו עם האצבע סביב כל צורה פעם אחת.|Start at a corner and trace each shape once with your finger.|Начни с угла и обведи пальцем каждую фигуру один раз.|ابدأ من زاوية وتتبّع حدود كل شكل بإصبعك مرة واحدة.|Pars d’un sommet et fais une fois le tour de chaque figure avec ton doigt.|Почни з кута й обведи пальцем кожну фігуру один раз.';
     case 'angles':
+      if(id==='widest')return 'דמיינו שהזוויות הן מניפות. איזו מהן פתוחה הכי הרבה?|Imagine the angles as fans. Which opens the widest?|Представь углы как веера. Какой раскрыт шире всех?|تخيّل الزوايا مراوح يدوية. أيها مفتوح أكثر؟|Imagine des éventails. Lequel est le plus ouvert ?|Уяви кути як віяла. Яке розкрите найширше?';
       return 'השוו את הפתח של כל זווית לפינה של דף נייר.|Compare the opening of each angle with the corner of a sheet of paper.|Сравни каждый угол с углом листа бумаги.|قارن فتحة كل زاوية بزاوية ورقة مستطيلة.|Compare l’ouverture de chaque angle à un coin de feuille.|Порівняй кожен кут із кутом аркуша паперу.';
     case 'area':
       return 'בדקו כמה משבצות יש בכל שורה.|Check how many squares fit in each row.|Посмотри, сколько клеток в каждом ряду.|تحقّق من عدد المربّعات في كل صف.|Cherche combien de cases il y a par ligne.|Перевір, скільки клітинок у кожному рядку.';

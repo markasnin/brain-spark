@@ -57,7 +57,14 @@ function audit(){
     assert.equal(typeof mode,'string',id);
     if(mode==='sort'){
       const {values,slot}=q.orderCards;
-      assert.equal([...values].sort((a,b)=>a-b)[slot],q.answer,id);
+      const ordered=[...values].sort((a,b)=>a-b);
+      if(q.fullSet){
+        assert.equal(slot,undefined,id);
+        assert.notDeepEqual(values,ordered,id);
+        assert.equal(cardAnswerText(q),ordered.join(' < ').replaceAll('-','−'),id);
+        assert(!q.text.includes('השני'),id);
+        assert(!questionPrompt(q,{playing:true}).includes('·'),id);
+      }else assert.equal(ordered[slot],q.answer,id);
     }else if(mode==='places'){
       if(q.placeBuild){
         const {digits,weights}=q.placeBuild;
@@ -71,8 +78,19 @@ function audit(){
       const {left,right,total}=q.wirePairs;
       assert.equal(new Set(left).size,left.length,id);
       assert.equal(new Set(right).size,right.length,id);
-      assert.deepEqual(right.filter(v=>!left.includes(total-v)),[q.answer],id);
-      assert(left.every(v=>right.includes(total-v)),id);
+      assert(q.fullSet && right.length===left.length,id);
+      const results=Array.from(String(q.answer),n=>right[Number(n)-1]);
+      assert.equal(new Set(results).size,left.length,id);
+      assert.notDeepEqual(results,right,id);
+      left.forEach((v,i)=>{
+        if(grade!=='ז')return assert.equal(results[i]+v,total,id);
+        const parts=v.replaceAll('−','-').replace(/[()]/g,'').split(' ');
+        const a=Number(parts[0]),b=Number(parts[2]);
+        const expected={'+':a+b,'-':a-b,'×':a*b,'÷':a/b}[parts[1]];
+        assert.equal(results[i],expected,v);
+      });
+      assert(cardAnswerText(q).length<=128,id);
+      assert(!questionPrompt(q,{playing:true}).includes('·'),id);
     }else if(mode==='wipe')assert(q.answer>=0&&q.answer<=q.visual.cells,id);
     else if(mode==='choice')assert(deskAnswers(q).includes(q.answer),id);
     else if(mode==='line'){
@@ -100,6 +118,8 @@ function audit(){
     const before=practiceChoices(grade,cat,7).filter(c=>c.make);
     const now=practiceChoices(grade,cat).filter(c=>c.make);
     const legacy=practiceChoices(grade,cat,8).filter(c=>c.make);
+    const previous=practiceChoices(grade,cat,9).filter(c=>c.make);
+    assert.deepEqual(previous.map(c=>c.key),now.map(c=>c.key));
     assert.deepEqual(legacy.map(c=>c.key),now.slice(0,legacy.length).map(c=>c.key));
     assert(legacy.every(c=>!['lab-partners','lab-place-build'].includes(c.key)));
     const added=now.slice(before.length);
@@ -110,7 +130,7 @@ function audit(){
       assert.equal(old.key,now[i].key);
       assert.deepEqual(seededPractice(seed,old.make),seededPractice(seed,legacy[i].make),seed);
       if(!directWorksheetSkills.has(old.key))
-        assert.deepEqual(seededPractice(seed,legacy[i].make),seededPractice(seed,now[i].make),seed);
+        assert.deepEqual(seededPractice(seed,legacy[i].make),seededPractice(seed,previous[i].make),seed);
     });
     for(const choice of added){
       const id=[grade,cat,choice.key].join('/');
@@ -149,7 +169,7 @@ function audit(){
         if(q.orderCards){
           const {slot,values}=q.orderCards;
           assert.equal(values.length,new Set(values).size,seed);
-          assert.equal([...values].sort((a,b)=>a-b)[slot],q.answer,seed);
+          if(!q.fullSet)assert.equal([...values].sort((a,b)=>a-b)[slot],q.answer,seed);
         }
         const texts=[q.text,...q.localized,q.extraLocalizations.fr,q.extraLocalizations.uk];
         for(const [j,copy] of texts.entries()){
@@ -170,6 +190,13 @@ function audit(){
     for(const choice of now){
       for(let i=0;i<24;i++){
         const q=seededPractice(grade+cat+choice.key+i,choice.make);
+        if(q.visual?.kind==='worksheetPair'){
+          assert(choice.key==='operation'||cat==='order',q.variantKey);
+          assert(q.visual.parts.every(part=>!part.visual && !part.choices),q.variantKey);
+        }
+        if(q.variantKey?.endsWith(':lab-water-pumped'))assert(q.visual.values.every(v=>v>=0),q.text);
+        if(grade==='ז'&&cat==='graphs'&&choice.key==='c1'&&q.visual?.kind==='graph')
+          assert.equal(q.visual.values[1]-q.visual.values[2],q.answer,q.text);
         if(directWorksheetSkills.has(choice.key)){
           assert(!q.workedCheck && q.visual?.kind!=='worksheetPair',choice.key);
           assert.equal(AnswerPlay.plan(q),choice.key==='makeNumber'?'places':'choice',choice.key);
@@ -178,6 +205,21 @@ function audit(){
         const alternatives=deskAnswers(q);
         if(alternatives.length)assert(alternatives.includes(q.answer),JSON.stringify(q));
         assert(Number.isFinite(q.answer),grade+' '+cat+' '+q.text);
+      }
+    }
+    if(cat==='probability'){
+      for(const c of now.filter(c=>/^[cv][012]$/.test(c.key))){
+        const answers=new Set();
+        for(let i=0;i<80;i++){
+          const q=seededPractice('prob/'+c.key+i,c.make);
+          if(!q.variantKey?.startsWith('variation:'))continue;
+          const [a,b]=q.localized[0].match(/\d+/g).map(Number);
+          const value=c.key.startsWith('v')?100*a/(a+b):c.key==='c0'?100*a/b:
+            c.key==='c1'?100*b/(a+b):100-25*b/(b+Number(q.localized[0].match(/\d+/g)[2]));
+          assert.equal(value,q.answer,q.text);
+          answers.add(value);
+        }
+        assert(answers.size>=3,c.key);
       }
     }
     const deck=now.map(({make,diff},id)=>({make,diff,id}));

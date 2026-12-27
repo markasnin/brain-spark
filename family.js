@@ -1,4 +1,4 @@
-import qrcode from './qrcode.js?v=157';
+import qrcode from './qrcode.js?v=158';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -338,7 +338,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=157');
+   await import('./jsQR.js?v=158');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -533,7 +533,7 @@ async function editor(link,initialView='build'){
  builder.append(action(label('add'),()=>{
    const n=Number(count.value);
    if(!Number.isInteger(n)||n<1||parts.reduce((sum,p)=>sum+p.count,n)>100){showToast(label('limit'));return;}
-   parts.push({bank:9,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
+   parts.push({bank:10,cat:cat.value,diff:difficulty.value,skill:skill.value,count:n,caption:[cat,difficulty,skill].map(s=>s.selectedOptions[0].text).join(' · ')});draw();
  }),draft,action(label('send'),async()=>{
    if(!parts.length){showToast(label('limit'));return;}
    const total=parts.reduce((sum,p)=>sum+p.count,0);
@@ -563,6 +563,9 @@ function assignmentQuestion(task,index){
    const choice=part.skill==='mixed'?pick(choices.filter(c=>c.make&&c.diff===part.diff)):choices[Number(part.skill)];
    return {...choice.make(),cat:part.cat,grade:task.grade};
  });
+}
+function expectedAnswer(q){
+ return q.fullSet?cardAnswerText(q):q.fraction?q.fraction.join('/'):String(q.answer);
 }
 function snapshotQuestion(q){
  const prompt=document.createElement('template');
@@ -594,9 +597,11 @@ function reviewAnswers(task,previous){
      }
      item.append(prompt);
      if(matches && (q.visual||q.shapeHtml)){const visual=element('div');visual.className='choice-preview';visual.inert=true;item.append(visual);list.append(item);mountQuestionVisual(visual,q);visual.querySelectorAll('.visual-controls,button').forEach(n=>n.remove());}
-     const expected=saved?.expected??(q.fraction?q.fraction.join('/'):String(q.answer));
+     const expected=saved?.expected??expectedAnswer(q);
      for(const [title,value] of [['submitted',saved?.value??(correct?expected:label('unavailable'))],['expected',expected]]){
-       const row=element('div');row.append(element('span',label(title)),document.createTextNode(' · '),element('bdi',value));item.append(row);
+       const row=element('div'),answer=element('bdi',value);
+       if(q.fullSet)answer.dir='ltr';
+       row.append(element('span',label(title)),document.createTextNode(' · '),answer);item.append(row);
      }
      list.append(item);
    }
@@ -610,14 +615,14 @@ function play(t){
  active=t.id;root.replaceChildren();
  const q=assignmentQuestion(t,t.index);
  root.append(element('h2',CAT_NAMES[q.cat]),element('small',(t.index+1)+' / '+t.total));
- const prompt=element('div');prompt.className='study-question';prompt.innerHTML=questionPrompt(q);
+ const prompt=element('div');prompt.className='study-question';prompt.innerHTML=questionPrompt(q,{playing:true});
  const visual=element('div');visual.className='question-visual';visual.id='familyVisual';visual.dataset.category=q.cat;
  const input=element('input');input.id='familyAnswer';input.type=q.fraction?'text':'number';input.step='any';input.placeholder='?';input.setAttribute('aria-label',interfaceText('תשובה'));
  const answerLabel=element('label',usesTriangle(q)?'▲ =':interfaceText('תשובה'));answerLabel.htmlFor=input.id;root.append(prompt,visual,answerLabel,input);mountQuestionVisual(visual,q);
  const submit=action(label('submit'),async()=>{
    const answer=numericAnswer(input.value,q.fraction);if(!Number.isFinite(answer)){showToast(input.dataset.instruction?interfaceText(input.dataset.instruction):label('number'));return;}
    const correct=Math.abs(answer-q.answer)<1e-8;
-   const submission={index:t.index,value:input.value.trim(),expected:q.fraction?q.fraction.join('/'):String(q.answer),prompts:snapshotQuestion(q)};
+   const submission={index:t.index,value:q.fullSet?cardAnswerText(q,answer):input.value.trim(),expected:expectedAnswer(q),prompts:snapshotQuestion(q)};
    const save=withDetails=>runTransaction(db(),async tx=>{
      const ref=taskRef(t),current=(await tx.get(ref)).data();
      if(current.index!==t.index)return false;
@@ -633,7 +638,7 @@ function play(t){
    if(applied && window._fbUser?.uid===t.child)window.BrainActivity?.question(q);
    if(active!==t.id)return;
    const next=(await getDoc(taskRef(t))).data();if(active!==t.id)return;
-   if(applied)showToast(correct?'✅ '+interfaceText('נכון!'):'✏️ '+interfaceText('תשובה')+' '+(q.fraction?q.fraction.join('/'):q.answer));
+   if(applied)showToast(correct?'✅ '+interfaceText('נכון!'):'✏️ '+interfaceText('תשובה')+' ⁦'+expectedAnswer(q)+'⁩');
    if(next.completed)open();else play({...next,id:t.id});
  });
  root.append(submit);input.onkeydown=e=>{if(e.key==='Enter')submit.click();};

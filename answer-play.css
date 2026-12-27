@@ -165,3 +165,28 @@ html[data-appearance=dark] .ap-fraction .fraction-tiles .is-filled {background:#
 .ap-pictures svg :is(line,.diagram-outline) {stroke:var(--sky);stroke-width:3.5}
 .ap-pictures .ap-option[aria-pressed=true] .ap-code {background:var(--sea);color:var(--face)}
 .ap-pictures [aria-pressed=true] svg :is(line,.diagram-outline) {stroke:var(--sea)}
+
+/* The number line increases to the right even in Hebrew and Arabic. */
+.ap-ends {
+  display:flex;align-items:center;gap:10px;direction:ltr;margin:9px 2px 0;
+  font-size:clamp(.77rem,3.6cqw,.94rem);font-weight:600;color:var(--muted)
+}
+.ap-arrow {height:2px;flex:1;position:relative;background:var(--edge)}
+.ap-arrow::after {
+  content:"";position:absolute;right:0;top:50%;width:6px;height:6px;
+  border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:translateY(-50%) rotate(45deg)
+}
+.ap-ends bdi {max-width:44%;overflow-wrap:anywhere}
+.ap-board[data-mode=sort] .ap-short :is(.ap-tile,.ap-slot) {font-size:clamp(.9rem,5.9cqw,1.2rem)}
+.ap-board .ap-order-note[hidden] {display:none}
+.ap-board .ap-order-note {font-size:.93rem;line-height:1.4}
+.ap-stage.ap-expressions {grid-template-columns:1.9fr 1fr;column-gap:22%;max-width:455px}
+.ap-expressions .ap-port {font-size:clamp(.9rem,4.4cqw,1.2rem);white-space:nowrap;padding:7px 4px}
+.ap-expressions .ap-port bdi {direction:ltr}
+.ap-response {display:inline-block;white-space:normal;max-width:100%;font-variant-numeric:tabular-nums}
+.ap-board[data-mode=sort] :is(.ap-tile,.ap-slot) {font-family:Rubik,system-ui;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:300px) {
+  .ap-ends {gap:5px}
+  .ap-stage.ap-expressions {column-gap:19%}
+  .ap-board[data-mode=sort] :is(.ap-tile,.ap-slot) {font-size:clamp(.68rem,4.45cqw,.87rem)}
+}
