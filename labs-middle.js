@@ -1,6 +1,6 @@
 // Grade ז, 2026–27 teaching sequence (see the curriculum references in README).
 // Use the existing plot, coordinate and geometry renderers, including their exploration controls.
-function middleLabs(grade,cat) {
+function middleLabs(grade,cat,edition=10) {
   if(grade!=='ז') return [];
   const calculate='חשבו את ערך הביטוי.|Evaluate the expression.|Вычисли значение выражения.|احسب قيمة التعبير.|Calcule la valeur de l’expression.|Обчисли значення виразу.';
   const missing='איזה מספר מתאים למשבצת?|What number goes in the box?|Какое число нужно вписать в окошко?|ما العدد المناسب للمربع؟|Quel nombre va dans la case ?|Яке число слід вписати у віконце?';
@@ -11,7 +11,7 @@ function middleLabs(grade,cat) {
   const perimeter='מה היקף הצורה ביחידות אורך?|What is the perimeter in units?|Чему равен периметр в единицах длины?|ما محيط الشكل بوحدات الطول؟|Quel est le périmètre en unités de longueur ?|Чому дорівнює периметр в одиницях довжини?';
   const signed=(min=1,max=8)=>pick([-1,1])*rnd(min,max);
   const guide=d=>`<path d="${d}" class="diagram-guide"/>`;
-  const point=(x,y)=>coordinatePicture([[x,y]],{markOrigin:true});
+  const point=(x,y)=>coordinatePicture([[x,y]],{markOrigin:edition<10});
   const triple=()=>{
     const k=rnd(1,4);
     return pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]).map(n=>n*k);
@@ -52,6 +52,11 @@ function middleLabs(grade,cat) {
     case 'negatives':return [
       lab('opposite','easy','המספר הנגדי|Opposite number|Противоположное число|العدد المعاكس|Nombre opposé|Протилежне число',()=>{
         const a=signed(2,30);
+        if(edition>=10){
+          // Locate the endpoint first, then reflect it in zero.
+          const steps=rnd(2,12),distance=a===-steps?steps+1:steps;
+          return task('התחילו במספר # על ישר המספרים. זוזו @ יחידות ימינה. מהו המספר הנגדי למספר שהגעתם אליו?|Start at # on the number line. Move @ units right. What is the opposite of the number you reach?|Начни в точке # на числовой прямой. Переместись на @ единиц вправо. Какое число противоположно полученному?|ابدأ عند # على خطّ الأعداد وتحرك @ وحدات إلى اليمين. ما العدد المعاكس للعدد الذي وصلت إليه؟|Sur la droite graduée, pars de # et avance de @ unités vers la droite. Quel est l’opposé du nombre obtenu ?|Почни в точці # на числовій прямій. Перемістися на @ одиниць праворуч. Яке число протилежне отриманому?',-a-distance,[a,distance]);
+        }
         return task('מה המספר הנגדי של #?|What is the opposite of #?|Какое число противоположно #?|ما العدد المعاكس للعدد #؟|Quel est l’opposé de # ?|Яке число протилежне числу #?',-a,[a],{board:'line',choices:[a,-a,0,1-a]});
       }),
       lab('cold-night','easy','התקררות בלילה|Night chill|Ночное похолодание|برودة الليل|Nuit froide|Нічне похолодання',()=>{
@@ -134,6 +139,11 @@ function middleLabs(grade,cat) {
       }),
       lab('congruent-pair','hard','משולשים חופפים|Congruent triangles|Равные треугольники|مثلثان متطابقان|Triangles superposables|Рівні трикутники',()=>{
         const k=rnd(1,7),a=3*k,b=4*k,c=5*k;
+        if(edition>=10){
+          // A clockwise quarter turn takes the horizontal leg to a vertical one.
+          const visual=diagram('משולשים חופפים',outline('M27 49V130H135Z')+corner(27,130)+outline('M272 77H191V185Z')+guide('M204 77v13h-13')+dimension(14,95,a)+dimension(78,151,b)+dimension(95,79,c)+dimension(174,136,'?'));
+          return task('המשולש הימני התקבל מסיבוב המשולש השמאלי ברבע סיבוב עם כיוון השעון ומהזזה. מה אורך הצלע המסומנת בסימן שאלה?|The left triangle was turned 90° clockwise and moved to the right. How long is the side marked with a question mark?|Левый треугольник повернули на 90° по часовой стрелке и перенесли вправо. Чему равна длина стороны со знаком вопроса?|دُوّر المثلث الأيسر ربع دورة مع عقارب الساعة ثم نُقل إلى اليمين. ما طول الضلع المميّز بعلامة استفهام؟|On a tourné le triangle de gauche d’un quart de tour dans le sens des aiguilles d’une montre, puis on l’a déplacé vers la droite. Quelle est la longueur du côté marqué d’un point d’interrogation ?|Лівий трикутник повернули на 90° за годинниковою стрілкою і перенесли праворуч. Яка довжина сторони зі знаком питання?',b,[],{visual});
+        }
         const visual=diagram('משולשים חופפים',outline('M27 49V130H135Z')+corner(27,130)+outline('M191 77H272V185Z')+guide('M259 77v13h13')+dimension(14,95,a)+dimension(78,151,b)+dimension(95,79,c)+dimension(289,136,'?'));
         return task('המשולשים חופפים. מה אורך הניצב הארוך במשולש הימני?|The triangles are congruent. How long is the longer leg of the triangle on the right?|Треугольники равны. Чему равен больший катет треугольника справа?|المثلثان متطابقان. ما طول الضلع القائم الأطول في المثلث الأيمن؟|Les triangles sont superposables. Quel est le plus long côté de l’angle droit du triangle de droite ?|Трикутники рівні. Яка довжина більшого катета трикутника праворуч?',b,[],{visual,choices:[a,b,c]});
       })
@@ -145,6 +155,8 @@ function middleLabs(grade,cat) {
       }),
       lab('expression-sign','easy','סימן החזקה|Signs and powers|Знак степени|إشارة القوة|Signe de la puissance|Знак степеня',()=>{
         const a=rnd(2,9),b=pick([2,3]),value=(-a)**b;
+        // Contrast a negative base with a minus applied after squaring.
+        if(edition>=10)return b===2 && rnd(0,1)?algebra(calculate,-(a*a),'−'+a+'²'):algebra(calculate,value,'(−'+a+')'+(b===2?'²':'³'));
         return task(calculate,value,[],{expression:`(−${a})${b===2?'²':'³'}`,choices:[value,-value,a,-a]});
       }),
       lab('radical-sum','medium','שורש של סכום|Root of a sum|Корень суммы|جذر مجموع|Racine d’une somme|Корінь суми',()=>{
@@ -255,7 +267,13 @@ function middleLabs(grade,cat) {
         }).join('');
         return task('כל הגזרות שוות בסיכוייהן. מה הסיכוי באחוזים לקבל כוכב בסיבוב אחד?|All sectors are equally likely. What is the chance of a star on one spin, in percent?|Все секторы равновероятны. Какова вероятность звезды в процентах за один оборот?|القطاعات متساوية الاحتمال. ما احتمال الحصول على نجمة في دورة واحدة بالنسبة المئوية؟|Tous les secteurs sont équiprobables. Quel est le pourcentage de chances d’obtenir une étoile en un tour ?|Усі сектори рівноймовірні. Яка ймовірність зірки у відсотках за одне обертання?',100*count/total,[],{visual:diagram('גלגל מזל',body)});
       }),
-      lab('survey-tally','easy','ספירת תוצאות|Tally results|Подсчёт исходов|عد النتائج|Compter les résultats|Підрахунок результатів',()=>{
+      lab('survey-tally','easy','שכיחות יחסית|Relative frequency|Относительная частота|التكرار النسبي|Fréquence relative|Відносна частота',()=>{
+        if(edition>=10){
+          // Extend the outcome charts in the grade 6 probability worksheets.
+          const count=rnd(3,14),items=worksheetShuffle(Array.from({length:20},(_,i)=>i<count?'★':pick(['●','◆'])));
+          const visual=diagram('תוצאות',items.map((v,i)=>dimension(60+50*(i%5),49+42*Math.floor(i/5),v)).join(''));
+          return task('כל סימן מייצג סיבוב אחד של גלגל מזל. בכמה אחוזים מ־20 הסיבובים התקבל כוכב?|Each symbol shows one spin of a spinner. What percentage of the 20 spins landed on a star?|Каждый знак показывает результат одного вращения колеса. В скольких процентах из 20 вращений выпала звезда?|يمثّل كل رمز دورة واحدة للعجلة. ما النسبة المئوية للمرات التي ظهرت فيها نجمة من بين 20 دورة؟|Chaque symbole représente un tour de roue. Sur les 20 tours, quel pourcentage a donné une étoile ?|Кожен символ показує результат одного обертання колеса. У скількох відсотках із 20 обертань випала зірка?',5*count,[],{visual});
+        }
         const count=rnd(3,8),items=worksheetShuffle(Array.from({length:15},(_,i)=>i<count?'★':pick(['●','◆'])));
         const visual=diagram('תוצאות',items.map((v,i)=>dimension(60+50*(i%5),60+50*Math.floor(i/5),v)).join(''));
         return task('כל סימן הוא תוצאה אחת. מה השכיחות של הכוכב?|Each symbol records one result. How many times did the star appear?|Каждый знак обозначает один результат. Сколько раз выпала звезда?|كل رمز يمثّل نتيجة واحدة. كم مرة ظهرت النجمة؟|Chaque symbole indique un résultat. Combien de fois l’étoile apparaît-elle ?|Кожен знак позначає один результат. Скільки разів з’явилася зірка?',count,[],{visual,choices:[count-1,count,count+1,15]});
@@ -341,6 +359,7 @@ function middleLabs(grade,cat) {
       lab('first-peak','easy','מתי השיא?|Time of the peak|Время максимума|وقت الذروة|Heure du maximum|Час максимуму',()=>{
         const n=rnd(6,13),a=rnd(1,4),values=Array.from({length:6},()=>rnd(2,8));
         values[a]=rnd(9,14);
+        if(edition>=10)return task('כמה שעות חלפו מהמדידה הראשונה עד שהטמפרטורה הגיעה לשיא?|How many hours passed between the first reading and the highest temperature?|Сколько часов прошло от первого измерения до самой высокой температуры?|كم ساعة مرّت من أول قياس حتى بلغت درجة الحرارة أعلى قيمة لها؟|Combien d’heures se sont écoulées entre la première mesure et la température maximale ?|Скільки годин минуло від першого вимірювання до найвищої температури?',a,[],{visual:graph(values,'°C',n)});
         return task('באיזו שעה הייתה הטמפרטורה הגבוהה ביותר?|At what hour was the temperature highest?|В котором часу температура была самой высокой?|في أي ساعة كانت الحرارة الأعلى؟|À quelle heure la température était-elle la plus élevée ?|О котрій годині температура була найвищою?',n+a,[],{visual:graph(values,'°C',n),choices:[n+1,n+2,n+3,n+4]});
       }),
       lab('level-readings','easy','מעל הסף|Above the mark|Выше отметки|فوق العتبة|Au-dessus du seuil|Вище позначки',()=>{
@@ -359,7 +378,8 @@ function middleLabs(grade,cat) {
       }),
       lab('water-pumped','hard','מילוי מכל|Filling a tank|Наполнение бака|ملء خزان|Remplissage d’une cuve|Наповнення бака',()=>{
         const a=rnd(3,7),b=rnd(3,8),c=rnd(2,5),d=rnd(3,9),e=rnd(1,5);
-        const values=[a,a+b,a+b-c,a+b-c+d,a+b-c+d-e];
+        const last=a+b-c+d-e;
+        const values=[a,a+b,a+b-c,a+b-c+d,edition>=10?Math.max(0,last):last];
         return task('כמות המים במכל משתנה. ממלאים ומרוקנים בנפרד. כמה ליטרים הוסיפו בסך הכול בכל העליות?|The graph shows water in a tank. Filling and draining happen separately. How many litres were added across all rising intervals?|График показывает объём воды в баке. Воду наливают и сливают по очереди. Сколько всего литров долили за все периоды роста?|يمثّل الرسم كمية الماء في خزان. تتم التعبئة والتفريغ بشكل منفصل. كم لترًا أضيف خلال جميع فترات الارتفاع؟|Le graphique montre le volume d’eau d’une cuve. On remplit et on vide séparément. Combien de litres ont été ajoutés sur toutes les périodes de hausse ?|Графік показує об’єм води в баку. Воду доливають і зливають по черзі. Скільки всього літрів долили за всі періоди зростання?',b+d,[],{visual:graph(values,'L')});
       }),
       lab('fastest-hour','hard','השעה המהירה|Fastest hour|Самый быстрый час|أسرع ساعة|Heure la plus rapide|Найшвидша година',()=>{
@@ -383,9 +403,15 @@ function middleLabHint(cat,key){
     return 'סמנו את האפס ואת המספר הראשון על ישר המספרים. לאיזה כיוון תתקדמו וכמה צעדים?|Mark zero and the first number on the number line. Which way will you go, and how many steps?|Отметь ноль и первое число на прямой. В какую сторону пойдёшь и сколько шагов сделаешь?|حدّد الصفر والعدد الأول على خط الأعداد. في أي اتجاه ستتحرّك وكم خطوة؟|Place zéro et le premier nombre sur la droite graduée. Dans quel sens vas-tu avancer et de combien de pas ?|Познач нуль і перше число на прямій. У який бік підеш і скільки кроків зробиш?';
   if(key==='lab-vertical-opposite'||key==='lab-bisect'||key==='lab-base-from-apex')
     return 'חפשו זוג זוויות שוות וסמנו אותן באותו צבע בטיוטה.|Find a pair of equal angles and mark both in the same color on your sketch.|Найди пару равных углов и отметь их одним цветом на рисунке.|ابحث عن زاويتين متساويتين وميّزهما باللون نفسه في رسمك.|Repère deux angles égaux et marque-les de la même couleur sur ton dessin.|Знайди пару рівних кутів і познач їх одним кольором на малюнку.';
-  if(key==='lab-congruent-pair'||cat==='pythagoras')
+  if(key==='lab-congruent-pair')
+    return 'מצאו את הזווית הישרה בכל משולש. לאיזה כיוון יפנה הניצב האופקי אחרי רבע סיבוב?|Find both right angles. Which way will the horizontal leg point after a quarter turn?|Найди оба прямых угла. Куда будет направлен горизонтальный катет после поворота на 90°?|حدّد الزاوية القائمة في كل مثلث. إلى أين سيتّجه الضلع الأفقي بعد ربع دورة؟|Repère les deux angles droits. Où pointera le côté horizontal après un quart de tour ?|Знайди обидва прямі кути. Куди буде спрямований горизонтальний катет після повороту на 90°?';
+  if(cat==='pythagoras')
     return 'מצאו משולש ישר זווית. הצלע שמול הזווית הישרה היא היתר. ריבוע היתר שווה לסכום ריבועי הניצבים.|Find a right triangle. The hypotenuse faces the right angle. Its square equals the sum of the squares of the legs.|Найди прямоугольный треугольник. Напротив прямого угла лежит гипотенуза. Её квадрат равен сумме квадратов катетов.|ابحث عن مثلث قائم الزاوية. الوتر يقابل الزاوية القائمة ومربعه يساوي مجموع مربعي الضلعين الآخرين.|Repère un triangle rectangle. L’hypoténuse est en face de l’angle droit. Son carré est la somme des carrés des deux autres côtés.|Знайди прямокутний трикутник. Навпроти прямого кута лежить гіпотенуза. Її квадрат дорівнює сумі квадратів катетів.';
-  if(key==='lab-square-frame'||key==='lab-radical-sum'||key==='lab-nested-power'||key==='lab-cube-face')
+  if(key==='lab-expression-sign')
+    return 'בדקו אם סימן המינוס נמצא בתוך הסוגריים. אילו מספרים מוכפלים זה בזה?|Check whether the minus sign is inside parentheses. Which factors are multiplied together?|Проверь, стоит ли минус внутри скобок. Какие множители перемножаются?|تحقّق إن كانت إشارة السالب داخل القوسين. ما العوامل التي تضربها معًا؟|Vérifie si le signe moins est entre parenthèses. Quels facteurs multiplies-tu ?|Перевір, чи стоїть мінус у дужках. Які множники перемножуєш?';
+  if(key==='lab-square-frame')
+    return 'מצאו כמה אריחים יש בצלע אחת. ספרו כל אריח בפינה רק פעם אחת.|Find the number of tiles along one side. Count each corner tile only once.|Найди число плиток вдоль одной стороны. Учитывай каждую угловую плитку только один раз.|جد عدد البلاطات على ضلع واحد. احسب كل بلاطة في الزاوية مرة واحدة فقط.|Trouve le nombre de carreaux sur un côté. Ne compte chaque coin qu’une seule fois.|Знайди кількість плиток уздовж однієї сторони. Врахуй кожну кутову плитку лише один раз.';
+  if(key==='lab-radical-sum'||key==='lab-nested-power'||key==='lab-cube-face')
     return 'חשבו על ריבוע. איזה מספר כפול עצמו נותן את השטח שלו?|Picture a square. What number times itself gives its area?|Представь квадрат. Какое число при умножении на себя даёт его площадь?|تخيّل مربعًا. ما العدد الذي إذا ضربته في نفسه يعطي مساحته؟|Imagine un carré. Quel nombre multiplié par lui-même donne son aire ?|Уяви квадрат. Яке число при множенні на себе дає його площу?';
   if(key==='lab-square-diamond'||key==='lab-perimeter-notch'||key==='lab-two-rect-sides')
     return 'עברו באצבע על כל הגבול פעם אחת. אילו אורכים חוזרים?|Trace the whole outline once. Which lengths repeat?|Обведи весь контур один раз. Какие длины повторяются?|تتبّع حدود الشكل كلها مرة واحدة. ما الأطوال التي تتكرّر؟|Suis tout le contour une fois. Quelles longueurs se répètent ?|Обведи весь контур один раз. Які довжини повторюються?';

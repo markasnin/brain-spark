@@ -5,6 +5,12 @@ const AnswerPlay = (() => {
     wipe:'צבעו את המשבצות.|Shade the squares.|Закрась клетки.|لوّن المربعات.|Colorie les cases.|Зафарбуй клітинки.',
     hour:'הזיזו את המחוג הקצר או לחצו על השעה.|Move the short hand or tap an hour.|Передвинь короткую стрелку или нажми на час.|حرّك العقرب القصير أو اضغط على الساعة المطلوبة.|Déplace la petite aiguille ou touche une heure.|Пересунь коротку стрілку або натисни на годину.',
     line:'ישר המספרים|Number line|Числовая прямая|خط الأعداد|Droite graduée|Числова пряма',
+    fixOrder:'שנו את הסדר בגרירה או החזירו כרטיס בלחיצה.|Drag to swap cards or tap a card to return it.|Поменяй карточки перетаскиванием или нажми, чтобы вернуть карточку.|اسحب لتبديل البطاقات أو اضغط على بطاقة لإعادتها.|Fais glisser les cartes pour les échanger ou touche une carte pour la retirer.|Перетягни картки, щоб поміняти їх місцями, або натисни на картку, щоб повернути її.',
+    fixLinks:'בדקו כל זוג. חברו מחדש כדי לתקן.|Check each pair. Reconnect any that need fixing.|Проверь пары. Соедини заново те, где есть ошибка.|تحقّق من كل زوج وأعِد توصيل ما يحتاج إلى تصحيح.|Vérifie les paires. Refais les liens à corriger.|Перевір кожну пару. Виправ помилкові з’єднання.',
+    move:'גררו את הכרטיסים למשבצות או לחצו עליהם לפי הסדר.|Drag the cards into the boxes or tap them in order.|Перетащи карточки в ячейки или нажимай их по порядку.|اسحب البطاقات إلى الخانات أو اضغط عليها بالترتيب.|Glisse les cartes dans les cases ou touche-les dans l’ordre.|Перетягни картки в клітинки або натискай їх по черзі.',
+    low:'הכי קטן|Smallest|Наименьшее|الأصغر|Le plus petit|Найменше',
+    high:'הכי גדול|Largest|Наибольшее|الأكبر|Le plus grand|Найбільше',
+    link:'גררו קו או לחצו על כרטיס מכל צד.|Drag a line or tap a card on each side.|Проведи линию или выбери по карточке с каждой стороны.|ارسم خطًا أو اضغط على بطاقة من كل جانب.|Trace un trait ou touche une carte de chaque côté.|Проведи лінію або вибери по картці з кожного боку.',
     arrange:'סדרו מהקטן לגדול בגרירה או בלחיצה. המשבצת המסומנת נותנת את התשובה.|Drag or tap from smallest to largest. The marked spot gives your answer.|Расположи по возрастанию перетаскиванием или нажатием. Ответ в отмеченной ячейке.|اسحب أو اضغط للترتيب تصاعديًا. الخانة المميّزة تعطي الإجابة.|Glisse ou touche dans l’ordre croissant. La case marquée donne la réponse.|Перетягни або натисни за зростанням. Відповідь у позначеній клітинці.',
     arrangeDigits:'גררו ספרות למשבצות או לחצו עליהן.|Drag digits to the slots or tap them.|Перетащи цифры в ячейки или нажми на них.|اسحب الأرقام إلى الخانات أو اضغط عليها.|Glisse les chiffres dans les cases ou touche-les.|Перетягни цифри в клітинки або натисни на них.',
     checkOrder:'בדקו שכל המספרים מסודרים מהקטן לגדול.|Check that all numbers go from smallest to largest.|Проверь, что все числа идут по возрастанию.|تأكّد من ترتيب كل الأعداد تصاعديًا.|Vérifie que tous les nombres sont dans l’ordre croissant.|Перевір, чи всі числа розташовані за зростанням.',
@@ -177,14 +183,16 @@ const AnswerPlay = (() => {
   // Match complements. Each socket accepts one wire. The same connection
   // can be made with a tap at either end, in either order.
   function pairs({q,body,send}){
-    const {left,right,total}=q.wirePairs;
+    const {left,right,total,expressions}=q.wirePairs;
     const stage=el('div','ap-stage');
     const sources=el('div','ap-pins'),targets=el('div','ap-pins');
     const note=el('div','ap-order-note',copy.pairError);
     const leftover=el('span','ap-leftover',copy.remaining+' ');
     leftover.dir=note.dir='auto';
     leftover.setAttribute('role','status');note.setAttribute('role','status');
-    stage.append(sources,targets);body.append(stage,note,leftover);
+    if(expressions)stage.classList.add('ap-expressions');
+    stage.append(sources,targets);body.append(stage);
+    if(!q.fullSet)body.append(note,leftover);
     const links=new Map();
     let selected=null;
     function tap(b){
@@ -200,7 +208,7 @@ const AnswerPlay = (() => {
     for(const [values,holder,end,side] of [[left,sources,'source','right'],[right,targets,'target','left']]){
       values.forEach((n,i)=>{
         const b=port(number(n),'',end,side,()=>tap(b),holder===sources?i:3);
-        b.dataset.value=n;holder.append(b);
+        b.dataset.value=n;b.dataset.index=i;holder.append(b);
       });
     }
     const link=cables(stage,connect);
@@ -220,6 +228,11 @@ const AnswerPlay = (() => {
       for(const [a,b] of links)b.style.setProperty('--lead',getComputedStyle(a).getPropertyValue('--lead'));
       link([...links].map(([a,b])=>[a,b,a.dataset.tone]));
       const complete=links.size===left.length;
+      if(q.fullSet){
+        const indices=complete && [...sources.children].map(b=>Number(links.get(b).dataset.index));
+        send(complete?cardSequence(indices):'',copy.link);
+        return;
+      }
       const valid=complete && [...links].every(([a,b])=>Number(a.dataset.value)+Number(b.dataset.value)===total);
       note.hidden=!complete||valid;
       const last=valid && [...targets.children].find(b=>!connected.has(b));
@@ -234,7 +247,7 @@ const AnswerPlay = (() => {
   // Choose the exercise itself instead of repeating the same pair as two
   // diagrams and then asking for a separate numeric choice.
   function chooseRows(q,prompt,visual,send){
-    const compare=/:(compareFractions|fractionBenchmark|compareEstimate)$/.test(q.variantKey);
+    const compare=/:(compareFractions|fractionBenchmark|compareEstimate|lab-early-3-fractions-larger)$/.test(q.variantKey);
     const paired=/:pair:(match|greater)$/.test(q.variantKey) && visual.hidden;
     if(!compare && !paired)return null;
     const groups=[...prompt.querySelectorAll('.question-language')];
@@ -303,6 +316,7 @@ const AnswerPlay = (() => {
     choices.setAttribute('role','group');choices.setAttribute('aria-label',copy.pick);
     choices.style.setProperty('--size',options.length===4?2:Math.min(options.length,3));
     if(pictures){
+      // Lab answers can arrive shuffled, while the drawings are numbered.
       choices.classList.add('ap-pictures');
       choices.style.setProperty('--size',figures.length);
       if(reference)choices.append(picture(figures[0]));
@@ -317,7 +331,8 @@ const AnswerPlay = (() => {
         send(value);
       });
       const unit=/:(lab-angle-size|lab-vertical-opposite)$/.test(q.variantKey)?'°':'';
-      if(pictures)b.append(picture(figures[i+Number(reference)]),el('span','ap-code',value));
+      if(pictures)b.append(picture(figures[value-1+Number(reference)]),el('span','ap-code',value));
+      else if(q.unitChoices)b.innerHTML=fractionMarkup(1,1/value);
       else if(q.variantKey==='place:sign')b.textContent=label;
       else if(label)b.append(el('span','ap-code',value),el('bdi','',label));
       else b.textContent=number(value)+unit;
@@ -336,6 +351,7 @@ const AnswerPlay = (() => {
     note.dir='auto';note.setAttribute('role','status');
     body.style.setProperty('--size',values.length);
     body.append(bank);
+    if(order && values.every(n=>String(n).length<=3))body.classList.add('ap-short');
     const names={1000:copy.thousands,100:copy.hundreds,10:copy.tens,1:copy.ones};
     const weights=q.placeBuild?.weights||values.map((_,i)=>10**(values.length-i-1));
     if(!order){
@@ -343,7 +359,13 @@ const AnswerPlay = (() => {
       for(const w of weights)labels.append(el('bdi','',names[w]));
       body.append(labels);
     }
-    body.append(slots,note);
+    body.append(slots);
+    if(order){
+      const ends=el('div','ap-ends');
+      ends.append(el('bdi','',copy.low),el('span','ap-arrow'),el('bdi','',copy.high));
+      body.append(ends);
+    }
+    body.append(note);
     let selected=-1;
     const card=values.map((value,i)=>{
       const b=button(number(value),'ap-tile',()=>place(i,selected>=0?selected:placed.indexOf(null)));
@@ -369,11 +391,17 @@ const AnswerPlay = (() => {
         cell.textContent=n==null?(order?.slot===i?'?':'·'):number(values[n]);
         cell.classList.toggle('ap-filled',n!=null);
         press(cell,selected===i);
-        const label=order?interfaceText(copy.slot)+' '+(i+1):interfaceText(names[weights[i]]);
+        const edge=i===0?copy.low:i===values.length-1?copy.high:null;
+        const label=order?(edge?interfaceText(edge):interfaceText(copy.slot)+' '+(i+1)):interfaceText(names[weights[i]]);
         cell.setAttribute('aria-label',label+' '+cell.textContent);
         card[i].disabled=placed.includes(i);
       });
       const ready=!placed.includes(null);
+      if(q.fullSet){
+        note.hidden=true;
+        send(ready?cardSequence(placed):'',copy.move);
+        return;
+      }
       const ordered=placed.map(n=>values[n]);
       const badOrder=ready && order && ordered.some((v,i)=>i>0 && v<ordered[i-1]);
       note.hidden=!badOrder;
@@ -522,22 +550,42 @@ const AnswerPlay = (() => {
     const board=el('div','ap-board'),body=el('div','ap-body');
     board.dataset.mode=mode;
     body.dir='ltr';
-    if(prompts[mode]){
+    const cue=q.fullSet?(mode==='sort'?'move':'link'):prompts[mode];
+    if(cue){
       const top=el('div','ap-top');
-      top.append(el('span','ap-help',copy[prompts[mode]]),button('↺','ap-reset',()=>reset(),deskText.clear));
+      top.append(el('span','ap-help',copy[cue]),button('↺','ap-reset',()=>reset(),deskText.clear));
       board.append(top);
     }
     board.append(body);
     host.append(board);
+    // Keep a submitted row in place so a child can fix just one move.
+    // Tapping an already linked card must not consume a second attempt.
+    const fix=mode==='sort'?copy.fixOrder:copy.fixLinks;
+    const retry=el('div','ap-order-note',fix);
+    retry.dir='auto';retry.hidden=true;retry.setAttribute('role','status');
+    if(q.fullSet)board.append(retry);
+    let submitted='',current='';
     function send(value,message){
       if(input.disabled)return;
-      input.value=String(value);
+      current=String(value);
+      if(q.fullSet && current && current===submitted){
+        input.value='';input.dataset.instruction=fix;retry.hidden=false;
+        return;
+      }
+      retry.hidden=true;
+      input.value=current;
       input.dataset.instruction=message||(mode==='choice'?copy.pick:copy[prompts[mode]])||copy.unfinished;
     }
     const rows=mode==='choice' && chooseRows(q,prompt,visual,send);
     const reset=rows || tools[mode]({q,body,send,visual,prompt});
     reset();
-    input.oninput=()=>{if(input.value==='')reset();};
+    input.oninput=()=>{
+      if(input.value!=='')return;
+      if(!q.fullSet){reset();return;}
+      submitted=current;
+      input.dataset.instruction=fix;
+      retry.hidden=false;
+    };
     if(rows||mode==='wipe')board.remove(); // The prompt or grid itself is the answer.
   }
   return {mount,plan,wordChips};

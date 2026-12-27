@@ -1,6 +1,6 @@
 // Grades 4–6. Original tasks based on skills from the Examples worksheets.
 // Construct problems only on demand so opening the practice menu consumes no random numbers.
-function upperLabs(grade,cat) {
+function upperLabs(grade,cat,edition=10) {
   const fourth=grade==='ד', fifth=grade==='ה', sixth=grade==='ו';
   const easy=(id,title,build)=>lab(id,'easy',title,build);
   const mid=(id,title,build)=>lab(id,'medium',title,build);
@@ -187,15 +187,16 @@ function upperLabs(grade,cat) {
     case 'fractions':return [
       easy('fill-part','צביעת חלקים|Shade the parts|Закрась части|تلوين الأجزاء|Colorier des parts|Зафарбуй частини',()=>{
         const d=pick([3,4,5,6]),n=m(1,d-1),rows=byGrade(1,2,3);
-        return task('צבעו בלחיצה # מהמשבצות. התשובה היא מספר המשבצות שצבעתם.|Tap to shade # of the cells. Your answer is the number of shaded cells.|Закрась # всех клеток нажатием. Ответ — число закрашенных клеток.|اضغط لتلوين # من الخانات. الجواب هو عدد الخانات الملوّنة.|Touche les cases pour en colorier #. La réponse est le nombre de cases coloriées.|Зафарбуй натисканням # усіх клітинок. Відповідь — кількість зафарбованих клітинок.',n*rows,[fractionDigits(n,d)],{visual:{kind:'shadeCells',cells:d*rows,columns:d}});
+        return task('צבעו # מהמשבצות.|Shade # of the cells.|Закрась # всех клеток.|لوّن # من الخانات.|Colorie # des cases.|Зафарбуй # усіх клітинок.',n*rows,[fractionDigits(n,d)],{visual:{kind:'shadeCells',cells:d*rows,columns:d}});
       }),
       mid('fraction-step',next,()=>{
         const d=m(4,12),n=m(1,4),s=m(1,4);
         const terms=byGrade([n,n+s,'□',n+3*s].map(a=>a+'/'+d),
           [n+'/'+d,2*(n+s)+'/'+(2*d),'□/'+d,2*(n+3*s)+'/'+(2*d)],
           [n+'/'+d,2*n+'/'+d,'□/'+d,8*n+'/'+d]);
-        const double='בכל צעד כופלים ב־2. מה חסר?|Double at each step. What is missing?|На каждом шаге умножай на 2. Что пропущено?|ضاعف في كل خطوة. ما العدد الناقص؟|Double à chaque étape. Quel nombre manque ?|На кожному кроці множ на 2. Що пропущено?';
-        return formula(terms.join(', '),sixth?4*n:n+2*s,sixth?double:pattern,{board:'fraction'});
+        const double='בכל צעד כופלים ב־2. מהו המונה החסר?|Double each fraction. Which numerator is missing?|Каждая дробь вдвое больше предыдущей. Какой числитель пропущен?|كل كسر ضعف الكسر السابق. ما البسط الناقص؟|Chaque fraction est le double de la précédente. Quel est le numérateur manquant ?|Кожен дріб удвічі більший за попередній. Який чисельник пропущено?';
+        const addStep='בכל צעד מוסיפים אותו שבר. מהו המונה החסר?|Add the same fraction at each step. Which numerator is missing?|На каждом шаге прибавляют одну и ту же дробь. Какой числитель пропущен?|نضيف الكسر نفسه في كل خطوة. ما البسط الناقص؟|On ajoute la même fraction à chaque étape. Quel est le numérateur manquant ?|Щоразу додають той самий дріб. Який чисельник пропущено?';
+        return formula(terms.join(', '),sixth?4*n:n+2*s,sixth?double:addStep,{board:'fraction'});
       }),
       hard('fraction-pieces','חלקים משלימים|Pieces of a whole|Части целого|أجزاء الكل|Parts d’un tout|Частини цілого',()=>{
         const d=m(3,9),n=m(1,d-1),s=m(2,6);
@@ -207,7 +208,7 @@ function upperLabs(grade,cat) {
     case 'decimals':return [
       easy('decimal-unit','שבר למספר עשרוני|Decimal form|Десятичная запись|الصورة العشرية|Écriture décimale|Десятковий запис',()=>{
         const d=byGrade(10,100,1000),a=m(11,98);
-        return formula(`${a}/${d} = □`,a/d,'כתבו כמספר עשרוני.|Write as a decimal.|Запиши десятичной дробью.|اكتب على صورة عدد عشري.|Écris sous forme décimale.|Запиши десятковим дробом.',{choices:[a/d,a/(d*10),a/(d/10),(a+1)/d]});
+        return formula(`${a}/${d} = □`,a/d,'איזה מספר עשרוני שווה לשבר הנתון?|Which decimal equals this fraction?|Какая десятичная дробь равна данной дроби?|أي عدد عشري يساوي هذا الكسر؟|Quel nombre décimal est égal à cette fraction ?|Який десятковий дріб дорівнює поданому дробу?',{choices:[a/d,a/(d*10),a/(d/10),(a+1)/d]});
       }),
       mid('dec-step',next,()=>{
         const d=byGrade(10,100,1000),a=m(11,84),b=m(2,9);
@@ -226,12 +227,12 @@ function upperLabs(grade,cat) {
         return fr(`${p}% = □/${d}`,p*d/100);
       }),
       mid('remaining','כמה נשאר?|What remains?|Сколько осталось?|كم تبقّى؟|Que reste-t-il ?|Скільки залишилося?',()=>{
-        const p=pctBase(),a=(fifth?100:20)*m(2,9);
+        const p=pctBase(),a=(edition<10 && fifth?100:20)*m(2,9);
         return task('בספר # עמודים. קראנו @ מהם. כמה עמודים נשארו לקריאה?|A book has # pages. We read @ of it. How many pages are left?|В книге # страниц. Прочитали @ книги. Сколько страниц осталось?|كتاب فيه # صفحة. قرأنا @ منه. كم صفحة بقيت؟|Un livre a # pages. On en a lu @. Combien de pages reste-t-il à lire ?|У книжці # сторінок. Прочитали @ книжки. Скільки сторінок залишилося?',a*(100-p)/100,[a,percent(p)]);
       }),
       hard('unknown-percent','אחוז חסר|Missing percent|Найди процент|النسبة الناقصة|Pourcentage manquant|Пропущений відсоток',()=>{
-        const p=pctBase(),a=(fifth?100:20)*m(2,9);
-        return task('מתוך # זריקות לסל היו @ קליעות. מה אחוז ההצלחה? כתבו מספר בלבד.|Of # shots, @ scored. What percentage scored? Enter just the number.|Из # бросков точными были @. Каков процент попаданий? Введи только число.|من أصل # رمية نجحت @ رمية. ما نسبة النجاح المئوية؟ اكتب العدد فقط.|Sur # tirs, @ sont réussis. Quel est le pourcentage de réussite ? Écris le nombre seul.|Із # кидків влучними були @. Який відсоток влучань? Уведи лише число.',p,[a,a*p/100]);
+        const p=pctBase(),a=(edition<10 && fifth?100:20)*m(2,9);
+        return task('מתוך # זריקות לסל היו @ קליעות. מה אחוז ההצלחה? כתבו מספר בלבד.|A player made @ of # shots. What percentage of the shots went in? Enter just the number.|Из # бросков точными были @. Каков процент попаданий? Введи только число.|من أصل # رمية نجحت @ رمية. ما نسبة النجاح المئوية؟ اكتب العدد فقط.|Sur # tirs, @ sont réussis. Quel est le pourcentage de réussite ? Écris le nombre seul.|Із # кидків влучними були @. Який відсоток влучань? Уведи лише число.',p,[a,a*p/100]);
       })
     ];
     case 'ratio':return [
@@ -250,7 +251,12 @@ function upperLabs(grade,cat) {
     ];
     // diagonals-d-4, symmetry1-4, congruent-shapes-2, angles-estimation-5
     case 'shapes':return [
-      easy('diagonal-rays','אלכסונים מקודקוד|From one vertex|Из одной вершины|من رأس واحد|Depuis un sommet|З однієї вершини',()=>{
+      easy('diagonal-rays',edition>=10
+        ? 'זיהוי אלכסון|Identify a diagonal|Найди диагональ|تمييز القطر|Reconnaître une diagonale|Знайди діагональ'
+        : 'אלכסונים מקודקוד|From one vertex|Из одной вершины|من رأس واحد|Depuis un sommet|З однієї вершини',()=>{
+        // The base track already counts diagonals. As in diagonals-d-4,
+        // distinguish one from a side and a segment ending between vertices.
+        if(edition>=10)return diagonalChoice(fourth);
         const n=fourth?m(4,7):m(6,10);
         return task('כמה אלכסונים אפשר לצייר מהקודקוד המסומן?|How many diagonals can start at the marked vertex?|Сколько диагоналей можно провести из отмеченной вершины?|كم قطرًا يمكن رسمه من الرأس المحدد؟|Combien de diagonales partent du sommet marqué ?|Скільки діагоналей можна провести з позначеної вершини?',n-3,[],{visual:worksheetPolygon(n,true),choices:[n-3,n-1,n-2,n]});
       }),
@@ -260,7 +266,7 @@ function upperLabs(grade,cat) {
         const right=left.slice(0,m(0,a-2));
         const visual=worksheetGrid(side*2,rows,()=>'', '',(r,c)=>c<side?left.includes(r*side+c):right.includes(r*side+2*side-1-c));
         visual.body+=worksheetLine(160,20,160,178,'#cc5e2c',3);
-        return task('כמה משבצות נוספות יש לצבוע בצד ימין כדי לקבל שיקוף של צד שמאל בקו המסומן?|How many more cells on the right must be shaded to mirror the left across the line?|Сколько ещё клеток справа нужно закрасить для отражения левой части относительно линии?|كم مربعًا آخر يجب تلوينه يمين الخط ليكون انعكاسًا للجهة اليسرى؟|Combien de cases reste-t-il à colorier à droite pour reproduire la gauche en miroir ?|Скільки ще клітинок праворуч зафарбувати, щоб отримати дзеркальне відображення лівої частини?',a-right.length,[],{visual,board:'grid'});
+        return task('הקו הוא ציר הסימטריה. כמה משבצות חסרות בצד ימין כדי להשלים את השיקוף?|How many more squares on the right would complete the mirror image of the left side?|Сколько ещё клеток справа нужно закрасить, чтобы получить зеркальное отражение левой части?|كم مربعًا إضافيًا نلوّن على اليمين لنحصل على صورة الجهة اليسرى في المرآة؟|Combien de cases faut-il encore colorier à droite pour obtenir le reflet de la partie gauche ?|Скільки ще клітинок праворуч треба зафарбувати, щоб отримати дзеркальне відображення лівої частини?',a-right.length,[],{visual,board:'grid'});
       }),
       hard('corners-cut','חותכים פינות|Cut the corners|Срезаем углы|قص الزوايا|Couper des coins|Зрізаємо кути',()=>{
         const n=fourth?m(4,7):m(6,9),k=m(2,n-1);
@@ -276,7 +282,7 @@ function upperLabs(grade,cat) {
       mid('straight-ray','השלמה לזווית שטוחה|A straight angle|Развёрнутый угол|زاوية مستقيمة|Angle plat|Розгорнутий кут',()=>{
         const a=5*m(6,30),t=a*Math.PI/180;
         const body=worksheetLine(20,152,300,152)+worksheetLine(160,152,160+122*Math.cos(t),152-122*Math.sin(t))+dimension(160+77*Math.cos(t/2),158-77*Math.sin(t/2),a+'°')+dimension(160-77*Math.sin(t/2),158-77*Math.cos(t/2),'?');
-        return picture(body,180-a,'כמה מעלות חסרות לזווית שטוחה?|How many degrees complete the straight angle?|Сколько градусов не хватает до развёрнутого угла?|كم درجة تنقص لإكمال الزاوية المستقيمة؟|Combien de degrés manque-t-il pour former un angle plat ?|Скільки градусів бракує до розгорнутого кута?');
+        return picture(body,180-a,'מה גודל הזווית המסומנת בסימן שאלה, במעלות?|How many degrees are in the angle marked with a question mark?|Чему равен в градусах угол со знаком вопроса?|ما قياس الزاوية المعلّمة بعلامة استفهام بالدرجات؟|Combien de degrés mesure l’angle marqué d’un point d’interrogation ?|Скільки градусів має кут зі знаком питання?');
       }),
       hard('equal-turns','סיבוב שלם|A full turn|Полный оборот|دورة كاملة|Un tour complet|Повний оберт',()=>{
         const n=pick([3,4,5,6,8,9,10,12]);
@@ -370,7 +376,7 @@ function upperLabs(grade,cat) {
         }
         if(fifth)return formula(worksheetShuffle([a-b,a+2*b,a-b-1,a+1]).join('  ·  '),a,'מה ממוצע ארבעת המספרים?|What is the mean of the four numbers?|Каково среднее арифметическое четырёх чисел?|ما المتوسط الحسابي للأعداد الأربعة؟|Quelle est la moyenne des quatre nombres ?|Яке середнє арифметичне чотирьох чисел?');
         const values=worksheetShuffle([a-b,a-1,a,a+2,a+3*b]);
-        return formula(values.join('  ·  '),a,'מה החציון?|What is the median?|Чему равна медиана?|ما الوسيط؟|Quelle est la médiane ?|Яка медіана?',{orderCards:{values,slot:2}});
+        return formula(values.join('  ·  '),a,'סדרו את המספרים מהקטן לגדול. מה החציון?|Sort the numbers from smallest to largest. What is the median?|Расположи числа по возрастанию. Чему равна медиана?|رتّب الأعداد من الأصغر إلى الأكبر. ما الوسيط؟|Range les nombres du plus petit au plus grand. Quelle est la médiane ?|Упорядкуй числа від найменшого до найбільшого. Яка медіана?',{orderCards:{values,slot:2}});
       }),
       hard('missing-value','הנתון החסר|Missing value|Недостающее значение|القيمة الناقصة|Donnée manquante|Пропущене значення',()=>{
         const a=m(11,50),b=m(3,9),c=m(1,8);
@@ -402,19 +408,19 @@ function upperLabs(grade,cat) {
         return task('הכיתה הכינה # סימניות. הכנת כל אחת עלתה @ ₪ וכולן נמכרו ב־% ₪ ליחידה. מה הרווח הכולל בשקלים?|A class made # bookmarks. Each cost @ shekels to make. All sold for % shekels each. What was the total profit in shekels?|Класс сделал # закладок. Затраты на одну — @ шекелей. Все продали по % шекелей. Какова общая прибыль в шекелях?|صنع الصف # فواصل كتب بتكلفة @ شيكل للقطعة. بيعت كلها بسعر % شيكل للقطعة. ما الربح الكلي بالشيكل؟|La classe a fabriqué # marque-pages pour @ shekels pièce. Tous ont été vendus à % shekels pièce. Quel est le bénéfice total en shekels ?|Клас зробив # закладок. Витрати на одну — @ шекелів. Усі продали по % шекелів. Який загальний прибуток у шекелях?',digits(Math.round(n*extra*10),10),[n,cost,Math.round((cost+extra)*10)/10]);
       }),
       mid('reading-race','אתגר הקריאה|Reading challenge|Книжный марафон|تحدي القراءة|Défi lecture|Читацький марафон',()=>{
-        const d=m(3,7),n=m(1,d-1),x=m(11,24),y=m(4,10);
+        const d=m(3,7),n=m(1,d-1),x=m(edition>=10 && sixth?15:11,24),y=m(4,10);
         if(fourth)return task('בספר # עמודים. ביום הראשון קראנו @ עמודים וביום השני % עמודים יותר מאשר ביום הראשון. כמה עמודים נשארו?|A book has # pages. We read @ pages on day one and % more than that on day two. How many pages are left?|В книге # страниц. В первый день прочитали @ страниц, во второй на % больше. Сколько страниц осталось?|في الكتاب # صفحة. قرأنا في اليوم الأول @ صفحة وفي اليوم الثاني أكثر من الأول بـ % صفحات. كم بقي؟|Un livre a # pages. On lit @ pages le premier jour et % de plus le lendemain. Combien de pages reste-t-il ?|У книжці # сторінок. Першого дня прочитали @ сторінок, другого на % більше. Скільки залишилося?',x*d,[2*x+y+x*d,x,y]);
         if(fifth)return task('בספר # עמודים. ביום הראשון קראנו @ מהספר ולמחרת עוד % עמודים. כמה עמודים נשארו?|A book has # pages. We read @ of the book on day one and another % pages on day two. How many pages are left?|В книге # страниц. В первый день прочитали @ книги, во второй ещё % страниц. Сколько осталось?|في الكتاب # صفحة. قرأنا @ الكتاب في اليوم الأول ثم % صفحات إضافية. كم صفحة بقيت؟|Un livre a # pages. On lit @ du livre puis encore % pages. Combien de pages reste-t-il ?|У книжці # сторінок. Спочатку прочитали @ книжки, а потім ще % сторінок. Скільки залишилося?',x*(d-n)-y,[x*d,fractionDigits(n,d),y]);
         return task('אחרי שקראנו # מהספר ועוד @ עמודים נשארו % עמודים. כמה עמודים בספר כולו?|After reading # of a book and then @ more pages, % pages are left. How many pages are in the whole book?|Прочитали # книги и ещё @ страниц. Осталось % страниц. Сколько страниц в книге?|بعد قراءة # الكتاب و@ صفحات إضافية بقيت % صفحة. كم صفحة في الكتاب كله؟|On lit # d’un livre puis @ pages de plus. Il reste % pages. Combien de pages compte le livre ?|Прочитали # книжки й ще @ сторінок. Залишилося % сторінок. Скільки сторінок у книжці?',x*d,[fractionDigits(n,d),y,x*(d-n)-y]);
       }),
       hard('shuttle','בדרך לטיול|Trip transport|Поездка класса|النقل في الرحلة|Transport scolaire|Поїздка класу',()=>{
         const seats=byGrade(m(6,9),m(13,22),m(23,35)),n=m(3,8),people=seats*n+m(1,seats-1),staff=m(2,7);
-        return task('לטיול יוצאים # תלמידים ו־@ מלווים. בכל רכב % מקומות לנוסעים. מה המספר הקטן ביותר של כלי רכב שיספיק לכולם?|# pupils and @ adults are going on a trip. Each van has % passenger seats. What is the fewest vans needed for everyone?|В поездку едут # учеников и @ взрослых. В каждой машине % пассажирских мест. Сколько машин нужно как минимум?|يذهب # تلميذًا و@ مرافقين في رحلة. في كل مركبة % مقاعد للركاب. ما أقل عدد مركبات يكفي الجميع؟|# élèves et @ adultes partent en sortie. Chaque véhicule a % places passagers. Combien de véhicules faut-il au minimum ?|У поїздку їдуть # учнів та @ дорослих. У кожній машині % пасажирських місць. Скільки машин потрібно щонайменше?',n+1,[people-staff,staff,seats]);
+        return task('לטיול יוצאים # תלמידים ו־@ מלווים. בכל רכב % מקומות לנוסעים. מה המספר הקטן ביותר של כלי רכב שיספיק לכולם?|# pupils and @ adults are going on a trip. Each vehicle has % passenger seats. How many vehicles are needed at minimum?|В поездку едут # учеников и @ взрослых. В каждой машине % пассажирских мест. Сколько машин нужно как минимум?|يذهب # تلميذًا و@ مرافقين في رحلة. في كل مركبة % مقاعد للركاب. ما أقل عدد مركبات يكفي الجميع؟|# élèves et @ adultes partent en sortie. Chaque véhicule a % places passagers. Combien de véhicules faut-il au minimum ?|У поїздку їдуть # учнів та @ дорослих. У кожній машині % пасажирських місць. Скільки машин потрібно щонайменше?',n+1,[people-staff,staff,seats]);
       }),
       ...byGrade([
         easy('pet-shelter','בית לחיות|Animal shelter|Приют|مأوى الحيوانات|Refuge animalier|Притулок',()=>{
           const a=m(3,14),b=m(2,5),left=m(1,a-1);
-          return task('במקלט # חתולים ופי @ כלבים מחתולים. היום אומצו % חיות. כמה חתולים וכלבים נשארו יחד?|A shelter has # cats and @ times as many dogs. Today % pets were adopted. How many cats and dogs remain altogether?|В приюте # кошек, а собак в @ раз больше. Сегодня % животных забрали домой. Сколько кошек и собак осталось вместе?|في المأوى # قطط وعدد الكلاب يساوي @ أضعاف عدد القطط. تبنّت عائلات % حيوانات. كم قطة وكلبًا بقي؟|Un refuge a # chats et @ fois autant de chiens. Aujourd’hui % animaux sont adoptés. Combien de chats et chiens reste-t-il ?|У притулку # котів, а собак у @ разів більше. Сьогодні % тварин забрали додому. Скільки котів і собак залишилося разом?',a*(b+1)-left,[a,b,left]);
+          return task('במקלט # חתולים. מספר הכלבים גדול פי @ ממספר החתולים. היום אומצו % חיות. כמה חתולים וכלבים נשארו יחד?|A shelter has # cats and @ times as many dogs. Today % pets were adopted. How many cats and dogs remain altogether?|В приюте # кошек, а собак в @ раз больше. Сегодня % животных забрали домой. Сколько кошек и собак осталось вместе?|في المأوى # قطط وعدد الكلاب يساوي @ أضعاف عدد القطط. تبنّت عائلات % حيوانات. كم قطة وكلبًا بقي؟|Un refuge a # chats et @ fois autant de chiens. Aujourd’hui % animaux sont adoptés. Combien de chats et chiens reste-t-il ?|У притулку # котів, а собак у @ разів більше. Сьогодні % тварин забрали додому. Скільки котів і собак залишилося разом?',a*(b+1)-left,[a,b,left]);
         }),
         mid('festival','כרטיסי כניסה|Festival tickets|Билеты на праздник|تذاكر المهرجان|Billets de fête|Квитки на свято',()=>{
           const n=m(14,42),cost=m(3,9),gift=m(25,80);
@@ -456,6 +462,30 @@ function upperLabs(grade,cat) {
   }
 }
 
+function diagonalChoice(fourth){
+  const n=fourth?rnd(4,6):rnd(5,8);
+  const angle=rnd(0,11)*Math.PI/6;
+  const vertices=Array.from({length:n},(_,i)=>{
+    const t=angle+2*Math.PI*i/n;
+    return [Math.round(39*Math.cos(t)),Math.round(39*Math.sin(t))];
+  });
+  const corner=rnd(2,n-2);
+  const middle=vertices[corner].map((v,i)=>(v+vertices[corner+1][i])/2);
+  const ends=worksheetShuffle([vertices[corner],vertices[1],middle]);
+  const answer=ends.indexOf(vertices[corner])+1;
+  const polygon='<polygon points="'+vertices.join(' ')+'" class="diagram-outline"/>';
+  const point=([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#d66014"/>';
+  const body=ends.map((end,i)=>{
+    const x=54+106*i;
+    const segment='<path d="M'+vertices[0]+'L'+end+'" stroke="#d66014" stroke-width="4" stroke-dasharray="6 3"/>';
+    const drawing='<g transform="translate('+x+' 92)">'+polygon+segment+point(vertices[0])+point(end)+'</g>';
+    return worksheetFigure((x-49)+' 43 98 98',drawing)+dimension(x,163,i+1);
+  }).join('');
+  const prompt='באיזה ציור הקטע המקווקו הוא אלכסון?|In which picture is the dashed segment a diagonal?|На каком рисунке пунктиром показана диагональ?|في أي رسم تمثّل القطعة المتقطعة قطرًا للمضلع؟|Dans quel dessin le segment en pointillés est-il une diagonale ?|На якому малюнку пунктиром показано діагональ?';
+  // The button order must match the numbered diagram in printed reviews.
+  return {...task(prompt,answer,[],{visual:worksheetDiagram(body)}),choices:[1,2,3]};
+}
+
 // Start with a strategy, leaving the calculation to the learner.
 function upperLabHint(cat,key,grade){
   switch(cat){
@@ -471,6 +501,8 @@ function upperLabHint(cat,key,grade){
     case 'rounding':
       return 'בדקו מה המרחק מכל אפשרות על ישר המספרים.|Compare the distances to the possible numbers on a number line.|Сравни расстояния до возможных чисел на числовой прямой.|قارن المسافات إلى الأعداد الممكنة على خط الأعداد.|Compare les distances aux nombres possibles sur une droite graduée.|Порівняй відстані до можливих чисел на числовій прямій.';
     case 'fractions':
+      if(key==='lab-fraction-step' && grade==='ו')return 'המכנה נשאר קבוע. מה קורה למונה כשמכפילים את השבר ב־2?|The denominator stays the same. What happens to the numerator when you double the fraction?|Знаменатель не меняется. Что произойдёт с числителем, если удвоить дробь?|المقام ثابت. ماذا يحدث للبسط عندما نضاعف الكسر؟|Le dénominateur reste le même. Que devient le numérateur quand on double la fraction ?|Знаменник не змінюється. Що станеться з чисельником, якщо подвоїти дріб?';
+      if(key==='lab-fraction-pieces' && grade==='ו')return 'חשבו מה נשאר מהשלם. כמה חלקים בגודל השבר השני נכנסים בשארית?|Find how much of the whole is left. How many pieces the size of the second fraction fit in that amount?|Найди остаток от целого. Сколько частей величиной со вторую дробь в нём помещается?|أوجد ما تبقّى من الواحد الصحيح. كم جزءًا بحجم الكسر الثاني يتسع له الباقي؟|Calcule la part restante de l’unité. Combien de fois la deuxième fraction tient-elle dans cette part ?|Знайди залишок від цілого. Скільки частин розміром із другий дріб у ньому вміститься?';
       if(key==='lab-fill-part')return 'חלקו את הלוח לקבוצות שוות לפי המכנה. כמה קבוצות צריך לצבוע?|Use the denominator to split the grid into equal groups. How many groups should you shade?|Раздели сетку на равные группы по знаменателю. Сколько групп нужно закрасить?|قسّم الشبكة إلى مجموعات متساوية حسب المقام. كم مجموعة يجب تلوينها؟|Partage la grille en groupes égaux selon le dénominateur. Combien de groupes faut-il colorier ?|Поділи сітку на рівні групи за знаменником. Скільки груп треба зафарбувати?';
       return 'כתבו את המספרים כשברים עם אותו מכנה. עכשיו בדקו את המונים.|Write the numbers as fractions with a common denominator. Now look at the numerators.|Приведи числа к общему знаменателю. Теперь посмотри на числители.|اكتب الأعداد على شكل كسور لها مقام مشترك. انظر الآن إلى البسوط.|Écris les nombres en fractions de même dénominateur, puis regarde les numérateurs.|Зведи числа до спільного знаменника. Тепер поглянь на чисельники.';
     case 'decimals':
@@ -482,7 +514,9 @@ function upperLabHint(cat,key,grade){
       if(key==='lab-ratio-gap')return 'ציירו פס לכל צבע לפי היחס. כמה חלקים מייצגים את ההפרש?|Draw a bar for each colour using the ratio. How many parts make up the difference?|Нарисуй полоски для двух цветов по отношению чисел. Сколько частей составляет разница?|ارسم شريطًا لكل لون حسب النسبة. كم جزءًا يمثّل الفرق؟|Dessine une bande par couleur selon le rapport. Combien de parts représentent la différence ?|Намалюй смужки для обох кольорів за відношенням чисел. Скільки частин становить різниця?';
       return 'פי כמה גדל המספר הראשון ביחס?|By what factor did the first number in the ratio grow?|Во сколько раз выросло первое число в отношении?|كم مرة تضاعف العدد الأول في النسبة؟|Par combien a-t-on multiplié le premier nombre du rapport ?|У скільки разів зросло перше число у відношенні?';
     case 'shapes':
-      return 'העתיקו את הצורה לטיוטה וסמנו כל חלק שספרתם.|Copy the shape onto the sketchpad. Mark each part as you count it.|Перерисуй фигуру в черновик. Отмечай каждую часть при подсчёте.|انسخ الشكل في المسوّدة وضع علامة على كل جزء تعدّه.|Recopie la figure sur le brouillon. Marque chaque partie en la comptant.|Перемалюй фігуру на чернетку. Позначай кожну частину під час лічби.';
+      if(key==='lab-diagonal-rays')return 'אלכסון מחבר שני קודקודים שאינם סמוכים.|A diagonal joins two vertices that are not neighbours.|Диагональ соединяет две несоседние вершины.|يصل القطر بين رأسين غير متجاورين.|Une diagonale relie deux sommets non voisins.|Діагональ сполучає дві несусідні вершини.';
+      if(key==='lab-shape-reflection')return 'השוו משבצות באותה שורה ובאותו מרחק משני צדי הקו.|Compare squares in the same row and the same distance from the line on either side.|Сравни клетки в одном ряду на одинаковом расстоянии по обе стороны линии.|قارن المربعات في الصف نفسه على بُعد متساوٍ من جانبي الخط.|Compare les cases d’une même ligne à égale distance de chaque côté de l’axe.|Порівняй клітинки в одному рядку на однаковій відстані з обох боків лінії.';
+      return 'דמיינו חיתוך של פינה אחת. כמה צלעות נוספו וכמה רק התקצרו?|Imagine cutting off one corner. Which sides get shorter and how many new sides appear?|Представь, что срезали один угол. Какие стороны стали короче и сколько новых появилось?|تخيّل قصّ زاوية واحدة. أي أضلاع أصبحت أقصر وكم ضلعًا جديدًا ظهر؟|Imagine que tu coupes un coin. Quels côtés raccourcissent et combien de nouveaux côtés apparaissent ?|Уяви, що зрізали один кут. Які сторони стали коротшими та скільки нових з’явилося?';
     case 'angles':
       return 'דמיינו פינה של דף. היא זווית ישרה ורבע מסיבוב שלם.|Picture the corner of a sheet of paper. It is a right angle and a quarter of a full turn.|Представь угол листа бумаги. Это прямой угол и четверть полного оборота.|تخيّل زاوية ورقة مستطيلة. إنها زاوية قائمة وربع دورة كاملة.|Imagine le coin d’une feuille. C’est un angle droit et un quart de tour.|Уяви кут аркуша паперу. Це прямий кут і чверть повного оберту.';
     case 'area':
@@ -494,6 +528,7 @@ function upperLabHint(cat,key,grade){
     case 'measurement':
       return 'כתבו את יחידת התשובה ליד כל כמות שאפשר להמיר אליה. התחילו מיחידה אחת.|Write the target unit beside each quantity you can convert. Start with one unit.|Запиши нужную единицу рядом с каждой величиной, которую можно перевести. Начни с одной единицы.|اكتب الوحدة المطلوبة بجانب كل كمية يمكن تحويلها إليها. ابدأ بوحدة واحدة.|Note l’unité demandée à côté de chaque quantité à convertir. Commence par une unité.|Запиши потрібну одиницю біля кожної величини, яку можна перевести. Почни з однієї одиниці.';
     case 'data':
+      if(key==='lab-average-read' && grade==='ו')return 'אחרי הסידור, חפשו את המספר שבאמצע. כמה מספרים יש בכל צד שלו?|After sorting, find the middle number. How many numbers are on each side?|После сортировки найди среднее по порядку число. Сколько чисел с каждой стороны?|بعد الترتيب ابحث عن العدد في المنتصف. كم عددًا على كل جانب منه؟|Une fois les nombres rangés, repère celui du milieu. Combien y en a-t-il de chaque côté ?|Після впорядкування знайди число посередині. Скільки чисел з кожного боку?';
       return 'רשמו כל נתון פעם אחת. בדקו כמה ערכים צריכים להיות ברשימה.|Write down each observation once. Check how many entries the list should contain.|Запиши каждое наблюдение один раз. Проверь, сколько значений должно быть в списке.|سجّل كل ملاحظة مرة واحدة. تحقّق من عدد القيم التي يجب أن تضمها القائمة.|Note chaque observation une fois. Vérifie combien de valeurs la liste doit contenir.|Запиши кожне спостереження один раз. Перевір, скільки значень має бути в списку.';
     case 'probability':
       return 'הפרידו לשתי קבוצות לפי התנאי בשאלה. כמה פריטים בכל קבוצה?|Split the items into two groups using the condition in the question. How many are in each group?|Раздели предметы на две группы по условию задачи. Сколько предметов в каждой группе?|قسّم العناصر إلى مجموعتين حسب شرط السؤال. كم عنصرًا في كل مجموعة؟|Forme deux groupes selon la condition de la question. Combien d’objets y a-t-il dans chaque groupe ?|Поділи предмети на дві групи за умовою задачі. Скільки предметів у кожній групі?';

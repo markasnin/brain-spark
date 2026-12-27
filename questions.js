@@ -160,10 +160,9 @@ function genVariedQ(cat, diff, previous, make) {
 
 function genQ(cat, diff) {
   if(window.GRADE_CONFIG?.gradeId==='ז'){
-    const labs=labChoices('ז',cat).filter(choice=>choice.diff===diff);
-    if(labs.length && rnd(0,2)===0)return pick(labs).make();
-    const key='c'+curriculumDifficulties.indexOf(diff);
-    return expandSkillQuestion('ז',cat,diff,key,()=>baseQuestion(cat,diff));
+    // Daily tasks and exams use the same skill-specific generators as practice.
+    const options=practiceChoices('ז',cat).filter(choice=>choice.make && choice.diff===diff);
+    if(options.length)return pick(options).make();
   }
   return baseQuestion(cat,diff);
 }

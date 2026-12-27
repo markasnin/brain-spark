@@ -94,7 +94,7 @@ function missingOps(grade) {
   return grade==='א'?['add','sub']:operations;
 }
 
-function practiceChoices(grade,cat,expanded=9) {
+function practiceChoices(grade,cat,expanded=10) {
   if (worksheetGrades[grade]) {
     const choices=worksheetChoices(grade,cat,expanded);
     if(choices.length>1) choices.push({label:'תרגול משולב',diff:'mix'});

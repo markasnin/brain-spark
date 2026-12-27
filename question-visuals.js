@@ -159,11 +159,12 @@ function exerciseLayout(text,q,language){
   return blocks.map(block=>Array.isArray(block)?list(block):block).join(' ');
 }
 
-function questionPrompt(q,{inline=false}={}) {
+function questionPrompt(q,{inline=false,playing=false}={}) {
   return Object.keys(supportedLanguages).map(language => {
     const index = ['en','ru','ar'].indexOf(language);
     const text = q.extraLocalizations?.[language] || (index >= 0 && q.localized?.[index]) || interfaceText(q.text,language);
-    const localized=localizeMeasurementUnits(text,language);
+    // Live cards contain the givens. Keep them in saved and printable prompts.
+    const localized=localizeMeasurementUnits(playing && q.fullSet?text.split('\n')[0]:text,language);
     const separate=q.visual?.kind==='worksheetPair'||q.workedCheck||q.variantKey?.includes(':lab-');
     const triangle=!separate && usesTriangle(q);
     const source=triangle?triangleText(localized,q.text):localized;

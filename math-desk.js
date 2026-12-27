@@ -12,7 +12,7 @@ for(const [key,line] of Object.entries(deskText)){
 }
 
 function appendChoicePreview(host,q){
-  if(q.clockStart || solvesForX(q) || !q.choices || q.choices.every(n=>q.text.includes(String(n))))return;
+  if(q.unitChoices || q.clockStart || solvesForX(q) || !q.choices || q.choices.every(n=>q.text.includes(String(n))))return;
   const line=document.createElement('bdi');
   line.dir='ltr';line.className='desk-preview';line.textContent=q.choices.join('  ·  ');
   host.append(line);

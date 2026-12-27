@@ -199,7 +199,7 @@ const worksheetPairInstructions = {
   gap:'בכמה התשובה הגדולה גדולה מהקטנה?|How much greater is the larger answer than the smaller one?|На сколько больший ответ больше меньшего?|بكم تزيد الإجابة الكبرى على الصغرى؟|Quelle est la différence entre le plus grand résultat et le plus petit ?|На скільки більша відповідь перевищує меншу?',
   between:'איזה מספר שלם נמצא בדיוק באמצע בין שתי התשובות?|Which whole number is exactly halfway between the two answers?|Какое целое число лежит ровно посередине между ответами?|أي عدد صحيح يقع في المنتصف تمامًا بين الإجابتين؟|Quel nombre entier est exactement à mi-chemin entre les deux réponses ?|Яке ціле число лежить рівно посередині між відповідями?'
 };
-function worksheetPair(grade,cat,diff,make){
+function worksheetPair(grade,cat,diff,make,edition=9){
   const first=make();
   const pattern=q=>q.text.replace(/\b[IVXLCDM]+\b/g,'#').replace(/[−-]?\d+(?:[.,]\d+)*/g,'#');
   // Compare the same task and unit. Interactive shading needs its own answer field.
@@ -211,9 +211,9 @@ function worksheetPair(grade,cat,diff,make){
     const values=[first.answer,second.answer];
     const comparable=pattern(second)===pattern(first);
     const modes=comparable?['match','greater']:['match'];
-    if(comparable && values.every(Number.isSafeInteger)){
+    if(comparable && (edition<10 || !'אבג'.includes(grade)) && values.every(Number.isSafeInteger)){
       modes.push('gap');
-      if((first.answer+second.answer)%2===0)modes.push('between');
+      if((edition<10 || 'הוז'.includes(grade)) && (first.answer+second.answer)%2===0)modes.push('between');
     }
     const mode=pick(modes),target=rnd(0,1);
     const answers={match:target+1,greater:first.answer>second.answer?1:2,
@@ -518,6 +518,73 @@ const directWorksheetSkills=new Set([
   'sign','makeNumber','largest','even','compareEstimate','compareFractions','fractionBenchmark',
   'triangleType','pairLines','classifyAngle','rightAngles','transform','congruent','height'
 ]);
+// These exercises used to vary the numbers at a fixed distance or ratio.
+// Vary the quantity the child has to find. Use whole percentages and minutes.
+function variedWorksheet(grade,cat,diff,key){
+  const id=grade+':'+cat+':'+key;
+  const make=(prompt,value,givens,props)=>({
+    ...task(prompt,value,givens,props),cat,grade,diff,pts:ptsForQ(cat,diff),
+    variantKey:'variation:'+id,hint:{type:'text',msg:variantHint[0]}
+  });
+  switch(id){
+    case 'ב:fractions_half:shaded':{
+      const den=pick([2,4]),rows=pick([2,3]),painted=rnd(0,den-1);
+      const visual=worksheetGrid(den,rows,()=>'', '',(r,c)=>c===painted);
+      return make('איזה חלק מהמלבן צבוע?|What fraction of the rectangle is shaded?|Какая часть прямоугольника закрашена?|ما الكسر الذي يمثّل الجزء الملوّن من المستطيل؟|Quelle fraction du rectangle est coloriée ?|Яку частину прямокутника зафарбовано?',1/den,[],{visual,fraction:[1,den],choices:[0.5,0.25],unitChoices:true});
+    }
+    case 'ב:fractions_half:shadeCells':{
+      const den=pick([2,4]),groups=rnd(1,3);
+      return make(worksheetPrompts.shadeCells,groups,['1/'+den],{visual:{kind:'shadeCells',cells:den*groups,columns:den}});
+    }
+    case 'א:measurement:c1':{
+      const short=rnd(2,9),gap=rnd(1,10);
+      return make('אורך הסרט הצהוב # ס״מ ואורך הסרט הירוק @ ס״מ. בכמה ס״מ הסרט הצהוב ארוך יותר?|A yellow ribbon is # cm long. A green ribbon is @ cm long. How many centimetres longer is the yellow ribbon?|Длина жёлтой ленты # см, а зелёной @ см. На сколько сантиметров жёлтая лента длиннее?|طول الشريط الأصفر # سم وطول الشريط الأخضر @ سم. بكم سنتيمترًا يزيد طول الشريط الأصفر؟|Un ruban jaune mesure # cm et un ruban vert @ cm. De combien de centimètres le ruban jaune est-il plus long ?|Довжина жовтої стрічки # см, а зеленої @ см. На скільки сантиметрів жовта стрічка довша?',gap,[short+gap,short]);
+    }
+    case 'ב:measurement:c2':{
+      const h=rnd(9,16),mins=pick([15,30,45]);
+      return make('ההצגה התחילה בשעה # והסתיימה בשעה @. כמה דקות נמשכה ההצגה?|A show started at # and ended at @. How many minutes did it last?|Спектакль начался в # и закончился в @. Сколько минут он длился?|بدأ العرض الساعة # وانتهى الساعة @. كم دقيقة استمرّ؟|Le spectacle a commencé à # et a fini à @. Combien de minutes a-t-il duré ?|Вистава почалася о # і закінчилася о @. Скільки хвилин вона тривала?',60-mins,[h+':'+mins,(h+1)+':00']);
+    }
+    case 'ג:place:c1':{
+      const thousands=1000*rnd(1,9),hundreds=100*rnd(1,9),tens=10*rnd(1,9);
+      return make(variantInstructions.missing.join('|'),hundreds,[],{expression:(thousands+hundreds+tens)+' = '+thousands+' + ▲ + '+tens});
+    }
+    case 'ד:word:c1':{
+      const tray=pick([6,8,10,12]),left=rnd(1,tray-1);
+      return make('יש # כריכים. בכל מגש מלא יש @ כריכים. כמה כריכים יישארו אחרי שממלאים כמה שיותר מגשים?|There are # sandwiches. Each full tray holds @ sandwiches. How many sandwiches are left after filling as many trays as possible?|Есть # бутербродов. На каждом полном подносе @ бутербродов. Сколько бутербродов останется, если заполнить как можно больше подносов?|لدينا # شطيرة. تتّسع كل صينية لـ @ شطائر. كم شطيرة تبقى بعد ملء أكبر عدد ممكن من الصواني؟|On a # sandwichs. Un plateau plein contient @ sandwichs. Combien en reste-t-il après avoir rempli le plus de plateaux possible ?|Є # бутербродів. На повній таці @ бутербродів. Скільки бутербродів залишиться, якщо заповнити якомога більше таць?',left,[tray*rnd(3,12)+left,tray]);
+    }
+    case 'ה:percent:c2':{
+      const d=pick([4,5,10]),n=rnd(1,d-1);
+      return make('הדביקו # מהמדבקות באלבום. איזה אחוז מהמדבקות נותר להדביק?|A child has put # of the stickers in an album. What percentage of the stickers is left to put in?|В альбом вклеили # всех наклеек. Сколько процентов осталось вклеить?|أُلصق # من الملصقات في الألبوم. ما النسبة المئوية المتبقية؟|On a collé # des autocollants dans un album. Quel pourcentage reste-t-il à coller ?|В альбом вклеїли # всіх наліпок. Скільки відсотків залишилося вклеїти?',100-100*n/d,[n+'/'+d]);
+    }
+    case 'ז:graphs:c1':{
+      const start=rnd(3,9),rise=rnd(3,10),drop=rnd(1,start+rise-1);
+      const q=curriculumQuestion(grade,cat,diff,start);
+      q.visual.values=[start,start+rise,start+rise-drop];
+      q.answer=drop;
+      return q;
+    }
+    case 'ז:probability:c0':{
+      const shots=pick([10,20,25,50]),hits=rnd(2,shots-1);
+      return make('מתוך # זריקות לסל נקלעו @ סלים. מה אחוז הקליעות?|A player made @ out of # shots. What percentage of the shots went in?|Из # бросков @ попали в кольцо. Каков процент попаданий?|من أصل # رمية، دخلت الكرة السلّة @ مرّات. ما النسبة المئوية للرمْيات الناجحة؟|Sur # tirs, @ ont atteint le panier. Quel est le pourcentage de réussite ?|З # кидків @ влучили в кошик. Який відсоток влучань?',100*hits/shots,[shots,hits]);
+    }
+    case 'ז:probability:c1':{
+      const band=rnd(4,16);
+      return make('בסקר כל תלמיד בחר חוג אחד. # בחרו במוזיקה ו־@ בתיאטרון. בוחרים באקראי תלמיד מהסקר. מה ההסתברות באחוזים שבחר בתיאטרון?|Each student chose one club. # chose music and @ chose drama. What is the probability, as a percentage, that a randomly selected student chose drama?|Каждый ученик выбрал один кружок. Музыку выбрали #, а театр @. Какова вероятность в процентах, что случайно выбранный ученик выбрал театр?|اختار كل طالب ناديًا واحدًا. اختار # الموسيقى واختار @ المسرح. ما احتمال أن يكون طالب نختاره عشوائيًا قد اختار المسرح، بالنسبة المئوية؟|Chaque élève a choisi un club. # ont choisi la musique et @ le théâtre. Quelle est la probabilité en pourcentage qu’un élève pris au hasard ait choisi le théâtre ?|Кожен учень вибрав один гурток. Музику вибрали #, театр @. Яка ймовірність у відсотках, що випадково вибраний учень вибрав театр?',5*(20-band),[band,20-band]);
+    }
+    case 'ז:probability:c2':{
+      const trips=pick([8,12,16,24,32]),total=trips<=16?20:40;
+      return make('ב־# נסיעות האוטובוס הגיע בזמן ב־75％ מהמקרים. בכל @ הנסיעות הבאות הוא הגיע בזמן. מה אחוז הנסיעות שבהן הגיע בזמן מכלל הנסיעות?|A bus was on time for 75％ of # trips and for all @ trips after that. What percentage of all the trips were on time?|Автобус прибыл вовремя в 75％ из # поездок и во всех следующих @ поездках. Сколько процентов всех поездок завершилось вовремя?|وصلت الحافلة في الموعد في 75％ من # رحلة وفي جميع الرحلات الـ @ التالية. في أي نسبة مئوية من مجموع الرحلات وصلت في الموعد؟|Un bus est arrivé à l’heure pour 75％ de ses # trajets puis pour les @ trajets suivants. Quel pourcentage de tous les trajets était à l’heure ?|Автобус прибув вчасно у 75％ із # поїздок і в усіх наступних @ поїздках. У скількох відсотках усіх поїздок він прибув вчасно?',100-25*trips/total,[trips,total-trips]);
+    }
+  }
+  if(cat==='probability' && /^v[012]$/.test(key)){
+    const total=pick(key==='v0'?[5,10]:key==='v1'?[20,25]:[40,50]);
+    const step=total===40?2:1,blue=step*rnd(1,total/step-1);
+    const [prompts,,answer]=marbleProbability(blue,total-blue);
+    return make(prompts.join('|'),answer,[]);
+  }
+  return null;
+}
+
 function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
   if(edition>=9 && directWorksheetSkills.has(key))return make();
   const appliedSet=appliedWorksheetSets[grade];
@@ -534,12 +601,16 @@ function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
   if(edition>=4 && cat==='probability' && rnd(0,3)===0){
     const id=pick(['sameChance','extraCounters']);
     const makeChance=()=>localizedExercise(grade,cat,diff,id,worksheetSituations);
-    return rnd(0,2)===0?worksheetPair(grade,cat,diff,makeChance):makeChance();
+    return edition<10 && rnd(0,2)===0?worksheetPair(grade,cat,diff,makeChance):makeChance();
   }
   const topicKey=worksheetSituations[cat+':'+key]?cat+':'+key:key;
-  if(edition>=4 && worksheetSituations[topicKey] && rnd(0,3)===0)
-    return localizedExercise(grade,cat,diff,topicKey,worksheetSituations,grade==='א'?rnd(2,3):rnd(2,9));
-  if(edition>=4 && rnd(0,4)===0)return worksheetPair(grade,cat,diff,make);
+  if(edition>=4 && worksheetSituations[topicKey] && rnd(0,3)===0){
+    const bank=edition>=10?currentSituations:worksheetSituations;
+    return localizedExercise(grade,cat,diff,topicKey,bank,grade==='א'?rnd(2,3):rnd(2,9));
+  }
+  // Never nest stories, diagram labels, numerators or place-value tasks.
+  const canCompare=edition<10 || key==='operation' || (cat==='order' && /^(v|c)\d$/.test(key));
+  if(edition>=4 && canCompare && rnd(0,4)===0)return worksheetPair(grade,cat,diff,make,edition);
   if(edition>=3 && key==='operation' && rnd(0,4)===0)
     return operationStory(grade,cat,make());
   const track = grade==='ז' ? cat+':'+key : key;
@@ -560,7 +631,7 @@ function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
   }
   const appliedId=cat+':'+key;
   if(grade==='ז' && appliedSkills[appliedId] && rnd(0,2)===0)
-    return localizedExercise(grade,cat,diff,appliedId,appliedSkills);
+    return localizedExercise(grade,cat,diff,appliedId,edition>=10?currentAppliedSkills:appliedSkills);
   if(grade==='ז' && appliedId==='graphs:c0' && rnd(0,2)===0){
     const start=rnd(1,5),step=rnd(2,5);
     const labels=['באיזו שעה הגיע הגרף לערך @?','At which hour did the graph reach @?','В какой час значение на графике достигло @?','في أي ساعة وصلت القيمة على الرسم إلى @؟','À quelle heure la valeur du graphique a-t-elle atteint @ ?','О котрій годині значення на графіку досягло @?'];
@@ -572,6 +643,10 @@ function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
     const symbolic=symbolicWorksheet(grade,cat,diff,key);
     if(symbolic) return symbolic;
   }
+  if(edition>=10){
+    const varied=variedWorksheet(grade,cat,diff,key);
+    if(varied)return varied;
+  }
   const q=make();
   if(key==='operation' && rnd(0,3)===0){
     const other=make();
@@ -581,7 +656,7 @@ function expandSkillQuestion(grade,cat,diff,key,make,edition=7){
     const texts=instructions.map(s=>s+'\n'+expressions.join('     •     '));
     return {...q,text:texts[0],dir:'auto',localized:texts.slice(1,4),extraLocalizations:{fr:texts[4],uk:texts[5]},answer:Math[smaller?'min':'max'](q.answer,other.answer),variantKey:cat+(smaller?':lower-result':':higher-result')};
   }
-  if(rnd(0,4)!==0 || !Number.isFinite(q.answer)) return q;
+  if((!canCompare && q.visual?.kind!=='shadeCells') || rnd(0,4)!==0 || !Number.isFinite(q.answer)) return q;
   if(q.visual?.kind==='shadeCells'){
     // The matching worksheet asks for both a shaded part and its complement.
     const rest=q.visual.cells-q.answer;
@@ -643,6 +718,14 @@ const appliedSkills = {
 const compareCalculationCopy={
   small:['חשבו את שני התרגילים. כתבו את התוצאה הקטנה יותר. אם הן שוות, כתבו את התוצאה המשותפת.','Solve both. Enter the smaller result. If they are equal, enter that result.','Реши оба примера. Запиши меньший результат. Если они равны, запиши этот результат.','احسب الناتجين واكتب الأصغر. إذا تساويا فاكتب الناتج المشترك.','Calcule les deux résultats. Écris le plus petit. S’ils sont égaux, écris ce résultat.','Обчисли обидва вирази. Запиши менший результат. Якщо вони рівні, запиши цей результат.'],
   large:['חשבו את שני התרגילים. כתבו את התוצאה הגדולה יותר. אם הן שוות, כתבו את התוצאה המשותפת.','Solve both. Enter the larger result. If they are equal, enter that result.','Реши оба примера. Запиши больший результат. Если они равны, запиши этот результат.','احسب الناتجين واكتب الأكبر. إذا تساويا فاكتب الناتج المشترك.','Calcule les deux résultats. Écris le plus grand. S’ils sont égaux, écris ce résultat.','Обчисли обидва вирази. Запиши більший результат. Якщо вони рівні, запиши цей результат.']
+};
+const currentSituations={...worksheetSituations,
+  factor:[n=>[[2*n,3*n],n],worksheetSituations.factor[1]],
+  remainder:[n=>[[3*n+n%2+1],2-n%2],worksheetSituations.remainder[1]]
+};
+const currentAppliedSkills={...appliedSkills,
+  'probability:c0':[n=>[[20,n],100-5*n],appliedSkills['probability:c0'][1]],
+  'coordinates:c2':[n=>[[n,2*n+1],n+1],appliedSkills['coordinates:c2'][1]]
 };
 function expandedChoices(choices,grade,cat,edition){
   const original=choices.map(choice=>choice.make

@@ -1,4 +1,4 @@
-// Bank 8. Entries are appended, never interleaved with saved assignment indices.
+// Versioned exercise bank. Entries are appended, never interleaved with saved assignment indices.
 // Only the generator may draw random numbers. The catalog is also used by parents.
 function lab(key, diff, caption, generate) {
   return {key:'lab-'+key,diff,caption,generate};
@@ -21,13 +21,98 @@ function task(prompt,answer,values=[],options={}) {
 }
 
 // Inspired by num-order, creating-exercises, fractions-number-line and negative-numbers.
-// The requested rank is the answer. Ordering is an optional way to find it.
-function orderingLab(grade,cat){
+// A complete row or set of links is one response. Each digit identifies a
+// card (1..5) in tray order, preserving the numeric scoring and retry format.
+// All pupil-facing views decode it into the actual numbers or matches.
+function cardSequence(indices){
+  return Number(indices.map(i=>i+1).join(''));
+}
+function cardAnswerText(q,value=q.answer){
+  const indices=String(value).split('').map(d=>Number(d)-1);
+  const cards=q.orderCards?.values||q.wirePairs.right;
+  if(indices.length!==cards.length || new Set(indices).size!==cards.length ||
+     indices.some(i=>!Number.isInteger(i)||i<0||i>=cards.length))return '';
+  const num=n=>String(n).replaceAll('-','−');
+  if(q.orderCards)return indices.map(i=>num(cards[i])).join(' < ');
+  return indices.map((i,j)=>num(q.wirePairs.left[j])+' → '+num(cards[i])).join('   ·   ');
+}
+
+// The left edge of the number line always represents the smallest value.
+// Use close decimals and values across zero after whole-number ordering.
+function orderAll(g){
+  const digits=worksheetShuffle([0,1,2,3,4,5,6,7,8,9]);
+  let values;
+  if(g<=4){
+    const base=[0,rnd(0,11),rnd(1,9)*10,rnd(10,98)*100,rnd(1,98)*1000][g];
+    const step=g===4?pick([1,10,100]):1;
+    values=digits.slice(0,4).map(n=>base+step*n);
+    if(g===2 && base>10)values[0]-=10;
+  }else if(g<=6){
+    const a=rnd(1,8),b=rnd(1,8),base=rnd(0,8)*1000;
+    const offsets=[100*a,100*a+10*b,10*a,100*(a+1)];
+    if(g===6)offsets.push(100*a+b);
+    values=worksheetShuffle(offsets.map(n=>(base+n)/1000));
+  }else{
+    const a=rnd(2,9),b=rnd(1,9),c=rnd(1,9);
+    values=worksheetShuffle(pick([
+      [-a,a,0,-a-b,a+c],[-a,-a-b,-a+0.5,b,0],[-a,a,-a+1,-a-b,a-0.5]
+    ]));
+  }
+  if(values.every((n,i)=>!i||n>values[i-1]))values.reverse();
+  const order=values.map((_,i)=>i).sort((i,j)=>values[i]-values[j]);
+  return task('סדרו את המספרים מהקטן לגדול.|Order the numbers from smallest to largest.|Расположи числа от меньшего к большему.|رتّب الأعداد من الأصغر إلى الأكبر.|Range les nombres du plus petit au plus grand.|Розташуй числа від найменшого до найбільшого.',cardSequence(order),[],{
+    expression:values.join('   ·   '),orderCards:{values},fullSet:true
+  });
+}
+
+function matchAll(grade){
+  const signed=grade==='ז';
+  const total={א:10,ב:100,ג:1000}[grade];
+  let left,results,prompt;
+  if(signed){
+    // Close positive and negative results force the signs to matter.
+    const a=rnd(3,9),b=rnd(2,8),c=rnd(2,9);
+    const d=rnd(2,7);
+    const items=worksheetShuffle(pick([[
+      ['−'+(a+b)+' + '+b,-a],
+      [b+' − (−'+a+')',a+b],
+      ['−'+c+' − (−'+(a+c)+')',a],
+      ['−'+a+' − '+b,-a-b]
+    ],[
+      ['−'+a+' × '+b,-a*b],
+      ['−'+a+' × (−'+b+')',a*b],
+      ['−'+(a*d)+' ÷ (−'+d+')',a],
+      [(a*c)+' ÷ (−'+c+')',-a]
+    ],[
+      ['−'+(a+b)+' + '+b,-a],
+      [c+' − (−'+a+')',a+c],
+      ['−'+(a*d)+' ÷ (−'+d+')',a],
+      ['−'+a+' − '+c,-a-c]
+    ]]));
+    left=items.map(item=>item[0]);results=items.map(item=>item[1]);
+    prompt='התאימו לכל תרגיל את התוצאה שלו.|Match each expression to its result.|Соедини каждый пример с его результатом.|صِل كل تعبير بناتجه.|Relie chaque calcul à son résultat.|З’єднай кожен вираз із його результатом.';
+  }else{
+    const digits=worksheetShuffle([1,2,3,4,5,6,7,8,9]).slice(0,grade==='א'?3:4);
+    left=digits.map(d=>grade==='א'?d:grade==='ב'?10*d+rnd(1,9):100*d+10*rnd(1,9)+rnd(0,9));
+    results=left.map(n=>total-n);
+    prompt='חברו כל מספר למספר שמשלים אותו ל־#.|Match each number with the number that makes a sum of #.|Соедини числа так, чтобы сумма каждой пары равнялась #.|صِل الأعداد بحيث يكون مجموع كل زوج #.|Relie les nombres pour que chaque paire ait une somme de #.|З’єднай числа так, щоб сума кожної пари дорівнювала #.';
+  }
+  const right=worksheetShuffle([...results]);
+  if(right.every((v,i)=>v===results[i]))right.push(right.shift());
+  const order=results.map(v=>right.indexOf(v));
+  const expression=[left,right].map(row=>row.join('   ·   ')).join('\n');
+  const wirePairs=signed?{left,right,expressions:true}:{left,right,total};
+  return task(prompt,cardSequence(order),signed?[]:[total],{expression,wirePairs,fullSet:true});
+}
+
+// Retain the original rank questions for previously assigned decks.
+function orderingLab(grade,cat,edition=10){
   const g='אבגדהוז'.indexOf(grade)+1;
   if(cat!==['','place','place','place','place','decimals','decimals','negatives'][g])return [];
   const small='איזה מספר הוא השני בסדר עולה?|Which number is the second smallest?|Какое число второе по возрастанию?|ما ثاني أصغر عدد؟|Quel est le deuxième plus petit nombre ?|Яке число друге в порядку зростання?';
   const large='איזה מספר הוא השני בגודלו?|Which number is the second largest?|Какое число второе по убыванию?|ما ثاني أكبر عدد؟|Quel est le deuxième plus grand nombre ?|Яке число друге в порядку спадання?';
   return [lab('sort','medium','סידור כרטיסים|Order the cards|Расставь карточки|ترتيب البطاقات|Ordonner les cartes|Впорядкуй картки',()=>{
+    if(edition>=10)return orderAll(g);
     const count=g<=4?4:5;
     const step=g===4?pick([1,10,100]):1;
     const base=[0,rnd(1,11),10*rnd(1,8),100*rnd(10,98),1000*rnd(1,98),10*rnd(0,9),100*rnd(0,9),-rnd(3,9)][g];
@@ -85,12 +170,14 @@ function placeBuildLab(grade,cat){
 
 // Complement pairs. Keep the two sets in the saved prompt as well as the
 // interactive exercise, so reviews and printed previews retain the givens.
-function complementLab(grade,cat){
+function complementLab(grade,cat,edition=10){
   const opposite=cat==='negatives' && grade==='ז';
   if(!opposite && (cat!=='add'||!'אבג'.includes(grade)))return [];
-  const caption=opposite?'זוגות נגדיים|Opposite pairs|Противоположные пары|الأعداد المتعاكسة|Paires de nombres opposés|Пари протилежних чисел':
+  const caption=opposite && edition>=10?'תרגילים במספרים מכוונים|Signed calculations|Действия с числами со знаком|عمليات على الأعداد الموجّهة|Calculs avec des nombres relatifs|Дії з числами зі знаком':
+    opposite?'זוגות נגדיים|Opposite pairs|Противоположные пары|الأعداد المتعاكسة|Paires de nombres opposés|Пари протилежних чисел':
     'זוגות לסכום|Pairs that add up|Пары с заданной суммой|أزواج لها نفس المجموع|Paires à additionner|Пари із заданою сумою';
   return [lab('partners','medium',caption,()=>{
+    if(edition>=10)return matchAll(grade);
     const unit=opposite?1:10**'אבג'.indexOf(grade);
     const total=opposite?0:10*unit;
     const pool=worksheetShuffle([1,2,3,4,5,6,7,8,9]).slice(0,4);
@@ -103,15 +190,15 @@ function complementLab(grade,cat){
 }
 
 const labCatalog=new Map();
-function labChoices(grade,cat,edition=9){
+function labChoices(grade,cat,edition=10){
   const key=grade+'.'+cat+'.'+edition;
   if(!labCatalog.has(key)){
     const bank=grade==='ז'?middleLabs:'דהו'.includes(grade)?upperLabs:earlyLabs;
-    const entries=[...bank(grade,cat),...orderingLab(grade,cat)];
+    const entries=[...bank(grade,cat,edition),...orderingLab(grade,cat,edition)];
     // Saved mixed assignments draw from the exact deck used when assigned.
-    if(edition>=9)entries.push(...placeBuildLab(grade,cat),...complementLab(grade,cat));
+    if(edition>=9)entries.push(...placeBuildLab(grade,cat),...complementLab(grade,cat,edition));
     labCatalog.set(key,entries.map(({key,diff,caption,generate})=>{
-      const msg=labHint(grade,cat,key);
+      const msg=labHint(grade,cat,key,edition);
       registerSkillCaption(grade+'.'+cat+'.'+key,caption);
       return {key,diff,label:caption.split('|')[0],make:()=>({
         ...generate(),grade,cat,diff,variantKey:grade+':'+cat+':'+key,pts:ptsForQ(cat,diff),
@@ -125,16 +212,21 @@ function labChoices(grade,cat,edition=9){
 
 // Hints are registered once per skill so changing the interface language
 // during a round can also translate a hint already on screen.
-function labHint(grade,cat,key){
+function labHint(grade,cat,key,edition=10){
   let text;
   if(key.endsWith('-dots')){
     text='געו בכל נקודה שלא נמחקה כדי לסמן אותה. ספרו בקול תוך כדי הסימון.|Tap each dot without a cross. Count aloud as you mark the dots.|Касайся точек без крестика. Считай вслух, отмечая каждую точку.|المس كل نقطة غير مشطوبة. عُدّ بصوت عالٍ وأنت تحدّد النقاط.|Touche chaque point non barré. Compte à voix haute en les marquant.|Торкайся кожної незакресленої крапки. Рахуй уголос, позначаючи крапки.';
+  }else if(key==='lab-partners' && grade==='ז' && edition>=10){
+    text='בדקו קודם את הסימן. חיסור מספר שלילי שקול לחיבור המספר הנגדי לו.|Check the sign first. Subtracting a negative number means adding its opposite.|Сначала проверь знак. Вычесть отрицательное число значит прибавить противоположное ему число.|تحقّق من الإشارة أولًا. طرح عدد سالب يعادل جمع معكوسه الجمعي.|Vérifie le signe. Soustraire un nombre négatif revient à ajouter son opposé.|Спочатку перевір знак. Відняти від’ємне число означає додати протилежне йому число.';
   }else if(key==='lab-partners'){
     text='התחילו במספר אחד. איזה מספר צריך להוסיף לו כדי להגיע לסכום המבוקש?|Start with one number. What must you add to reach the target sum?|Начни с одного числа. Что нужно прибавить, чтобы получить нужную сумму?|ابدأ بعدد واحد. ماذا تضيف إليه لتصل إلى المجموع المطلوب؟|Pars d’un nombre. Combien faut-il lui ajouter pour obtenir la somme demandée ?|Почни з одного числа. Що треба додати, щоб отримати потрібну суму?';
   }else if(key==='lab-place-build'){
     if(grade==='ו')text='פענחו בנפרד את המאות, העשרות והיחידות. זכרו ש־IV הוא 4 ו־IX הוא 9.|Read hundreds, tens and ones separately. Remember that IV is 4 and IX is 9.|Разбери сотни, десятки и единицы отдельно. Помни, что IV — это 4, а IX — это 9.|اقرأ المئات والعشرات والآحاد كلًّا على حدة. تذكّر أن IV تعني 4 وأن IX تعني 9.|Lis les centaines, les dizaines et les unités séparément. Pense à IV pour 4 et à IX pour 9.|Розбери сотні, десятки й одиниці окремо. Пам’ятай, що IV — це 4, а IX — це 9.';
     else if(grade==='ד')text='חשבו קודם את המכפלה. באיזה מקום יישאר אפס אחרי החיבור?|Multiply first. Which place will still have a zero after you add?|Сначала умножь. В каком разряде после сложения останется ноль?|اضرب أولًا. في أيّ منزلة سيبقى الصفر بعد الجمع؟|Multiplie d’abord. À quel rang restera un zéro après l’addition ?|Спочатку помнож. У якому розряді після додавання залишиться нуль?';
     else text='התחילו בספרת היחידות בצד ימין. משמאלה נמצאת ספרת העשרות.|Start with the ones digit on the right. The tens digit goes just to its left.|Начни с единиц справа. Десятки стоят слева от единиц.|ابدأ برقم الآحاد على اليمين. ضَع رقم العشرات إلى يساره مباشرةً.|Commence par les unités à droite. Les dizaines sont juste à leur gauche.|Почни з одиниць праворуч. Десятки стоять ліворуч від одиниць.';
+  }else if(key==='lab-sort' && edition>=10){
+    text=grade==='ז'?'משמאל לאפס נמצאים המספרים השליליים. ככל שמתרחקים שמאלה המספר קטן יותר.|Negative numbers lie to the left of zero. Further left means smaller.|Отрицательные числа находятся слева от нуля. Чем левее число, тем оно меньше.|الأعداد السالبة تقع يسار الصفر. كلما اتجهنا يسارًا صغر العدد.|Les nombres négatifs sont à gauche de zéro. Plus on va vers la gauche, plus le nombre est petit.|Від’ємні числа розташовані ліворуч від нуля. Що лівіше число, то воно менше.':
+      'בחרו בכל פעם את המספר הקטן ביותר שנשאר.|Choose the smallest number still in the tray each time.|Каждый раз выбирай наименьшее из оставшихся чисел.|اختر في كل مرة أصغر عدد متبقٍّ.|Choisis à chaque fois le plus petit nombre restant.|Щоразу вибирай найменше з чисел, які залишилися.';
   }else if(key==='lab-sort'){
     text='מצאו את המספר הקטן ביותר בכל פעם. בדקו איזה כרטיס נמצא במקום המסומן.|Pick the smallest remaining number each time. Check the card in the marked spot.|Каждый раз выбирай наименьшее из оставшихся чисел. Посмотри на отмеченную ячейку.|اختر أصغر عدد متبقٍ كل مرة. انظر إلى البطاقة في الخانة المحددة.|Choisis à chaque fois le plus petit nombre restant. Regarde la case marquée.|Щоразу вибирай найменше з решти чисел. Подивися на позначену клітинку.';
   }else{
