@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=158";
+import "./family.js?v=159";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -324,18 +324,27 @@ window.fbLoad = async function(uid) {
           const latest = await tx.get(snap.ref);
           if (auth.currentUser?.uid !== uid || !latest.exists()) return;
           const cloud = latest.data().st?.dailyRun;
-          const merged = DailyStreak.merge(cloud, local);
+          const merged = DailyStreak.reconcile(cloud, local);
           if (merged !== cloud) tx.update(snap.ref, 'st.dailyRun', merged);
           return merged;
         })
       );
-      // Keep demo coin changes separate from debounced practice saves.
+      // Carry out purchases against the latest wallet and daily calendar together.
       SparkShop.restore(uid, d.sparkWallet, apply =>
         runTransaction(db, async tx => {
           const latest = await tx.get(snap.ref);
           if (auth.currentUser?.uid !== uid || !latest.exists()) return;
           const next = apply(latest.data().sparkWallet);
           tx.update(snap.ref, 'sparkWallet', next);
+          return next;
+        }),
+        buy => runTransaction(db, async tx => {
+          const latest = await tx.get(snap.ref);
+          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          const data = latest.data();
+          const next = buy(data.sparkWallet, data.st?.dailyRun);
+          if (!next) return;
+          tx.update(snap.ref, 'sparkWallet', next.wallet, 'st.dailyRun', next.run);
           return next;
         })
       );
@@ -671,7 +680,7 @@ window.fbLoadLeaderboard = async function() {
       const snap = await getDoc(doc(db, 'users', uid));
       if (snap.exists()) {
         const d = snap.data();
-        results.push({ name: d.displayName, score: d.st?.score||0, level: d.st?.level||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
+        results.push({ profile:d, name: d.displayName, score: Number(d.st?.score)||0, level: Number(d.st?.level)||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
       }
     }
     sortLeaderboard(results);
@@ -680,12 +689,22 @@ window.fbLoadLeaderboard = async function() {
       const medals   = ['🥇','🥈','🥉'];
       const isMe     = r.uid === myUid;
       const special  = SPECIAL_USERS[(r.username||'').toLowerCase()];
-      const glowColor  = r.glowColor  || special?.glowColor  || '#00d362';
-      const badgeColor = r.badgeColor || special?.badgeColor || special?.color || '#00d362';
+      const glowColor = /^#[\da-f]{6}$/i.test(r.glowColor) ? r.glowColor : special?.glowColor || '#00d362';
+      const badgeColor = /^#[\da-f]{6}$/i.test(r.badgeColor) ? r.badgeColor : special?.badgeColor || special?.color || '#00d362';
       const nameHtml = special
-        ? `<span class="leader-name" style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66;">${r.name}${isMe?' (אתה)':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.7rem;padding:2px 8px;">${special.badge}</span>`
-        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'}">${r.name}${isMe?' (אתה)':''}</span>`;
-      board.innerHTML += `<div class="lb-row ${isMe?'lb-me':''}"><div class="lb-rank">${medals[i]||`#${i+1}`}</div><div class="lb-info"><div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${nameHtml}</div><div style="font-size:.78rem;color:var(--txt2)">רמה ${r.level+1} • כיתה ${r.grade}</div></div><div style="font-weight:900;color:var(--a3);font-size:1.1rem">${special?.scoreDisplay?special.scoreDisplay(r.score):r.score.toLocaleString()}</div></div>`;
+        ? `<span class="leader-name" style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66;"><span class="lb-name"></span>${isMe?' (אתה)':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.7rem;padding:2px 8px;">${special.badge}</span>`
+        : `<span style="color:${isMe?'var(--a2)':'var(--txt)'}"><span class="lb-name"></span>${isMe?' (אתה)':''}</span>`;
+      board.insertAdjacentHTML('beforeend', `<div class="lb-row ${isMe?'lb-me':''}"><div class="lb-rank">${medals[i]||`#${i+1}`}</div><div class="lb-info"><div style="font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${nameHtml}</div><div style="font-size:.78rem;color:var(--txt2)">רמה ${r.level+1} • כיתה ${profileText(r.grade)}</div></div><div style="font-weight:900;color:var(--a3);font-size:1.1rem">${special?.scoreDisplay?special.scoreDisplay(r.score):r.score.toLocaleString()}</div></div>`);
+      const name = board.lastElementChild.querySelector('.lb-name');
+      name.textContent = r.name || r.username;
+      if (!isMe) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'lb-profile-link';
+        name.replaceWith(link);
+        link.append(name);
+        link.onclick = () => openFriendProfile(r.profile,r.uid);
+      }
     });
     if (results.length === 0) board.innerHTML='<div style="color:var(--txt2);text-align:center">אין חברים עדיין 😢</div>';
   } catch(e) { board.innerHTML='<div style="color:var(--a1)">שגיאה בטעינה</div>'; }

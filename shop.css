@@ -57,6 +57,43 @@
 .ss-pitch small {font-size:.95rem}
 .ss-banner .ss-balance {padding:8px 15px}
 .ss-shop .ss-demo {margin:15px auto 20px;text-align:center;font-size:.9rem;color:var(--reading-muted)}
+.ss-protection {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:22px;
+}
+.ss-offer {
+  display:flex;align-items:center;gap:16px;padding:16px;border-radius:20px;
+  border:1px solid color-mix(in srgb,var(--glow) 36%,var(--ss-line));
+  background:linear-gradient(130deg,color-mix(in srgb,var(--glow) 15%,transparent),transparent 78%),var(--reading-fill);
+  box-shadow:0 3px 0 #19274824,0 6px 15px #1523440e;
+}
+.ss-shop [data-art=freeze] {--sky:#2645a5;--glow:#31cde2;--power:#175b90}
+.ss-shop [data-art=restore] {--sky:#913756;--glow:#ffab43;--power:#9e4127}
+.ss-offer .ss-stage {
+  flex:none;width:clamp(76px,9vw,104px);aspect-ratio:1;border-radius:24%;
+  box-shadow:inset 0 2px 1px #ffffff36,inset 0 -4px 0 #1b173033;
+}
+.ss-token {width:82%;filter:drop-shadow(0 4px 3px #1d17474d)}
+.ss-modal .ss-token {width:min(132px,25vh);margin:6px auto}
+.ss-offer-details {display:flex;flex-direction:column;align-self:stretch;align-items:start;gap:6px;overflow-wrap:anywhere}
+.ss-offer-details h2 {font:700 1.2rem/1.2 Fredoka,Rubik,sans-serif}
+.ss-offer-details p {line-height:1.4;color:var(--reading-muted);font-size:.93rem;margin-bottom:6px}
+.ss-offer button,.ss-held {
+  display:flex;align-items:center;justify-content:center;gap:10px;margin-top:auto;
+}
+.ss-offer button {padding:7px 14px;background:var(--power);color:white;border-color:transparent}
+.ss-offer button .ss-cost {color:inherit}
+.ss-held {color:var(--reading-muted);font-weight:600;font-size:.9rem;min-height:44px}
+.ss-held .ss-cost {border-inline-start:1px solid var(--ss-line);padding-inline-start:10px}
+@media (max-width:800px) {
+  .ss-protection {grid-template-columns:1fr;gap:12px;margin-block:18px}
+  .ss-offer {padding:13px;gap:12px;border-radius:16px}
+  .ss-offer .ss-stage {width:clamp(56px,17vw,88px)}
+  .ss-offer-details h2 {font-size:1.08rem}
+  .ss-offer-details p,.ss-held {font-size:.85rem}
+  .ss-offer-details p {margin-bottom:2px}
+  .ss-offer button {padding:6px 10px;font-size:.87rem}
+  .ss-held {min-height:30px}
+}
 .ss-tabs,.ss-filters {display:flex;gap:6px;flex-wrap:wrap}
 .ss-tabs {border-bottom:1px solid var(--ss-line);gap:14px}
 .ss-tabs button {
@@ -163,6 +200,12 @@
 .ss-description [role=alert]:empty {display:none}
 .ss-actions {flex-wrap:wrap}
 .ss-actions .ss-main {flex:1;min-height:48px}
+@media(max-width:410px) {
+  .ss-actions:has([data-shop="streak-confirm"]) {
+    display:grid;grid-template-columns:1fr;
+  }
+  .ss-actions [data-shop="streak-confirm"] {grid-row:1}
+}
 .ss-main .ss-cost {color:inherit}
 .ss-toast {
   position:fixed;z-index:1100;pointer-events:none;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
@@ -212,6 +255,7 @@
   .ss-filters button {font-size:.74rem}
 }
 @media(prefers-reduced-motion:no-preference) {
+  .ss-modal .ss-token,.ss-offer:focus-within .ss-token,.ss-offer:hover .ss-token {animation:ss-hover 1.5s ease-in-out infinite alternate}
   .ss-space .ss-float {animation:ss-hover 3.4s ease-in-out infinite alternate}
   .ss-modal[open],.ss-toast .ss-coin,.ss-payout {animation:ss-reveal .3s ease-out}
   .ss-modal .ss-art .ss-float,.ss-card:hover .ss-float {animation:ss-hover 1.5s ease-in-out infinite alternate}
