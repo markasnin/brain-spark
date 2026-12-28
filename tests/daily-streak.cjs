@@ -174,6 +174,85 @@ console.log('Daily calendar, recovery, legacy data and device merge checks passe
   assert.equal(a.status().restorable,0);
   assert.equal(a.status().best,2);
 
+  // Every successful transaction adds one, including same-day purchases in
+  // stale tabs. The buy helper replays each transaction before committing it.
+  reset(52,32);
+  login(b);
+  await Promise.all([a.purchase('freeze',buy),b.purchase('freeze',buy)]);
+  assert.equal(writes,2);
+  assert.equal(wallet.balance,16);
+  const firstPair=cloud;
+  await a.purchase('freeze',buy);
+  assert.equal(a.status().freezes,3);
+  at('2028-02-29','23:59');
+  await b.purchase('freeze',buy);
+  assert.equal(b.status().freezes,4,'can top up before midnight');
+  assert.equal(wallet.balance,0);
+  assert.equal(await b.purchase('freeze',buy),undefined);
+  assert.equal(writes,4);
+  // Merging a duplicate or older cache must neither lose nor duplicate stock.
+  cloud=a.merge(a.merge(cloud,cloud),firstPair);
+  login(a);
+  assert.equal(a.status().freezes,4);
+  for(let i=1;i<=4;i++) {
+    at('2028-03-0'+i);
+    const info=a.status();
+    assert.equal(info.freezes,4-i,'one freeze per missed day');
+    assert.equal(info.count,52);
+    assert.equal(info.best,52);
+    assert.equal(info.done,false);
+    assert.equal(info.protection,'freeze');
+    assert.equal(info.restorable,0);
+  }
+  // A player coming back after the whole gap sees the same result.
+  login(b);
+  assert.equal(b.status().freezes,0);
+  assert.equal(b.status().count,52);
+  assert.equal(b.record(),true);
+  assert.equal(b.status().count,53,'only completing a challenge advances the streak');
+  login(a);
+  assert.equal(a.status().freezes,0);
+  assert.equal(a.status().best,53);
+
+  reset();
+  await a.purchase('freeze',buy);
+  await a.purchase('freeze',buy);
+  at('2028-03-03');
+  assert.equal(a.status().count,0,'three missed days exhaust two freezes');
+  assert.equal(a.status().freezes,0);
+  assert.equal(a.status().restorable,0,'a multi-day gap cannot be restored');
+  assert.equal(await a.purchase('restore',buy),undefined);
+  await a.purchase('freeze',buy);
+  await a.purchase('freeze',buy);
+  login(b);
+  assert.equal(b.status().count,0,'buying a stack cannot protect past days');
+  assert.equal(b.status().freezes,2);
+  b.record();
+  at('2028-03-06');
+  assert.equal(b.status().count,1);
+  assert.equal(b.status().freezes,0);
+
+  // Legacy inventory stored a single grant as a calendar date.
+  reset();
+  cloud={...cloud,freezeDays:[Date.UTC(2028,1,28)/86400000]};
+  login(a);
+  assert.equal(a.status().freezes,1);
+  await a.purchase('freeze',buy);
+  login(b);
+  assert.equal(b.status().freezes,2,'a new purchase stacks on an old grant');
+  at('2028-03-02');
+  assert.equal(b.status().count,52);
+  assert.equal(b.status().freezes,0);
+
+  reset(0,800);
+  for(let i=0;i<100;i++) assert.ok(await a.purchase('freeze',buy));
+  login(b);
+  assert.equal(b.status().freezes,100,'no small inventory limit');
+  assert.equal(wallet.balance,0);
+  b.record();
+  at('2028-03-01');
+  assert.equal(b.status().freezes,99);
+
   reset(52,7);
   assert.equal(await a.purchase('freeze',buy),undefined);
   assert.equal(await a.purchase('unknown',buy),undefined);
@@ -209,16 +288,20 @@ console.log('Daily calendar, recovery, legacy data and device merge checks passe
     const client=day%2 ? a : b;
     login(client);
     let recovery=0;
-    if(day-recent===2) {
-      if (stock) stock=0;
-      else { recovery=count;count=0; }
-    } else if(day-recent>2) count=0;
+    if(count && day-recent>=2) {
+      if(stock) stock--;
+      else {
+        if(day-recent===2) recovery=count;
+        count=0;
+      }
+    }
     assert.equal(client.status().count,count,'rollover '+day);
     assert.equal(client.status().restorable,recovery,'recovery '+day);
     assert.equal(client.status().freezes,stock,'inventory '+day);
-    if(!stock && roll(4)) {
-      assert.ok(await client.purchase('freeze',buy));
-      stock=1;
+    if(roll(6)) {
+      const n=roll(3)?2:1;
+      for(let i=0;i<n;i++) assert.ok(await client.purchase('freeze',buy));
+      stock+=n;
     }
     if(recovery && roll(2)) {
       assert.ok(await client.purchase('restore',buy));

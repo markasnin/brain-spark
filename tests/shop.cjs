@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const noop=()=>{};
-const dialog={isConnected:true,close:noop,querySelector:()=>({focus:noop})};
+const dialog={isConnected:true,close:noop,showModal:noop,querySelector:()=>({focus:noop})};
 const root={
   addEventListener(type,fn){if(type==='click')this.click=fn},
   querySelector:s=>s==='.ss-modal'?dialog:{focus:noop,close:noop},
@@ -34,6 +34,20 @@ function click(shop,id){
   return root.click({target:{closest:()=>button}});
 }
 (async()=>{
+  // Having stock must never replace the buy button with an "owned" label.
+  ctx.DailyStreak={prices:{freeze:8,restore:12}};
+  for(const lang of Object.keys(copy)) {
+    ctx.activeLanguage=lang;
+    for(const freezes of [0,1,12345]) {
+      ctx.DailyStreak.status=()=>({freezes,restorable:0});
+      shop.open();
+      const badge='data-ss-freezes>'+freezes.toLocaleString(lang)+'</bdi>';
+      assert.ok(root.innerHTML.includes(badge),lang+' shop balance');
+      assert.match(root.innerHTML,/data-shop="streak" data-id="freeze"/);
+      await click('streak','freeze');
+      assert.ok(dialog.innerHTML.includes(badge),lang+' dialog balance');
+    }
+  }
   let cloud={},inFlight=false;
   const commit=async update=>{
     assert.equal(inFlight,false,'account writes should be serialized');
