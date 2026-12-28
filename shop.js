@@ -3,10 +3,10 @@ const shopCopy = {
     shop: 'Spark Shop', games: 'Games', coins: 'Spark Coins', inventory: 'My collection', store: 'Shop',
     hero: 'Cosmic collection', subtitle: 'Play minigames to earn Spark Coins.',
     demo: 'Cosmetics are previews. They won’t change your profile yet.',
-    freeze: 'Streak freeze', restore: 'Streak restore', frozen: 'Freeze ready', intact: 'Nothing to restore',
-    freezeInfo: 'Automatically protects your streak the next time you miss a daily challenge.',
+    freeze: 'Streak freeze', restore: 'Streak restore', frozen: 'Freeze added!', stock: 'In reserve', intact: 'Nothing to restore',
+    freezeInfo: 'One freeze is used automatically for each missed day to protect your streak.',
     restoreInfo: 'Recover a streak lost yesterday. Available today only.',
-    freezeRule: 'You can hold one freeze at a time. A frozen day keeps your count the same.',
+    freezeRule: 'You can save as many as you like. Frozen days keep your streak going without adding to it.',
     restoreRule: 'Yesterday won’t count as a streak day. Today still counts if you finish the challenge.',
     lost: 'Previous streak', freezeAction: 'Buy freeze', restoreAction: 'Restore now', restored: 'Streak restored!',
     all: 'All', frames: 'Frames', names: 'Name effects', titles: 'Titles', themes: 'Themes', pets: 'Pets',
@@ -27,10 +27,10 @@ const shopCopy = {
     shop: 'חנות ספארק', games: 'משחקים', coins: 'מטבעות ספארק', inventory: 'האוסף שלי', store: 'חנות',
     hero: 'אוסף החלל', subtitle: 'שחקו במיני־משחקים כדי להרוויח מטבעות ספארק.',
     demo: 'פריטי העיצוב הם לתצוגה מקדימה. הם עדיין לא ישנו את הפרופיל שלכם.',
-    freeze: 'הקפאת רצף', restore: 'שחזור רצף', frozen: 'הקפאה מוכנה', intact: 'אין רצף לשחזור',
-    freezeInfo: 'בפעם הבאה שתפספסו משימה יומית, ההקפאה תשמור על הרצף אוטומטית.',
+    freeze: 'הקפאת רצף', restore: 'שחזור רצף', frozen: 'נוספה הקפאה!', stock: 'ברשותכם', intact: 'אין רצף לשחזור',
+    freezeInfo: 'בכל יום שתפספסו משימה יומית, הקפאה אחת תשמור אוטומטית על הרצף שלכם.',
     restoreInfo: 'פספסתם אתמול את המשימה? אפשר לשחזר את הרצף רק היום.',
-    freezeRule: 'אפשר להחזיק הקפאה אחת בכל פעם. ביום מוקפא מספר ימי הרצף נשאר כמו שהוא.',
+    freezeRule: 'אפשר לצבור הקפאות ללא הגבלה. ימים מוקפאים שומרים על הרצף בלי להוסיף לו ימים.',
     restoreRule: 'אתמול לא ייספר ברצף. אם תשלימו את המשימה של היום, היום ייספר כרגיל.',
     lost: 'הרצף הקודם', freezeAction: 'קניית הקפאה', restoreAction: 'שחזור עכשיו', restored: 'הרצף שוחזר!',
     all: 'הכול', frames: 'מסגרות', names: 'אפקטים לשם', titles: 'תארים', themes: 'ערכות נושא', pets: 'חיות מחמד',
@@ -51,10 +51,10 @@ const shopCopy = {
     shop: 'Магазин «Искра»', games: 'Игры', coins: 'Монеты «Искра»', inventory: 'Моя коллекция', store: 'Магазин',
     hero: 'Космическая коллекция', subtitle: 'Играй в мини-игры и зарабатывай монеты «Искра».',
     demo: 'Украшения пока можно только примерить. Твой профиль останется прежним.',
-    freeze: 'Заморозка серии', restore: 'Возврат серии', frozen: 'Заморозка готова', intact: 'Нет потерянной серии',
-    freezeInfo: 'Если пропустишь задание дня, заморозка автоматически сохранит серию.',
+    freeze: 'Заморозка серии', restore: 'Возврат серии', frozen: 'Заморозка добавлена!', stock: 'В запасе', intact: 'Нет потерянной серии',
+    freezeInfo: 'За каждый пропущенный день автоматически расходуется одна заморозка, чтобы сохранить серию.',
     restoreInfo: 'Вчера не удалось выполнить задание? Вернуть серию можно только сегодня.',
-    freezeRule: 'В запасе может быть одна заморозка. В день заморозки счётчик серии не меняется.',
+    freezeRule: 'Можно копить сколько угодно заморозок. Замороженные дни не увеличивают серию.',
     restoreRule: 'Пропущенный день не засчитывается. Выполни задание за сегодня, и этот день зачтётся.',
     lost: 'Прошлая серия', freezeAction: 'Купить заморозку', restoreAction: 'Вернуть серию', restored: 'Серия восстановлена!',
     all: 'Все', frames: 'Рамки', names: 'Эффекты имени', titles: 'Звания', themes: 'Темы', pets: 'Питомцы',
@@ -75,10 +75,10 @@ const shopCopy = {
     shop: 'متجر سبارك', games: 'الألعاب', coins: 'عملات سبارك', inventory: 'مجموعتي', store: 'المتجر',
     hero: 'مجموعة الفضاء', subtitle: 'العب الألعاب المصغّرة لتكسب عملات سبارك.',
     demo: 'عناصر الزينة للمعاينة فقط. لن تغيّر ملفك الشخصي حاليًا.',
-    freeze: 'تجميد السلسلة', restore: 'استعادة السلسلة', frozen: 'التجميد جاهز', intact: 'لا توجد سلسلة لاستعادتها',
-    freezeInfo: 'يحمي سلسلتك تلقائيًا في المرة القادمة التي يفوتك فيها تحدي اليوم.',
+    freeze: 'تجميد السلسلة', restore: 'استعادة السلسلة', frozen: 'تمت إضافة تجميد!', stock: 'لديك', intact: 'لا توجد سلسلة لاستعادتها',
+    freezeInfo: 'يُستخدم تجميد واحد تلقائيًا لحماية سلسلتك عن كل يوم يفوتك فيه التحدي.',
     restoreInfo: 'فاتك تحدي الأمس؟ يمكنك استعادة سلسلتك اليوم فقط.',
-    freezeRule: 'يمكنك الاحتفاظ بتجميد واحد فقط. يبقى عدد أيام السلسلة كما هو في يوم التجميد.',
+    freezeRule: 'يمكنك جمع أي عدد من التجميدات. تحافظ الأيام المجمّدة على سلسلتك دون زيادة عدد أيامها.',
     restoreRule: 'لا يُحتسب يوم أمس. يُحتسب اليوم كالمعتاد عند إكمال تحدي اليوم.',
     lost: 'السلسلة السابقة', freezeAction: 'شراء التجميد', restoreAction: 'استعادة الآن', restored: 'تمت استعادة السلسلة!',
     all: 'الكل', frames: 'إطارات', names: 'تأثيرات الاسم', titles: 'ألقاب', themes: 'سمات', pets: 'حيوانات أليفة',
@@ -99,10 +99,10 @@ const shopCopy = {
     shop: 'Boutique Spark', games: 'Jeux', coins: 'Pièces Spark', inventory: 'Ma collection', store: 'Boutique',
     hero: 'Collection cosmique', subtitle: 'Joue aux mini-jeux pour gagner des pièces Spark.',
     demo: 'Tu peux essayer les accessoires en aperçu. Pour le moment, ton profil reste inchangé.',
-    freeze: 'Gel de série', restore: 'Récupération de série', frozen: 'Gel en réserve', intact: 'Aucune série perdue',
-    freezeInfo: 'Protège automatiquement ta série la prochaine fois que tu rates un défi du jour.',
+    freeze: 'Gel de série', restore: 'Récupération de série', frozen: 'Gel ajouté !', stock: 'En réserve', intact: 'Aucune série perdue',
+    freezeInfo: 'Chaque jour où tu rates le défi, un gel est utilisé automatiquement pour protéger ta série.',
     restoreInfo: 'Tu as raté le défi hier ? Tu peux récupérer ta série aujourd’hui seulement.',
-    freezeRule: 'Tu peux garder un seul gel en réserve. Le jour gelé ne change pas ton compteur.',
+    freezeRule: 'Tu peux garder autant de gels que tu veux. Les jours gelés ne font pas monter ton compteur.',
     restoreRule: 'Hier ne compte pas dans ta série. Le défi d’aujourd’hui compte comme d’habitude si tu le termines.',
     lost: 'Série précédente', freezeAction: 'Acheter le gel', restoreAction: 'Récupérer', restored: 'Série récupérée !',
     all: 'Tout', frames: 'Cadres', names: 'Effets de nom', titles: 'Titres', themes: 'Thèmes', pets: 'Compagnons',
@@ -123,10 +123,10 @@ const shopCopy = {
     shop: 'Крамниця «Іскра»', games: 'Ігри', coins: 'Монети «Іскра»', inventory: 'Моя колекція', store: 'Крамниця',
     hero: 'Космічна колекція', subtitle: 'Грай у мініігри й заробляй монети «Іскра».',
     demo: 'Прикраси поки що можна лише приміряти. Твій профіль залишиться без змін.',
-    freeze: 'Замороження серії', restore: 'Відновлення серії', frozen: 'Замороження готове', intact: 'Немає втраченої серії',
-    freezeInfo: 'Якщо пропустиш завдання дня, замороження автоматично збереже серію.',
+    freeze: 'Замороження серії', restore: 'Відновлення серії', frozen: 'Замороження додано!', stock: 'У запасі', intact: 'Немає втраченої серії',
+    freezeInfo: 'За кожен пропущений день автоматично витрачається одне замороження, щоб зберегти серію.',
     restoreInfo: 'Вчора не вдалося виконати завдання? Відновити серію можна лише сьогодні.',
-    freezeRule: 'Можна мати лише одне замороження про запас. У день замороження лічильник не змінюється.',
+    freezeRule: 'Можна накопичити скільки завгодно заморожень. Заморожені дні не збільшують серію.',
     restoreRule: 'Пропущений день не зараховується. Виконай сьогоднішнє завдання, і цей день зарахується.',
     lost: 'Попередня серія', freezeAction: 'Купити замороження', restoreAction: 'Відновити', restored: 'Серію відновлено!',
     all: 'Усі', frames: 'Рамки', names: 'Ефекти імені', titles: 'Звання', themes: 'Теми', pets: 'Улюбленці',
@@ -306,39 +306,45 @@ const SparkShop = (() => {
       <path fill="#fffad9" d="M83 3q1 10 9 11-8 1-9 10-1-9-10-10 9-1 10-11ZM17 67q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z"/>
     </svg>`;
   }
-  function streakOffers() {
-    const {freezes,restorable}=DailyStreak.status();
+  function freezeStock(freezes) {
+    return `<span class="ss-stock" aria-live="polite" aria-atomic="true">
+      ${word('stock')} <bdi data-ss-freezes>${freezes.toLocaleString(activeLanguage)}</bdi>
+    </span>`;
+  }
+  function streakOffers({freezes,restorable}) {
     return ['freeze','restore'].map(id=>{
-      const blocked=id==='freeze'?freezes:!restorable;
-      const label=blocked?(id==='freeze'?'✓ '+word('frozen'):word('intact')):word(id+'Action');
+      const blocked=id==='restore'&&!restorable;
+      const label=blocked?word('intact'):word(id+'Action');
       const price=coins(DailyStreak.prices[id]);
       return `<article class="ss-offer" data-art="${id}">
         <div class="ss-stage">${streakToken(id)}</div>
         <div class="ss-offer-details">
-          <h2>${word(id)}</h2><p>${word(id+'Info')}</p>
+          <div class="ss-offer-heading"><h2>${word(id)}</h2>${id==='freeze'?freezeStock(freezes):''}</div>
+          <p>${word(id+'Info')}</p>
           ${blocked?`<span class="ss-held">${label} ${price}</span>`:
             `<button type="button" data-shop="streak" data-id="${id}">${label} ${price}</button>`}
         </div>
       </article>`;
     }).join('');
   }
-  function streakOfferKey() {
-    const {freezes,restorable}=DailyStreak.status();
-    return freezes+'/'+restorable;
-  }
   function refreshStreak() {
     const section=root.querySelector('.ss-protection');
     if(!section)return;
-    const key=streakOfferKey();
-    if(section.dataset.status===key)return;
-    section.dataset.status=key;
-    section.innerHTML=streakOffers();
+    const status=DailyStreak.status();
+    if(section.dataset.restorable!==String(status.restorable)){
+      section.dataset.restorable=status.restorable;
+      section.innerHTML=streakOffers(status);
+    }
+    // Update both the card and an open dialog without replacing the buy button.
+    const amount=status.freezes.toLocaleString(activeLanguage);
+    root.querySelectorAll('[data-ss-freezes]').forEach(el=>{
+      if(el.textContent!==amount)el.textContent=amount;
+    });
     const confirm=root.querySelector('[data-shop="streak-confirm"]');
     if(confirm && !confirm.disabled && !canBuyStreak(confirm.dataset.id))root.querySelector('.ss-modal').close();
   }
   function canBuyStreak(id) {
-    const {freezes,restorable}=DailyStreak.status();
-    return id==='freeze'?!freezes:id==='restore'&&restorable>0;
+    return id==='freeze' || (id==='restore'&&DailyStreak.status().restorable>0);
   }
   function reviewStreak(id) {
     if(!canBuyStreak(id)){refreshStreak();return;}
@@ -349,7 +355,7 @@ const SparkShop = (() => {
       <div class="ss-description">
         <h2 id="ss-title">${word(id)}</h2>
         <p>${word(id+'Info')} ${word(id+'Rule')}</p>
-        ${id==='restore'?`<strong>${word('lost')} · 🔥 <bdi>${DailyStreak.status().restorable}</bdi></strong>`:''}
+        ${id==='restore'?`<strong>${word('lost')} · 🔥 <bdi>${DailyStreak.status().restorable}</bdi></strong>`:freezeStock(DailyStreak.status().freezes)}
         <p class="ss-price">${after<0?word('need').replace('{n}',-after):word('after')}${coins(after<0?price:after)}</p>
         <div class="ss-actions">
           <button data-shop="close">${word('cancel')}</button>
@@ -372,6 +378,7 @@ const SparkShop = (() => {
     <div class="ss-grid">${list.map(card).join('')}</div>`;
   }
   function render(){
+    const streak=typeof DailyStreak==='undefined'?null:DailyStreak.status();
     root.innerHTML=`<section data-no-translate class="ss-shop">
       <div class="ss-top"><button data-shop="back"><i class="ss-arrow"></i> ${word('games')}</button>
         <button data-shop="info" aria-label="${word('earn')}">${balance()}<span aria-hidden="true">ⓘ</span></button></div>
@@ -379,7 +386,7 @@ const SparkShop = (() => {
         <div><span>✦ ${word('hero')}</span><h1 tabindex="-1">${word('shop')}</h1><p>${word('subtitle')}</p></div>
         ${SparkArt.chest()}
       </div>
-      ${typeof DailyStreak==='undefined'?'':`<div class="ss-protection" data-status="${streakOfferKey()}">${streakOffers()}</div>`}
+      ${streak?`<div class="ss-protection" data-restorable="${streak.restorable}">${streakOffers(streak)}</div>`:''}
       <p class="ss-demo">${word('demo')}</p>
       <div class="ss-contents">${contents()}</div>
       <div class="ss-info">

@@ -74,7 +74,15 @@
 }
 .ss-token {width:82%;filter:drop-shadow(0 4px 3px #1d17474d)}
 .ss-modal .ss-token {width:min(132px,25vh);margin:6px auto}
-.ss-offer-details {display:flex;flex-direction:column;align-self:stretch;align-items:start;gap:6px;overflow-wrap:anywhere}
+.ss-offer-details {display:flex;flex-direction:column;align-self:stretch;align-items:start;min-width:0;gap:6px;overflow-wrap:anywhere}
+.ss-offer-heading {display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;max-width:100%}
+.ss-stock {
+  display:inline-flex;align-items:center;gap:7px;justify-self:center;max-width:100%;
+  padding:3px 9px;border:1px solid #96cce8;border-radius:18px;
+  background:#e0f5ff;color:#174c74;font:600 .82rem/1.25 Rubik,sans-serif;
+}
+.ss-stock bdi {font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-appearance=dark] .ss-stock {background:#183952;border-color:#4689ae;color:#c4f3ff}
 .ss-offer-details h2 {font:700 1.2rem/1.2 Fredoka,Rubik,sans-serif}
 .ss-offer-details p {line-height:1.4;color:var(--reading-muted);font-size:.93rem;margin-bottom:6px}
 .ss-offer button,.ss-held {

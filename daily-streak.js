@@ -51,31 +51,38 @@ const DailyStreak = (() => {
     const list = v => Array.isArray(v) ? v.filter(validDay) : [];
     return [...new Set(list(a).concat(list(b)))].sort((x,y)=>x-y);
   }
+  // One date per purchase day, even for a large stack. Older saves only
+  // contain freezeDays, so a listed date without a quantity grants one.
+  const quantity = (data,day) => positive(data?.freezeCounts?.[day]) || 1;
   // A freeze is eligible only from the date it was bought. Replaying its use
   // here lets midnight, sign-in, and concurrent tabs agree without a nightly job.
   function evaluate(data,today,archive) {
     const spans = data?.ranges || [];
     const grants = data?.freezeDays || [];
     const restores = new Set(data?.restoredDays);
-    let count = 0, best = positive(data?.best), used = 0, restorable = 0, protection = '';
+    let count = 0, best = positive(data?.best), restorable = 0, protection = '';
+    let grantIndex = 0, freezes = 0;
+    function collectThrough(day) {
+      while (grants[grantIndex] <= day) freezes += quantity(data,grants[grantIndex++]);
+    }
     let last = null;
     function bridge(next) {
-      const missed = last + 1;
-      if (last === null || missed >= next) return;
-      const restored = restores.has(missed);
-      const frozen = !restored && grants[used] <= missed;
-      if (frozen) used++;
-      if (missed + 1 === next) {
-        if (missed === today - 1) {
-          if (restored || frozen) protection = restored ? 'restore' : 'freeze';
-          else restorable = count;
+      if (last === null) return;
+      for (let missed = last + 1; missed < next; missed++) {
+        collectThrough(missed);
+        const restored = restores.has(missed);
+        if (!restored && !freezes) {
+          // A restore still applies only to a single missed challenge.
+          if (last === today - 2 && missed === today - 1) restorable = count;
+          // All grants through this first unprotected day are exhausted.
+          // Later purchases belong to the next streak and must survive pruning.
+          if (archive && next <= today - 7) archive(missed + 1);
+          count = 0;
+          return;
         }
-        if (restored || frozen) return;
+        if (!restored) freezes--;
+        if (missed === today - 1) protection = restored ? 'restore' : 'freeze';
       }
-      // Retain recent gaps for offline merges. A lost run older than a
-      // week only needs its record, not a log of previous activity.
-      if (archive && next <= today - 7) archive(missed + 1);
-      count = 0;
     }
     for (const span of spans) {
       bridge(span.start);
@@ -84,9 +91,10 @@ const DailyStreak = (() => {
       last = span.end;
     }
     bridge(today);
+    collectThrough(Infinity);
     const done = last !== null && last >= today;
     return {date:data?.lastDay || undefined, done, canContinue:!done && count > 0, count,
-      best, freezes:grants.length > used ? 1 : 0, restorable, protected:!!protection, protection};
+      best, freezes, restorable, protected:!!protection, protection};
   }
   function merge(a,b) {
     const since = Math.max(positive(a?.since),positive(b?.since));
@@ -98,12 +106,22 @@ const DailyStreak = (() => {
     const best = Math.max(positive(a?.best),positive(b?.best));
     if (!last && !freezeDays.length && !best) return null;
     const merged = {lastDay:last ? key(last) : null, count:0, best, ranges:spans, freezeDays, restoredDays};
+    // Purchases increment the transaction's latest total. Replaying a cached
+    // snapshot therefore takes the larger quantity, never the sum of copies.
+    for (const day of freezeDays) {
+      const n = Math.max(quantity(a,day),quantity(b,day));
+      if (n > 1) (merged.freezeCounts ??= {})[day] = n;
+    }
     let cutoff = since;
     const result = evaluate(merged,last || 0, day=>{cutoff=day;});
     if (cutoff) merged.since = cutoff;
     if (cutoff > since) {
       merged.ranges = spans.filter(s=>s.start>=cutoff);
       merged.freezeDays = freezeDays.filter(d=>d>=cutoff);
+      if (merged.freezeCounts) {
+        for (const day of Object.keys(merged.freezeCounts)) if (+day < cutoff) delete merged.freezeCounts[day];
+        if (!Object.keys(merged.freezeCounts).length) delete merged.freezeCounts;
+      }
       merged.restoredDays = restoredDays.filter(d=>d>=cutoff);
     }
     merged.best = result.best;
@@ -112,6 +130,7 @@ const DailyStreak = (() => {
     if (a && a.since === merged.since && a.lastDay === merged.lastDay && a.count === merged.count && a.best === merged.best &&
         a.ranges?.length === spans.length && spans.every((s,i)=>s.start===a.ranges[i].start && s.end===a.ranges[i].end) &&
         JSON.stringify(a.freezeDays) === JSON.stringify(freezeDays) &&
+        JSON.stringify(a.freezeCounts) === JSON.stringify(merged.freezeCounts) &&
         JSON.stringify(a.restoredDays) === JSON.stringify(restoredDays)) return a;
     return merged;
   }
@@ -132,8 +151,13 @@ const DailyStreak = (() => {
           !Number.isSafeInteger(wallet?.balance) || wallet.balance < cost) return;
       const latest = reconcile(cloud,local);
       const info = evaluate(latest,today);
-      if (id === 'freeze' ? info.freezes : !info.restorable) return;
+      if (id === 'restore' && !info.restorable) return;
       const grant = id === 'freeze' ? {freezeDays:[today]} : {restoredDays:[today-1]};
+      if (id === 'freeze' && latest?.freezeDays.includes(today)) {
+        const n = quantity(latest,today) + 1;
+        if (!Number.isSafeInteger(n)) return;
+        grant.freezeCounts = {[today]:n};
+      }
       return {wallet:{...wallet,balance:wallet.balance-cost},run:merge(latest,grant)};
     });
     if (!result || owner !== persist) return;
