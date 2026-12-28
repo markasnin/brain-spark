@@ -18,25 +18,129 @@ const DailyStreak = (() => {
   }
 
   const iso = date => key(dayNumber(date));
-  const between = (a, b) => (Date.parse(a) - Date.parse(b)) / 86400000;
+  const prices = Object.freeze({freeze:8, restore:12});
+  const ordinal = value => Date.parse(value) / 86400000;
+  const positive = n => Number.isSafeInteger(n) && n > 0 ? n : 0;
+  const validDay = n => Number.isInteger(n) && n > 0 && n < 2932897;
   let run = null;
-  function valid(value) {
-    return Number.isSafeInteger(value?.count) && value.count > 0 &&
-      /^\d{4}-\d\d-\d\d$/.test(value.lastDay) && Number.isFinite(Date.parse(value.lastDay));
+  function bestOf(profile) {
+    const stats = profile?.st;
+    return Math.max(positive(stats?.bestStreak), positive(stats?.dailyRun?.best),
+      positive(stats?.dailyRun?.count), stats?.dailyDone && stats.dailyDate ? 1 : 0);
   }
-  // A run is an inclusive interval. Joining adjacent/overlapping intervals
-  // lets two devices finish the same day without counting it twice.
-  function merge(a, b) {
-    if (!valid(a)) return valid(b) ? b : null;
-    if (!valid(b)) return a;
-    const [later, earlier] = a.lastDay >= b.lastDay ? [a,b] : [b,a];
-    const gap = between(later.lastDay, earlier.lastDay);
-    if (gap > later.count || gap + earlier.count <= later.count) return later;
-    return {lastDay:later.lastDay, count:gap + earlier.count};
+
+  // Calendar ranges contain only completed challenges. A protected gap
+  // connects ranges without contributing a day, points or another reward.
+  function ranges(data) {
+    if (Array.isArray(data?.ranges)) return data.ranges.filter(r =>
+      validDay(r?.start) && validDay(r.end) && r.start <= r.end);
+    const end = typeof data?.lastDay === 'string' ? ordinal(data.lastDay) : NaN;
+    const start = end - positive(data?.count) + 1;
+    return validDay(start) && validDay(end) && start <= end ? [{start,end}] : [];
+  }
+  function union(a,b) {
+    const result = [];
+    for (const {start,end} of ranges(a).concat(ranges(b)).sort((x,y)=>x.start-y.start)) {
+      const prev = result.at(-1);
+      if (prev && start <= prev.end + 1) prev.end = Math.max(prev.end,end);
+      else result.push({start,end});
+    }
+    return result;
+  }
+  function dates(a,b) {
+    const list = v => Array.isArray(v) ? v.filter(validDay) : [];
+    return [...new Set(list(a).concat(list(b)))].sort((x,y)=>x-y);
+  }
+  // A freeze is eligible only from the date it was bought. Replaying its use
+  // here lets midnight, sign-in, and concurrent tabs agree without a nightly job.
+  function evaluate(data,today,archive) {
+    const spans = data?.ranges || [];
+    const grants = data?.freezeDays || [];
+    const restores = new Set(data?.restoredDays);
+    let count = 0, best = positive(data?.best), used = 0, restorable = 0, protection = '';
+    let last = null;
+    function bridge(next) {
+      const missed = last + 1;
+      if (last === null || missed >= next) return;
+      const restored = restores.has(missed);
+      const frozen = !restored && grants[used] <= missed;
+      if (frozen) used++;
+      if (missed + 1 === next) {
+        if (missed === today - 1) {
+          if (restored || frozen) protection = restored ? 'restore' : 'freeze';
+          else restorable = count;
+        }
+        if (restored || frozen) return;
+      }
+      // Retain recent gaps for offline merges. A lost run older than a
+      // week only needs its record, not a log of previous activity.
+      if (archive && next <= today - 7) archive(missed + 1);
+      count = 0;
+    }
+    for (const span of spans) {
+      bridge(span.start);
+      count += span.end - span.start + 1;
+      best = Math.max(best,count);
+      last = span.end;
+    }
+    bridge(today);
+    const done = last !== null && last >= today;
+    return {date:data?.lastDay || undefined, done, canContinue:!done && count > 0, count,
+      best, freezes:grants.length > used ? 1 : 0, restorable, protected:!!protection, protection};
+  }
+  function merge(a,b) {
+    const since = Math.max(positive(a?.since),positive(b?.since));
+    const spans = union(a,b).filter(s=>s.end >= since);
+    if (spans.length) spans[0].start = Math.max(spans[0].start,since);
+    const last = spans.at(-1)?.end;
+    const freezeDays = dates(a?.freezeDays,b?.freezeDays).filter(d=>d>=since);
+    const restoredDays = dates(a?.restoredDays,b?.restoredDays).filter(d=>d>=since);
+    const best = Math.max(positive(a?.best),positive(b?.best));
+    if (!last && !freezeDays.length && !best) return null;
+    const merged = {lastDay:last ? key(last) : null, count:0, best, ranges:spans, freezeDays, restoredDays};
+    let cutoff = since;
+    const result = evaluate(merged,last || 0, day=>{cutoff=day;});
+    if (cutoff) merged.since = cutoff;
+    if (cutoff > since) {
+      merged.ranges = spans.filter(s=>s.start>=cutoff);
+      merged.freezeDays = freezeDays.filter(d=>d>=cutoff);
+      merged.restoredDays = restoredDays.filter(d=>d>=cutoff);
+    }
+    merged.best = result.best;
+    merged.count = result.count;
+    // Firestore can return object keys in a different order.
+    if (a && a.since === merged.since && a.lastDay === merged.lastDay && a.count === merged.count && a.best === merged.best &&
+        a.ranges?.length === spans.length && spans.every((s,i)=>s.start===a.ranges[i].start && s.end===a.ranges[i].end) &&
+        JSON.stringify(a.freezeDays) === JSON.stringify(freezeDays) &&
+        JSON.stringify(a.restoredDays) === JSON.stringify(restoredDays)) return a;
+    return merged;
   }
   function status(now = new Date()) {
-    const gap = run ? between(iso(now), run.lastDay) : Infinity;
-    return {date:run?.lastDay, done:gap <= 0, canContinue:gap === 1, count:gap <= 1 ? run.count : 0};
+    return evaluate(run,dayNumber(now));
+  }
+  // Protection purchases are authoritative in the transaction snapshot.
+  // Only completion dates and the known record can come from an offline tab.
+  function reconcile(cloud,local) {
+    return merge(cloud,{ranges:ranges(local),best:local?.best});
+  }
+  async function purchase(id,commit) {
+    const cost = prices[id];
+    if (!cacheKey || !Number.isInteger(cost) || typeof commit !== 'function') return;
+    const owner = persist, local = run, today = dayNumber(new Date());
+    const result = await commit((wallet,cloud) => {
+      if (owner !== persist || today !== dayNumber(new Date()) ||
+          !Number.isSafeInteger(wallet?.balance) || wallet.balance < cost) return;
+      const latest = reconcile(cloud,local);
+      const info = evaluate(latest,today);
+      if (id === 'freeze' ? info.freezes : !info.restorable) return;
+      const grant = id === 'freeze' ? {freezeDays:[today]} : {restoredDays:[today-1]};
+      return {wallet:{...wallet,balance:wallet.balance-cost},run:merge(latest,grant)};
+    });
+    if (!result || owner !== persist) return;
+    run = merge(result.run,run);
+    cache();
+    refresh();
+    return result.wallet;
   }
   function readLocal() {
     if (!cacheKey) return;
@@ -59,7 +163,7 @@ const DailyStreak = (() => {
         run = merged;
         cache();
         refresh();
-        if (qs.dailyResult?.date === run.lastDay) {
+        if (typeof qs !== 'undefined' && qs.dailyResult?.date === run.lastDay) {
           qs.dailyResult.count = run.count;
           question(true);
         }
@@ -79,16 +183,16 @@ const DailyStreak = (() => {
     clear();
     cacheKey = 'brainspark.daily.v1.' + uid;
     persist = write;
-    run = merge(saved.dailyRun, null);
-    const cloud = run;
+    const cloud = saved.dailyRun;
+    run = merge(cloud,null);
     // Old accounts have at most one known completion.
     if (!run && saved.dailyDone && saved.dailyDate) {
       const legacy = new Date(saved.dailyDate);
-      if (Number.isFinite(legacy.getTime())) run = {lastDay:iso(legacy),count:1};
+      if (Number.isFinite(legacy.getTime())) run = merge({lastDay:iso(legacy),count:1},null);
     }
     readLocal();
     cache();
-    if (run !== cloud) sync();
+    if (run && run !== cloud) sync();
   }
   function record(now = new Date()) {
     readLocal();
@@ -110,9 +214,12 @@ const DailyStreak = (() => {
   function home() {
     const banner = document.getElementById('dailyBanner');
     const now = new Date();
-    const {done, count, canContinue} = status(now);
+    const info = status(now);
+    const {done, count, canContinue} = info;
     const {title, prompt, complete, tip, reminder} = words();
     banner.classList.toggle('done', done);
+    banner.classList.toggle('keep-streak', canContinue);
+    window.renderStreakStats?.(info);
     banner.querySelector('.daily-title').textContent = title;
     banner.querySelector('.daily-icon').textContent = done ? '✅' : '🏆';
     const description = document.getElementById('dailyDesc');
@@ -122,6 +229,9 @@ const DailyStreak = (() => {
     banner.title = canContinue ? prompt + '. ' + tip : tip;
     badge(banner.querySelector('.day-badge'), count, celebrateOnHome === key(dayNumber(now)));
     celebrateOnHome = null;
+    scheduleMidnight(now);
+  }
+  function scheduleMidnight(now) {
     clearTimeout(timer);
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     timer = setTimeout(refresh, midnight - now + 50);
@@ -144,7 +254,12 @@ const DailyStreak = (() => {
     result.querySelector('.day-bonus').hidden = !qs.dailyResult.bonus;
   }
   function refresh() {
-    if (document.getElementById('home')?.classList.contains('on')) home();
+    if (document.getElementById?.('home')?.classList.contains('on')) home();
+    else if (cacheKey && document.getElementById) {
+      scheduleMidnight(new Date());
+      if (document.getElementById('minigameScreen')?.classList.contains('on') && typeof SparkShop !== 'undefined')
+        SparkShop.refreshStreak();
+    }
   }
   window.addEventListener('storage', event => {
     if (cacheKey && event.key === cacheKey) { readLocal(); refresh(); }
@@ -157,5 +272,5 @@ const DailyStreak = (() => {
     if (document.getElementById('q-scr')?.classList.contains('on') && qs.isDaily)
       question(Boolean(qs.dailyResult));
   });
-  return {merge, clear, restore, record, status, home, question, words};
+  return {merge, reconcile, clear, restore, record, status, home, question, words, bestOf, prices, purchase};
 })();

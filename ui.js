@@ -92,6 +92,79 @@ function sortLeaderboard(results) {
   });
 }
 
+// Daily participation has its own record, separate from the correct-answer combo.
+const streakRecordCopy = {
+  he: ['שיא הרצף', 'יום', 'ימים'],
+  en: ['Best streak', 'day', 'days'],
+  fr: ['Meilleure série', 'jour', 'jours'],
+  ar: ['أطول سلسلة', 'يوم', 'يومًا', 'أيام'],
+  ru: ['Лучшая серия', 'день', 'дней', 'дня'],
+  uk: ['Найдовша серія', 'день', 'днів', 'дні']
+};
+
+function showStreakRecord(card, best) {
+  const lang = document.documentElement.lang || 'he';
+  const [label, singular, plural, few] = streakRecordCopy[lang] || streakRecordCopy.en;
+  const count = Number.isSafeInteger(best) && best >= 0 ? best : 0;
+  const form = new Intl.PluralRules(lang).select(count);
+  const unit = form === 'one' ? singular : form === 'few' && few ? few : plural;
+  let record = card.querySelector('.streak-record');
+  if (!record) {
+    record = document.createElement('div');
+    record.className = 'streak-record';
+    record.setAttribute('data-no-translate','');
+    record.innerHTML = `<svg aria-hidden="true" width="24" height="26" viewBox="0 0 24 26">
+      <path fill="#dd573d" d="m6 14-3 11 4-2 3 3 2-10 2 10 3-3 4 2-3-11Z"/>
+      <circle cx="12" cy="10" r="9.2" fill="#ffdc75" stroke="#b97417" stroke-width="1.3"/>
+      <circle cx="12" cy="10" r="7" fill="#f5a324"/>
+      <path fill="#fff8cc" d="m12 4.5 1.7 3.6 4 .55-2.9 2.8.7 4L12 13.6l-3.5 1.85.7-4-2.9-2.8 4-.55Z"/>
+    </svg><span></span><strong><bdi></bdi> <small></small></strong>`;
+    card.append(record);
+  }
+  record.dataset.days = String(count);
+  record.querySelector('span').textContent = label;
+  record.querySelector('bdi').textContent = count;
+  record.querySelector('small').textContent = unit;
+}
+
+window.renderStreakStats = ({best,restorable,protection}) => {
+  const card = document.querySelector('#hcr .pcard');
+  showStreakRecord(card,best);
+  let hint = card.querySelector('.streak-recovery');
+  if (!restorable && !protection) { hint?.remove(); return; }
+  const lang = document.documentElement.lang;
+  const copy = {
+    he:['שחזור הרצף בחנות','ההקפאה שמרה על הרצף','הרצף שוחזר'],
+    en:['Restore in the shop','Freeze used · Streak saved','Streak restored'],
+    ar:['استعد السلسلة من المتجر','حافظ التجميد على سلسلتك','تمت استعادة السلسلة'],
+    ru:['Вернуть серию в магазине','Заморозка спасла серию','Серия восстановлена'],
+    uk:['Відновити серію в крамниці','Замороження зберегло серію','Серію відновлено'],
+    fr:['Rétablir dans la boutique','Série protégée par le gel','Série rétablie']
+  }[lang] || ['Restore in the shop','Freeze used · Streak saved','Streak restored'];
+  const tag = restorable ? 'button' : 'div';
+  if (hint?.localName !== tag) {
+    hint?.remove();
+    hint = document.createElement(tag);
+    hint.className = 'streak-recovery';
+    hint.setAttribute('data-no-translate','');
+    if (restorable) {
+      hint.type = 'button';
+      hint.onclick = () => {
+        window.openMinigames();
+        SparkShop.open();
+        document.querySelector('.ss-offer[data-art="restore"]')?.scrollIntoView({block:'center'});
+      };
+    }
+    card.append(hint);
+  }
+  hint.textContent = restorable ? '🔥 '+restorable+' · '+copy[0] :
+    protection === 'freeze' ? '❄️ '+copy[1] : '✓ '+copy[2];
+};
+document.addEventListener('brainspark-language-change', () => {
+  const record = document.querySelector('#fprofileContent .streak-record');
+  if (record) showStreakRecord(record.parentElement, Number(record.dataset.days));
+});
+
 // ══ HOME ══
 function updateHome() {
   const lv = LEVELS[Math.min(st.level, LEVELS.length-1)];
@@ -137,7 +210,14 @@ function updateHome() {
   if (st.streak >= 3) {
     document.getElementById('streakBadge').style.display = 'inline-flex';
     if (special?.streakDisplay) document.getElementById('streakBadge').innerHTML = special.streakDisplay(st.streak);
-    else document.getElementById('streakBadge').innerHTML = `🔥 <span id="streakCount">${st.streak}</span> ברצף!`;
+    else {
+      const combo = {he:'נכונות ברצף',en:'correct in a row',fr:'bonnes réponses de suite',ru:'верно подряд',uk:'правильно поспіль',ar:'إجابات صحيحة متتالية'};
+      const badge = document.getElementById('streakBadge');
+      badge.setAttribute('data-no-translate','');
+      badge.innerHTML = '<span aria-hidden="true">✓</span> <bdi id="streakCount"></bdi> ';
+      badge.querySelector('bdi').textContent = st.streak;
+      badge.append(combo[document.documentElement.lang] || combo.en);
+    }
   } else document.getElementById('streakBadge').style.display = 'none';
 
   const streakBadge = document.getElementById('streakBadge');
@@ -336,7 +416,7 @@ async function renderFriendsList() {
       const lv  = LEVELS[Math.min(d.st?.level||0, LEVELS.length-1)];
       const card= document.createElement('div');
       card.className = 'friend-card';
-      card.innerHTML = `<div class="friend-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="flex:1"><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">כיתה ${d.grade||'?'} • רמה ${(d.st?.level||0)+1} • ${d.st?.totalSolved||0} תרגילים</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:900;color:var(--a3)">${(d.st?.score||0).toLocaleString()} ⭐</div><button data-remove-friend style="padding:5px 10px;background:rgba(255,71,87,.15);border:1px solid var(--a1);color:var(--a1);border-radius:8px;cursor:pointer;font-size:.75rem;font-family:'Rubik',sans-serif;white-space:nowrap;">הסר</button></div>`;
+      card.innerHTML = `<div class="friend-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="flex:1"><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">כיתה ${profileText(d.grade||'?')} • רמה ${(Number(d.st?.level)||0)+1} • ${Number(d.st?.totalSolved)||0} תרגילים</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:900;color:var(--a3)">${(Number(d.st?.score)||0).toLocaleString()} ⭐</div><button data-remove-friend style="padding:5px 10px;background:rgba(255,71,87,.15);border:1px solid var(--a1);color:var(--a1);border-radius:8px;cursor:pointer;font-size:.75rem;font-family:'Rubik',sans-serif;white-space:nowrap;">הסר</button></div>`;
       card.querySelector("[data-remove-friend]").onclick = event => { event.stopPropagation(); fbRemoveFriend(uid,d.displayName); };
       card.onclick = () => openFriendProfile(d, uid);
       el.appendChild(card);
@@ -346,7 +426,8 @@ async function renderFriendsList() {
 
 function openFriendProfile(d, uid) {
   const lv = LEVELS[Math.min(d.st?.level||0, LEVELS.length-1)];
-  document.getElementById('fprofileContent').innerHTML = `<div class="profile-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:var(--a2);margin-bottom:4px">${profileText(d.displayName)}</div><div style="color:var(--txt2);font-size:.9rem;margin-bottom:20px">@${d.username||''} • כיתה ${d.grade||'?'} • ${lv.e} ${lv.n}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%"><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a2)">${(d.st?.score||0).toLocaleString()}</div><div class="profile-stat-lbl">נקודות</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a4)">${(d.st?.level||0)+1}</div><div class="profile-stat-lbl">רמה</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a3)">${d.st?.totalSolved||0}</div><div class="profile-stat-lbl">תרגילים</div></div></div>`;
+  document.getElementById('fprofileContent').innerHTML = `<div class="profile-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:var(--a2);margin-bottom:4px">${profileText(d.displayName)}</div><div style="color:var(--txt2);font-size:.9rem;margin-bottom:20px">@${profileText(d.username)} • כיתה ${profileText(d.grade||'?')} • ${lv.e} ${lv.n}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%"><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a2)">${(Number(d.st?.score)||0).toLocaleString()}</div><div class="profile-stat-lbl">נקודות</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a4)">${(Number(d.st?.level)||0)+1}</div><div class="profile-stat-lbl">רמה</div></div><div class="profile-stat"><div class="profile-stat-val" style="color:var(--a3)">${Number(d.st?.totalSolved)||0}</div><div class="profile-stat-lbl">תרגילים</div></div></div>`;
+  showStreakRecord(document.getElementById('fprofileContent'), DailyStreak.bestOf(d));
   show('fprofile-scr');
 }
 

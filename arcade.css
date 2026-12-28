@@ -254,16 +254,77 @@
 /* Daily challenge and its earned-day badge */
 #dailyBanner .daily-copy {min-width:0;overflow-wrap:anywhere}
 #dailyBanner .daily-description {line-height:1.35}
-#home #dailyBanner .streak-reminder {
-  display:flex;align-items:center;gap:7px;width:fit-content;max-width:100%;
-  font-weight:700;color:#84370f;text-wrap:balance;
+/* The reminder becomes the main action only while yesterday's run is active. */
+#home #dailyBanner.keep-streak {
+  --run-accent:#8a340d;--run-detail:#794a24;
+  background:linear-gradient(112deg,#ffedbd,#fff5df 50%,#ffe4cd);
+  border-color:#d99a50;
 }
-[data-appearance=dark] #home #dailyBanner .streak-reminder {color:#ffda8f}
+html[data-appearance=dark] #home #dailyBanner.keep-streak {
+  --run-accent:#ffdd94;--run-detail:#f6ddca;
+  background:linear-gradient(112deg,#553a39,#433343 50%,#573438);
+  border-color:#b47552;
+}
+#home #dailyBanner.keep-streak .daily-title {
+  font:600 .86rem/1.35 Rubik,sans-serif;color:var(--run-detail);
+}
+#home #dailyBanner.keep-streak .streak-reminder {
+  display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;
+  font:700 clamp(1.05rem,1.7vw,1.3rem)/1.22 Fredoka,Rubik,sans-serif;
+  color:var(--run-accent);text-wrap:balance;
+}
 .streak-reminder::after {
-  content:"";flex:none;width:7px;height:7px;
-  border-block-start:2px solid;border-inline-end:2px solid;transform:rotate(45deg);
+  content:"";flex:none;width:.42em;height:.42em;margin-inline-end:.2em;
+  border-block-start:.14em solid;border-inline-end:.14em solid;transform:rotate(45deg);
 }
 [dir=rtl] .streak-reminder::after {transform:rotate(-45deg)}
+@media(prefers-reduced-motion:no-preference) {
+  #dailyBanner.keep-streak .day-flame {animation:streak-flicker .95s ease-in-out 2}
+  @keyframes streak-flicker {
+    30% {transform:rotate(-5deg) scale(.95,1.1)}
+    65% {transform:rotate(4deg) scale(1.06,.96)}
+  }
+}
+/* A single compact row shared by the home and friend profile cards. */
+.streak-record {
+  grid-column:1/-1;display:flex;align-items:center;gap:8px;width:100%;
+  padding:7px 10px;margin-top:4px;border-radius:12px;
+  background:linear-gradient(110deg,#fff1cd,#fff5e7);color:#693d13;
+  font:600 .85rem/1.25 Rubik,sans-serif;text-align:start;
+}
+html[data-appearance=dark] .streak-record {
+  background:linear-gradient(110deg,#473831,#3c3437);color:#ffdfa1;
+}
+.streak-record svg {flex:none}
+.streak-record span {min-width:0;overflow-wrap:anywhere}
+.streak-record strong {display:flex;align-items:baseline;gap:4px;margin-inline-start:auto}
+.streak-record bdi {font:700 1.25rem/1 Fredoka,Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.streak-record small {font:600 .82rem/1.2 Rubik,sans-serif}
+#fprofileContent .streak-record {margin-top:12px;padding:10px 13px;font-size:.94rem}
+#fprofileContent .profile-stat {min-width:0;overflow-wrap:anywhere}
+html[data-appearance=light] #fprofileContent :is(.profile-stat-lbl,.profile-stat-val) {
+  color:var(--reading-ink)!important
+}
+html[data-appearance=light] #fprofileContent .profile-stat:first-child .profile-stat-val {color:#8c4d05!important}
+html[data-appearance=light] #fprofileContent .profile-stat:last-child .profile-stat-val {color:#196850!important}
+#home .pcard .streak-recovery {
+  grid-column:1/-1;text-align:center;color:var(--reading-ink);width:100%;
+  font:600 .85rem/1.35 Rubik,sans-serif;overflow-wrap:anywhere;padding:5px 0;
+}
+#home .pcard button.streak-recovery {
+  background:var(--example-fill);border:1px solid var(--reading-line);border-radius:12px;
+  min-height:44px;cursor:pointer;padding:7px 9px;text-decoration:underline;text-underline-offset:3px;
+}
+#friends-scr .lb-profile-link {overflow-wrap:anywhere;text-align:start}
+#home .pcard #streakBadge {white-space:normal;text-align:start;align-items:center}
+@media(min-width:900px) {
+  #home .pcard:not(:has(#specialScoreLbl)) #streakBadge {max-width:8rem;line-height:1.25}
+}
+@media(max-width:450px) {
+  #fprofileContent {padding:20px 14px;overflow-wrap:anywhere}
+  #fprofileContent .profile-stat {padding:11px 3px}
+  #fprofileContent .profile-stat-val {font-size:clamp(1rem,4.7vw,1.3rem)}
+}
 .day-badge {
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   gap:7px;flex:none;padding:8px 13px;border-radius:16px;
@@ -310,6 +371,11 @@ html[data-appearance=dark] .day-badge {
   #home .home-highlights :is(.daily-title,strong) {font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
   #home .home-highlights .daily-description {font-size:.85rem;line-height:1.45}
   #dailyBanner .day-badge {max-width:clamp(96px,31vw,138px);padding:6px 9px;border-radius:14px}
+  #home .home-highlights #dailyBanner.keep-streak {grid-template-columns:minmax(0,1fr) auto}
+  #home #dailyBanner.keep-streak .daily-icon {display:none}
+  #home #dailyBanner.keep-streak .streak-reminder {font-size:1.1rem;line-height:1.25}
+  #home #dailyBanner.keep-streak .day-total {gap:3px}
+  #home #dailyBanner.keep-streak .day-label {font-size:.74rem}
   #dailyBanner .day-total {display:grid;gap:2px;min-width:0}
   #dailyBanner .day-label {text-align:center;line-height:1.25;overflow-wrap:anywhere}
   #minigamesBtn bdi {padding:7px 10px;font-size:.85rem}

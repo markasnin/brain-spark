@@ -24,6 +24,12 @@ const batch=[{path:handle,data:{uid:c}},{path:pub,data:profile}].map(x=>({update
 await check(req(c,':commit','POST',{writes:batch}),200);
 await check(req(s,'/'+handle,'GET'),200);
 await check(req(s,'/'+pub,'GET'),200);
+const wallet={balance:8,owned:['orbit'],selected:{frames:'orbit'}};
+await check(write(c,user,{username:c,st:{dailyRun:{count:1,best:52}},sparkWallet:wallet}),200);
+await check(write(c,user,{username:c,sparkWallet:{...wallet,balance:-1}}),403);
+await check(write(c,pub,{...profile,st:{...profile.st,bestStreak:52}}),200);
+await check(write(c,pub,{...profile,st:{...profile.st,dailyRun:{count:1}}}),403);
+await check(write(c,pub,{...profile,st:{...profile.st,bestStreak:-1}}),403);
 await check(req(s,'/publicProfiles','GET'),403);
 await check(req(s,'/handles','GET'),403);
 await check(write(c,pub,{...profile,contactEmail:'private@example.invalid'}),403);

@@ -64,14 +64,25 @@ service cloud.firestore {
     }
     match /users/{userId} {
       function fields() {
-        return ['displayName','username','grade','createdAt','friends','st','cfg','termsAccepted','gender','contactEmail'];
+        return ['displayName','username','grade','createdAt','friends','st','cfg','termsAccepted','gender','contactEmail','sparkWallet'];
       }
       allow get: if own(userId);
+      function validWallet(d) {
+        return !('sparkWallet' in d) || (d.sparkWallet is map
+          && d.sparkWallet.keys().hasOnly(['balance','owned','selected'])
+          && d.sparkWallet.balance is int && d.sparkWallet.balance >= 0 && d.sparkWallet.balance <= 9007199254740991
+          && d.sparkWallet.owned is list && d.sparkWallet.owned.size() <= 10
+          && d.sparkWallet.owned.hasOnly(['comet','orbit','sunset','nova','captain','solar','luna','frost','explorer','aurora'])
+          && d.sparkWallet.selected is map
+          && d.sparkWallet.selected.keys().hasOnly(['frames','names','titles','themes','pets'])
+          && d.sparkWallet.selected.values().hasOnly(d.sparkWallet.owned));
+      }
       function validIdentity() {
         return request.resource.data.get('username','') != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73');
       }
-      allow create: if own(userId) && validIdentity() && request.resource.data.keys().hasOnly(fields());
+      allow create: if own(userId) && validIdentity() && validWallet(request.resource.data) && request.resource.data.keys().hasOnly(fields());
       allow update: if own(userId) && validIdentity()
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['sparkWallet']) || validWallet(request.resource.data))
         && (resource.data.get('username','') == '' || request.resource.data.username == resource.data.username)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields());
     }
@@ -96,7 +107,8 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/handles/$(d.username)).data.uid == id
           && d.displayName is string && d.displayName.size() <= 120
           && (validGrade(d.grade) || d.grade == '')
-          && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor'])
+          && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor','bestStreak'])
+          && d.st.get('bestStreak',0) is int && d.st.get('bestStreak',0) >= 0
           && d.st.score is number && d.st.level is int && d.st.level >= 0 && d.st.totalSolved is int
           && d.st.specialGlowColor.matches('^(#[a-fA-F0-9]{6})?$')
           && d.st.specialBadgeColor.matches('^(#[a-fA-F0-9]{6})?$');

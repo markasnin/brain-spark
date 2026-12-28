@@ -2,7 +2,13 @@ const shopCopy = {
   en: {
     shop: 'Spark Shop', games: 'Games', coins: 'Spark Coins', inventory: 'My collection', store: 'Shop',
     hero: 'Cosmic collection', subtitle: 'Play minigames to earn Spark Coins.',
-    demo: 'Preview items only. They won’t change your profile yet.',
+    demo: 'Cosmetics are previews. They won’t change your profile yet.',
+    freeze: 'Streak freeze', restore: 'Streak restore', frozen: 'Freeze ready', intact: 'Nothing to restore',
+    freezeInfo: 'Automatically protects your streak the next time you miss a daily challenge.',
+    restoreInfo: 'Recover a streak lost yesterday. Available today only.',
+    freezeRule: 'You can hold one freeze at a time. A frozen day keeps your count the same.',
+    restoreRule: 'Yesterday won’t count as a streak day. Today still counts if you finish the challenge.',
+    lost: 'Previous streak', freezeAction: 'Buy freeze', restoreAction: 'Restore now', restored: 'Streak restored!',
     all: 'All', frames: 'Frames', names: 'Name effects', titles: 'Titles', themes: 'Themes', pets: 'Pets',
     common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary',
     preview: 'Preview', owned: 'Owned', selected: 'Selected', select: 'Try on', remove: 'Take off', buy: 'Unlock',
@@ -20,7 +26,13 @@ const shopCopy = {
   he: {
     shop: 'חנות ספארק', games: 'משחקים', coins: 'מטבעות ספארק', inventory: 'האוסף שלי', store: 'חנות',
     hero: 'אוסף החלל', subtitle: 'שחקו במיני־משחקים כדי להרוויח מטבעות ספארק.',
-    demo: 'הפריטים זמינים לתצוגה מקדימה בלבד. הם עדיין לא ישנו את הפרופיל שלכם.',
+    demo: 'פריטי העיצוב הם לתצוגה מקדימה. הם עדיין לא ישנו את הפרופיל שלכם.',
+    freeze: 'הקפאת רצף', restore: 'שחזור רצף', frozen: 'הקפאה מוכנה', intact: 'אין רצף לשחזור',
+    freezeInfo: 'בפעם הבאה שתפספסו משימה יומית, ההקפאה תשמור על הרצף אוטומטית.',
+    restoreInfo: 'פספסתם אתמול את המשימה? אפשר לשחזר את הרצף רק היום.',
+    freezeRule: 'אפשר להחזיק הקפאה אחת בכל פעם. ביום מוקפא מספר ימי הרצף נשאר כמו שהוא.',
+    restoreRule: 'אתמול לא ייספר ברצף. אם תשלימו את המשימה של היום, היום ייספר כרגיל.',
+    lost: 'הרצף הקודם', freezeAction: 'קניית הקפאה', restoreAction: 'שחזור עכשיו', restored: 'הרצף שוחזר!',
     all: 'הכול', frames: 'מסגרות', names: 'אפקטים לשם', titles: 'תארים', themes: 'ערכות נושא', pets: 'חיות מחמד',
     common: 'נפוץ', rare: 'נדיר', epic: 'אפי', legendary: 'אגדי',
     preview: 'תצוגה מקדימה', owned: 'באוסף', selected: 'נבחר', select: 'לנסות', remove: 'להסיר', buy: 'לפתוח',
@@ -38,7 +50,13 @@ const shopCopy = {
   ru: {
     shop: 'Магазин «Искра»', games: 'Игры', coins: 'Монеты «Искра»', inventory: 'Моя коллекция', store: 'Магазин',
     hero: 'Космическая коллекция', subtitle: 'Играй в мини-игры и зарабатывай монеты «Искра».',
-    demo: 'Пока предметы можно только примерить. Твой профиль останется прежним.',
+    demo: 'Украшения пока можно только примерить. Твой профиль останется прежним.',
+    freeze: 'Заморозка серии', restore: 'Возврат серии', frozen: 'Заморозка готова', intact: 'Нет потерянной серии',
+    freezeInfo: 'Если пропустишь задание дня, заморозка автоматически сохранит серию.',
+    restoreInfo: 'Вчера не удалось выполнить задание? Вернуть серию можно только сегодня.',
+    freezeRule: 'В запасе может быть одна заморозка. В день заморозки счётчик серии не меняется.',
+    restoreRule: 'Пропущенный день не засчитывается. Выполни задание за сегодня, и этот день зачтётся.',
+    lost: 'Прошлая серия', freezeAction: 'Купить заморозку', restoreAction: 'Вернуть серию', restored: 'Серия восстановлена!',
     all: 'Все', frames: 'Рамки', names: 'Эффекты имени', titles: 'Звания', themes: 'Темы', pets: 'Питомцы',
     common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный',
     preview: 'Просмотр', owned: 'В коллекции', selected: 'Выбрано', select: 'Примерить', remove: 'Снять', buy: 'Открыть',
@@ -56,7 +74,13 @@ const shopCopy = {
   ar: {
     shop: 'متجر سبارك', games: 'الألعاب', coins: 'عملات سبارك', inventory: 'مجموعتي', store: 'المتجر',
     hero: 'مجموعة الفضاء', subtitle: 'العب الألعاب المصغّرة لتكسب عملات سبارك.',
-    demo: 'هذه العناصر للمعاينة فقط. لن تغيّر ملفك الشخصي حاليًا.',
+    demo: 'عناصر الزينة للمعاينة فقط. لن تغيّر ملفك الشخصي حاليًا.',
+    freeze: 'تجميد السلسلة', restore: 'استعادة السلسلة', frozen: 'التجميد جاهز', intact: 'لا توجد سلسلة لاستعادتها',
+    freezeInfo: 'يحمي سلسلتك تلقائيًا في المرة القادمة التي يفوتك فيها تحدي اليوم.',
+    restoreInfo: 'فاتك تحدي الأمس؟ يمكنك استعادة سلسلتك اليوم فقط.',
+    freezeRule: 'يمكنك الاحتفاظ بتجميد واحد فقط. يبقى عدد أيام السلسلة كما هو في يوم التجميد.',
+    restoreRule: 'لا يُحتسب يوم أمس. يُحتسب اليوم كالمعتاد عند إكمال تحدي اليوم.',
+    lost: 'السلسلة السابقة', freezeAction: 'شراء التجميد', restoreAction: 'استعادة الآن', restored: 'تمت استعادة السلسلة!',
     all: 'الكل', frames: 'إطارات', names: 'تأثيرات الاسم', titles: 'ألقاب', themes: 'سمات', pets: 'حيوانات أليفة',
     common: 'شائع', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري',
     preview: 'معاينة', owned: 'في مجموعتي', selected: 'محدّد', select: 'تجربة', remove: 'إزالة', buy: 'فتح',
@@ -74,7 +98,13 @@ const shopCopy = {
   fr: {
     shop: 'Boutique Spark', games: 'Jeux', coins: 'Pièces Spark', inventory: 'Ma collection', store: 'Boutique',
     hero: 'Collection cosmique', subtitle: 'Joue aux mini-jeux pour gagner des pièces Spark.',
-    demo: 'Tu peux essayer les objets en aperçu. Pour le moment, ton profil reste inchangé.',
+    demo: 'Tu peux essayer les accessoires en aperçu. Pour le moment, ton profil reste inchangé.',
+    freeze: 'Gel de série', restore: 'Récupération de série', frozen: 'Gel en réserve', intact: 'Aucune série perdue',
+    freezeInfo: 'Protège automatiquement ta série la prochaine fois que tu rates un défi du jour.',
+    restoreInfo: 'Tu as raté le défi hier ? Tu peux récupérer ta série aujourd’hui seulement.',
+    freezeRule: 'Tu peux garder un seul gel en réserve. Le jour gelé ne change pas ton compteur.',
+    restoreRule: 'Hier ne compte pas dans ta série. Le défi d’aujourd’hui compte comme d’habitude si tu le termines.',
+    lost: 'Série précédente', freezeAction: 'Acheter le gel', restoreAction: 'Récupérer', restored: 'Série récupérée !',
     all: 'Tout', frames: 'Cadres', names: 'Effets de nom', titles: 'Titres', themes: 'Thèmes', pets: 'Compagnons',
     common: 'Commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire',
     preview: 'Aperçu', owned: 'Acquis', selected: 'Sélectionné', select: 'Essayer', remove: 'Retirer', buy: 'Débloquer',
@@ -92,7 +122,13 @@ const shopCopy = {
   uk: {
     shop: 'Крамниця «Іскра»', games: 'Ігри', coins: 'Монети «Іскра»', inventory: 'Моя колекція', store: 'Крамниця',
     hero: 'Космічна колекція', subtitle: 'Грай у мініігри й заробляй монети «Іскра».',
-    demo: 'Поки що предмети можна лише приміряти. Твій профіль залишиться без змін.',
+    demo: 'Прикраси поки що можна лише приміряти. Твій профіль залишиться без змін.',
+    freeze: 'Замороження серії', restore: 'Відновлення серії', frozen: 'Замороження готове', intact: 'Немає втраченої серії',
+    freezeInfo: 'Якщо пропустиш завдання дня, замороження автоматично збереже серію.',
+    restoreInfo: 'Вчора не вдалося виконати завдання? Відновити серію можна лише сьогодні.',
+    freezeRule: 'Можна мати лише одне замороження про запас. У день замороження лічильник не змінюється.',
+    restoreRule: 'Пропущений день не зараховується. Виконай сьогоднішнє завдання, і цей день зарахується.',
+    lost: 'Попередня серія', freezeAction: 'Купити замороження', restoreAction: 'Відновити', restored: 'Серію відновлено!',
     all: 'Усі', frames: 'Рамки', names: 'Ефекти імені', titles: 'Звання', themes: 'Теми', pets: 'Улюбленці',
     common: 'Звичайний', rare: 'Рідкісний', epic: 'Епічний', legendary: 'Легендарний',
     preview: 'Перегляд', owned: 'У колекції', selected: 'Вибрано', select: 'Приміряти', remove: 'Зняти', buy: 'Відкрити',
@@ -157,9 +193,9 @@ const SparkShop = (() => {
     root.querySelector('.ss-modal')?.close();
     if(root.querySelector('.ss-shop'))root.replaceChildren();
   }
-  function restore(uid,raw,commit){
+  function restore(uid,raw,commit,buyStreak){
     if(window._fbUser?.uid!==uid)return;
-    account={uid,data:wallet(raw),commit,queue:Promise.resolve()};
+    account={uid,data:wallet(raw),commit,buyStreak,queue:Promise.resolve()};
   }
   function change(op){
     const a=account;
@@ -167,7 +203,9 @@ const SparkShop = (() => {
     a.queue=a.queue.then(async()=>{
       if(!current(a))return false;
       try {
-        const data=await a.commit(raw=>apply(raw,op));
+        const data=op.type==='streak'
+          ? await DailyStreak.purchase(op.id,a.buyStreak)
+          : await a.commit(raw=>apply(raw,op));
         if(!current(a)||!data)return false;
         a.data=wallet(data);
         root.querySelectorAll('[data-ss-balance]').forEach(b=>b.textContent=a.data.balance);
@@ -247,6 +285,81 @@ const SparkShop = (() => {
   function control(action,key,chosen){
     return `<button type="button" data-shop="${action}" data-id="${key}" aria-pressed="${chosen}">${word(key)}</button>`;
   }
+  // No shared SVG ids, so a token can appear on a card and in its dialog.
+  function streakToken(id) {
+    const shield=`<path fill="#3a4fa8" d="M50 6 86 20v26Q84 76 50 94 16 76 14 46V20Z"/>
+      <path fill="#73dfed" d="M50 6 86 20v21Q84 71 50 89 16 71 14 41V20Z"/>
+      <path fill="#d0ffff" d="M50 6 86 20l-11 7-25-10-26 10-10-7Z"/>
+      <path fill="#2378c9" d="m50 17 25 10v15Q74 64 50 78 26 64 25 42V27Z"/>
+      <path fill="#429ef2" d="M50 17 25 27v15Q26 64 50 78Z"/>
+      <g stroke="#efffff" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+        ${Array.from({length:6},(_,i)=>`<path transform="rotate(${60*i} 50 45)" d="M50 45V26M44 30l6 6 6-6"/>`).join('')}
+      </g>`;
+    const flame=`<path fill="none" stroke="#e38126" stroke-width="9" stroke-linecap="round" d="M23 30a37 37 0 1 1-9 30"/>
+      <path fill="none" stroke="#ffd853" stroke-width="9" stroke-linecap="round" d="M23 26a37 37 0 1 1-9 30"/>
+      <path fill="#fff1a2" d="m13 15-3 25 25-3Z"/>
+      <path fill="#e7422e" d="M48 22c-1 18-20 19-19 38 2 27 44 24 43-3 0-6-3-12-7-16 0 5-2 8-5 10 2-11-2-21-12-29Z"/>
+      <path fill="#ff8a22" d="M48 19c-1 18-20 19-19 37 2 27 44 25 43-3 0-6-3-12-7-16 0 5-2 8-5 10 2-11-2-21-12-28Z"/>
+      <path fill="#ffe158" d="M52 40c1 9-13 13-13 23 0 16 23 15 23-1 0-8-6-11-10-22Z"/>`;
+    return `<svg class="ss-token" aria-hidden="true" viewBox="0 0 100 100" focusable="false">
+      ${id==='freeze'?shield:flame}
+      <path fill="#fffad9" d="M83 3q1 10 9 11-8 1-9 10-1-9-10-10 9-1 10-11ZM17 67q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z"/>
+    </svg>`;
+  }
+  function streakOffers() {
+    const {freezes,restorable}=DailyStreak.status();
+    return ['freeze','restore'].map(id=>{
+      const blocked=id==='freeze'?freezes:!restorable;
+      const label=blocked?(id==='freeze'?'✓ '+word('frozen'):word('intact')):word(id+'Action');
+      const price=coins(DailyStreak.prices[id]);
+      return `<article class="ss-offer" data-art="${id}">
+        <div class="ss-stage">${streakToken(id)}</div>
+        <div class="ss-offer-details">
+          <h2>${word(id)}</h2><p>${word(id+'Info')}</p>
+          ${blocked?`<span class="ss-held">${label} ${price}</span>`:
+            `<button type="button" data-shop="streak" data-id="${id}">${label} ${price}</button>`}
+        </div>
+      </article>`;
+    }).join('');
+  }
+  function streakOfferKey() {
+    const {freezes,restorable}=DailyStreak.status();
+    return freezes+'/'+restorable;
+  }
+  function refreshStreak() {
+    const section=root.querySelector('.ss-protection');
+    if(!section)return;
+    const key=streakOfferKey();
+    if(section.dataset.status===key)return;
+    section.dataset.status=key;
+    section.innerHTML=streakOffers();
+    const confirm=root.querySelector('[data-shop="streak-confirm"]');
+    if(confirm && !confirm.disabled && !canBuyStreak(confirm.dataset.id))root.querySelector('.ss-modal').close();
+  }
+  function canBuyStreak(id) {
+    const {freezes,restorable}=DailyStreak.status();
+    return id==='freeze'?!freezes:id==='restore'&&restorable>0;
+  }
+  function reviewStreak(id) {
+    if(!canBuyStreak(id)){refreshStreak();return;}
+    const dialog=root.querySelector('.ss-modal');
+    const price=DailyStreak.prices[id], after=state().balance-price;
+    dialog.innerHTML=`<button type="button" class="ss-close" data-shop="close" aria-label="${word('close')}">×</button>
+      <div class="ss-stage" data-art="${id}">${streakToken(id)}</div>
+      <div class="ss-description">
+        <h2 id="ss-title">${word(id)}</h2>
+        <p>${word(id+'Info')} ${word(id+'Rule')}</p>
+        ${id==='restore'?`<strong>${word('lost')} · 🔥 <bdi>${DailyStreak.status().restorable}</bdi></strong>`:''}
+        <p class="ss-price">${after<0?word('need').replace('{n}',-after):word('after')}${coins(after<0?price:after)}</p>
+        <div class="ss-actions">
+          <button data-shop="close">${word('cancel')}</button>
+          ${after<0?`<button class="ss-main" data-shop="back">${word('games')}</button>`:
+            `<button class="ss-main" data-shop="streak-confirm" data-id="${id}">${word('confirm')} ${coins(price)}</button>`}
+        </div>
+        <p role="alert"></p>
+      </div>`;
+    dialog.showModal();
+  }
   function contents() {
     const mine=tab==='inventory';
     const list=mine?catalog.filter(i=>state().owned.includes(i.id)):catalog.filter(i=>filter==='all'||i.category===filter);
@@ -266,6 +379,7 @@ const SparkShop = (() => {
         <div><span>✦ ${word('hero')}</span><h1 tabindex="-1">${word('shop')}</h1><p>${word('subtitle')}</p></div>
         ${SparkArt.chest()}
       </div>
+      ${typeof DailyStreak==='undefined'?'':`<div class="ss-protection" data-status="${streakOfferKey()}">${streakOffers()}</div>`}
       <p class="ss-demo">${word('demo')}</p>
       <div class="ss-contents">${contents()}</div>
       <div class="ss-info">
@@ -333,6 +447,25 @@ const SparkShop = (() => {
         root.querySelector(`[data-shop="${shop}"][aria-pressed=true]`).focus({preventScroll:true});
         break;
       case 'close':dialog.close();break;
+      case 'streak':reviewStreak(id);break;
+      case 'streak-confirm':{
+        if(!canBuyStreak(id)){refreshStreak();return;}
+        const a=account;
+        btn.disabled=true;
+        btn.setAttribute('aria-busy','true');
+        const ok=await change({type:'streak',id});
+        if(a!==account||!dialog.isConnected)return;
+        refreshStreak();
+        if(ok){
+          if(btn.isConnected)dialog.close();
+          notice('✓ '+word(id==='freeze'?'frozen':'restored'));
+        }else if(btn.isConnected){
+          btn.disabled=false;
+          btn.removeAttribute('aria-busy');
+          dialog.querySelector('[role=alert]').textContent=word('error');
+        }
+        break;
+      }
       case 'preview':case 'buy':if(item)preview(item,shop==='buy');break;
       case 'confirm':case 'select':case 'remove':{
         if(!item)return;
@@ -362,5 +495,5 @@ const SparkShop = (() => {
   document.addEventListener('brainspark-language-change',()=>{
     if(root.classList.contains('on')&&root.querySelector('.ss-shop'))render();
   });
-  return {restore,clear,banner,earn,open,result};
+  return {restore,clear,banner,earn,open,result,refreshStreak};
 })();
