@@ -63,6 +63,24 @@ console.log('Daily calendar, recovery, legacy data and device merge checks passe
 
 // The shop uses the device's calendar day at transaction time.
 (async function protection() {
+  // A writer may be reused, and a transaction can finish after a user switch.
+  let finishWrite, retryPurchase;
+  const sharedWrite=()=>new Promise(resolve=>{finishWrite=resolve;});
+  streak.restore('leaving',{},sharedWrite);
+  streak.record(day('2028-03-03'));
+  const purchase=streak.purchase('freeze',apply=>new Promise(resolve=>{
+    retryPurchase=()=>resolve(apply({balance:30},null));
+  }));
+  streak.clear();
+  assert.equal(streak.record(),false,'no progress while signed out');
+  streak.restore('arriving',{},sharedWrite);
+  finishWrite({lastDay:'2028-03-03',count:45});
+  retryPurchase();
+  assert.equal(await purchase,undefined);
+  assert.equal(streak.status().best,0);
+  assert.equal(streak.status().freezes,0);
+  assert.equal(cache.has('brainspark.daily.v1.arriving'),false);
+
   let now;
   class Clock extends Date {
     constructor(...args) { super(...(args.length?args:[now])); }

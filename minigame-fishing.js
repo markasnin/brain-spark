@@ -39,18 +39,17 @@ window.FishingGame = (function () {
   const RARITY_COLORS  = { common:'#8ac926', uncommon:'#74b9ff', rare:'#a29bfe', legendary:'#ffca3a', trash:'#636e72' };
   const RARITY_NAMES   = { common:'נפוץ', uncommon:'לא נפוץ', rare:'נדיר', legendary:'אגדי', trash:'זבל' };
 
-  let state = {
+  const newFishingState = () => ({
     aquarium: [],
     casts: 0,
     totalPts: 0,
     activeQ: null,
     hookedFish: null,
     phase: 'idle',
-    castAnim: null,
-    cancelCb: null,
     fishTimer: null,
     fishTimerLeft: 0,
-  };
+  });
+  let state = newFishingState();
 
   const makeQ = minigameQuestion;
 
@@ -189,17 +188,17 @@ window.FishingGame = (function () {
     const line = document.getElementById('fishLine');
     const hook = document.getElementById('fishHook');
     if (!line || !hook) return;
-    setTimeout(() => { line.style.height = '160px'; hook.style.top = '150px'; }, 50);
-    setTimeout(() => {
+    scheduleMinigame(() => { line.style.height = '160px'; hook.style.top = '150px'; }, 50);
+    scheduleMinigame(() => {
       const f = state.hookedFish;
       if (!f || !line.isConnected) return;
       const catch_ = document.getElementById('fishCatch');
       if (catch_) { catch_.textContent = f.emoji; catch_.style.opacity = '1'; }
       if (f.rarity === 'trash') {
-        setTimeout(() => { if(!line.isConnected)return; state.phase = 'idle'; render(); showToast('&#x1F605; רק זבל הפעם...'); }, 1500);
+        scheduleMinigame(() => { if(!line.isConnected)return; state.phase = 'idle'; render(); showToast('&#x1F605; רק זבל הפעם...'); }, 1500);
       } else {
         state.phase = 'question';
-        setTimeout(() => { if(line.isConnected){ render(); startFishTimer(); } }, 1200);
+        scheduleMinigame(() => { if(line.isConnected){ render(); startFishTimer(); } }, 1200);
       }
     }, 800);
   }
@@ -221,7 +220,7 @@ window.FishingGame = (function () {
     if (!inp) return;
     const ua = numericAnswer(inp.value);
     const q = state.activeQ, f = state.hookedFish;
-    if (isNaN(ua)) { inp.style.borderColor = '#fa5252'; setTimeout(() => inp.style.borderColor = f.color+'66', 600); return; }
+    if (isNaN(ua)) { inp.style.borderColor = '#fa5252'; scheduleMinigame(() => inp.style.borderColor = f.color+'66', 600); return; }
     window.BrainActivity?.question(q);
     if (ua === q.answer) {
       window.BrainActivity?.finishGame('fishing');
@@ -240,10 +239,10 @@ window.FishingGame = (function () {
       inp.value = '';
       inp.style.borderColor = '#fa5252';
       inp.style.animation = 'shake .3s';
-      setTimeout(() => { inp.style.borderColor = f.color+'66'; inp.style.animation = ''; }, 500);
+      scheduleMinigame(() => { inp.style.borderColor = f.color+'66'; inp.style.animation = ''; }, 500);
       showToast('❌ לא נכון — הדג ברח!');
       state.phase = 'idle';
-      setTimeout(() => render(), 600);
+      scheduleMinigame(() => render(), 600);
     }
   }
 
@@ -263,21 +262,26 @@ window.FishingGame = (function () {
   function exit(toArcade=false) { clearFishTimer(); state.phase="idle"; state.hookedFish=null; if(toArcade) window.openMinigames(); else window.show('home'); }
   function showToast(msg) { if (window.showToast) window.showToast(msg); }
 
+  function clear() {
+    clearFishTimer();
+    state = newFishingState();
+  }
+
   function open() {
     const wrap = document.getElementById('minigameScreen');
     if (!wrap) return;
     wrap.innerHTML = `<div id="fishingGameWrap" class="arcade-stage"></div>`;
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     wrap.classList.add('on');
+    clear();
     const saved = mgLoad();
     if (saved) {
       state.aquarium   = saved.aquarium   || [];
       state.casts      = saved.casts      || 0;
       state.totalPts   = saved.totalPts   || 0;
     }
-    state.phase = 'idle';
     render();
   }
 
-  return { open, cast, submitAns, inspectFish, showAquarium, backToFishing, exit };
+  return { open, cast, submitAns, inspectFish, showAquarium, backToFishing, exit, clear };
 })();

@@ -31,6 +31,22 @@ const arcadeLaunchers = {
   builder:'BuilderGame', trail:'TrailGame', vault:'VaultGame',
 };
 
+// A delayed render or focus can otherwise target another player's new screen.
+const minigameDelays = new Set();
+function scheduleMinigame(action, delay) {
+  const timer = setTimeout(() => {
+    minigameDelays.delete(timer);
+    action();
+  }, delay);
+  minigameDelays.add(timer);
+}
+window.clearClassicGames = () => {
+  for (const timer of minigameDelays) clearTimeout(timer);
+  minigameDelays.clear();
+  for (const game of Object.values(arcadeLaunchers)) window[game]?.clear?.();
+  document.getElementById('_hp')?.remove();
+};
+
 window._launchGame = id => {
   window.BrainActivity?.stopGame();
   window[arcadeLaunchers[id]]?.open();

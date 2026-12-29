@@ -104,6 +104,8 @@ function action(text,fn){
  return btn;
 }
 function reset(){
+ // A family code scanned for this learner must not prompt the next one.
+ if(uid && inviteFromUrl())history.replaceState(history.state,'',location.pathname+location.search);
  scanner?.close();
  roleDialog?.close();
  adminPractice=false;childSlots=null;parentSlots.clear();
@@ -179,11 +181,15 @@ function refresh(){
  if(selected)renderReports(document.getElementById('familyReports'),selected);
 }
 async function choose(value){
+ const account=window._fbUser;
  if(value==='child' && !GRADE_FILES[window._grade])throw Error();
  const batch=writeBatch(db());
  batch.set(profile(uid),value==='child'?{role:value,grade:window._grade}:{role:value});
  if(value==='child')batch.set(slotRef(uid),emptySlots());
- await batch.commit();await init(window._fbUser);open();
+ await batch.commit();
+ if(!isCurrentAccount(account))return;
+ await init(account);
+ if(isCurrentAccount(account))open();
 }
 function showRoleChange() {
  if (roleDialog || !uid || !role) return;
@@ -292,7 +298,7 @@ function parentInvite(){
    const url=new URL(location.pathname,location.origin);
    url.hash=new URLSearchParams({family:token}).toString();
    code.value=token;copy.disabled=false;
-   if(!cachedInvite.image)cachedInvite.image=import('./qrcode.js?v=164').then(({default:qrcode})=>{
+   if(!cachedInvite.image)cachedInvite.image=import('./qrcode.js?v=165').then(({default:qrcode})=>{
      const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
      return qr.createDataURL(6,24);
    });
@@ -344,7 +350,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=164');
+   await import('./jsQR.js?v=165');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -412,12 +418,15 @@ function childInvite(){
  if(invite && input.value===invite)section.append(element('p',label('qrReady')));
  const form=element('form');form.className='family-link-form';
  const send=action(label('link'),async()=>{
+   const account=window._fbUser;
    const inviteCode=input.value.trim().toLowerCase();
    if(!validCode(inviteCode))throw Error();
    const invitation=await getDoc(doc(db(),'familyInvites',inviteCode));
+   if(!isCurrentAccount(account))return;
    const parent=invitation.data()?.parent;
    if(!parent||parent===uid)throw Error();
    const result=await requestParent(parent,inviteCode);
+   if(!isCurrentAccount(account))return;
    if(result!=='requested'){showToast(label(result));return;}
    if(invite)history.replaceState(history.state,'',location.pathname+location.search);
    codeDraft=undefined;showToast(label('requested'));render();
@@ -544,7 +553,7 @@ async function editor(link,initialView='build'){
    if(!parts.length){showToast(label('limit'));return;}
    const total=parts.reduce((sum,p)=>sum+p.count,0);
    await setDoc(taskRef({id,parent:uid,child:link.child}),{parent:uid,child:link.child,grade,parts:parts.map(({caption,...p})=>p),total,index:0,correct:0,answers:[],created:serverTimestamp(),completed:null});
-   await editor(link,'reports');
+   if(uid===session && selected===link.child && builder.isConnected)await editor(link,'reports');
  }));
  const reports=element('section');reports.id='familyReports';reports.className='family-section';builder.id='familyBuilder';
  const navigation=element('div');navigation.className='parent-views';
@@ -627,22 +636,26 @@ function play(t){
  const input=element('input');input.id='familyAnswer';input.type=q.fraction?'text':'number';input.step='any';input.placeholder='?';input.setAttribute('aria-label',interfaceText('תשובה'));
  const answerLabel=element('label',usesTriangle(q)?'▲ =':interfaceText('תשובה'));answerLabel.htmlFor=input.id;root.append(prompt,visual,answerLabel,input);mountQuestionVisual(visual,q);
  const submit=action(label('submit'),async()=>{
+   const account=window._fbUser;
+   if(!isCurrentAccount(account) || account.uid!==t.child)return;
    const answer=numericAnswer(input.value,q.fraction);if(!Number.isFinite(answer)){showToast(input.dataset.instruction?interfaceText(input.dataset.instruction):label('number'));return;}
    const correct=Math.abs(answer-q.answer)<1e-8;
    const submission={index:t.index,value:q.fullSet?cardAnswerText(q,answer):input.value.trim(),expected:expectedAnswer(q),prompts:snapshotQuestion(q)};
    const save=withDetails=>runTransaction(db(),async tx=>{
      const ref=taskRef(t),current=(await tx.get(ref)).data();
-     if(current.index!==t.index)return false;
+     if(!isCurrentAccount(account) || current.index!==t.index)return false;
      tx.update(ref,{...(withDetails?{responses:[...(current.responses||[]),submission]}:{}),index:t.index+1,correct:current.correct+Number(correct),answers:[...current.answers,correct],completed:t.index+1===t.total?serverTimestamp():null});return true;
    });
    let applied;
    try{applied=await save(true);}catch(error){
+     if(!isCurrentAccount(account))return;
      if(error.code!=='permission-denied')throw error;
      // Projects running the previous rules still accept the original progress update.
      applied=await save(false);
    }
    // A transaction can retry or lose a race to another device.
-   if(applied && window._fbUser?.uid===t.child)window.BrainActivity?.question(q);
+   if(!isCurrentAccount(account))return;
+   if(applied)window.BrainActivity?.question(q);
    if(active!==t.id)return;
    const next=(await getDoc(taskRef(t))).data();if(active!==t.id)return;
    if(applied)showToast(correct?'✅ '+interfaceText('נכון!'):'✏️ '+interfaceText('תשובה')+' ⁦'+expectedAnswer(q)+'⁩');

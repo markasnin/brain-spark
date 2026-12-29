@@ -37,12 +37,13 @@ window.BuilderGame = (function () {
 
   const GRID_W = 8, GRID_H = 5;
 
-  let st = {
+  const newCity = () => ({
     phase: 'city',
     resources: 20, score: 0, turn: 0, maxTurns: 15,
     grid: Array(GRID_H).fill(null).map(()=>Array(GRID_W).fill(null)),
     selectedBuilding: null, activeQ: null, population: 0, happiness: 80, streak: 0,
-  };
+  });
+  let st = newCity();
 
   function render() {
     const el = document.getElementById('builderWrap'); if (!el) return;
@@ -136,7 +137,7 @@ window.BuilderGame = (function () {
       </div>
       <button onclick="window.BuilderGame.cancelQ()" style="width:100%;padding:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">&#x2190; \u05d1\u05d9\u05d8\u05d5\u05dc</button>
     `;
-    setTimeout(()=>{const i=document.getElementById('bldAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
+    scheduleMinigame(()=>{const i=document.getElementById('bldAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
   }
 
   function renderWin(el) {
@@ -170,7 +171,7 @@ window.BuilderGame = (function () {
   function submit() {
     const inp = document.getElementById('bldAns'); if (!inp) return;
     const ua = numericAnswer(inp.value);
-    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor='',500); return; }
+    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; scheduleMinigame(()=>inp.style.borderColor='',500); return; }
     const q = st.activeQ;
     window.BrainActivity?.question(q);
     if (ua === q.answer) {
@@ -195,7 +196,7 @@ window.BuilderGame = (function () {
       st.phase = 'city';
     } else {
       st.streak = 0; inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
-      setTimeout(()=>{ inp.style.borderColor=''; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); },500);
+      scheduleMinigame(()=>{ inp.style.borderColor=''; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); },500);
       window.showToast && window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05d0\u05d1\u05d3\u05d5 2 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
       st.resources = Math.max(0, st.resources - 2); return;
     }
@@ -215,9 +216,10 @@ window.BuilderGame = (function () {
   function cancelBuild() { st.phase = 'city'; render(); }
   function cancelQ()     { st.phase = 'city'; render(); }
 
+  function clear() { st = newCity(); }
   function restart() {
     window.BrainActivity?.startGame('builder');
-    st = {phase:'city',resources:20,score:0,turn:0,maxTurns:15,grid:Array(GRID_H).fill(null).map(()=>Array(GRID_W).fill(null)),selectedBuilding:null,activeQ:null,population:0,happiness:80,streak:0};
+    clear();
     render();
   }
 
@@ -237,5 +239,5 @@ window.BuilderGame = (function () {
     } else { restart(); }
   }
 
-  return { open, startBuild, selectBuilding, collectResources, submit, cancelBuild, cancelQ, restart, exit };
+  return { open, startBuild, selectBuilding, collectResources, submit, cancelBuild, cancelQ, restart, exit, clear };
 })();

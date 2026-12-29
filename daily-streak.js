@@ -3,7 +3,7 @@
 const DailyStreak = (() => {
   const dayNumber = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
   const key = day => new Date(day * 86400000).toISOString().slice(0, 10);
-  let cacheKey, persist, timer, celebrateOnHome;
+  let account, timer, celebrateOnHome;
   const copy = {
     he: ['רצף ימים','משימה יומית','ענו על שתי השאלות','המשימה הושלמה!','חזרה למסך הבית','גם תשובות שגויות נחשבות. משימה חדשה בחצות.','המשיכו את הרצף!'],
     en: ['Day streak','Daily challenge','Answer both questions','Challenge complete!','Back home','Wrong answers count too. A new challenge starts at midnight.','Keep your streak going!'],
@@ -144,10 +144,10 @@ const DailyStreak = (() => {
   }
   async function purchase(id,commit) {
     const cost = prices[id];
-    if (!cacheKey || !Number.isInteger(cost) || typeof commit !== 'function') return;
-    const owner = persist, local = run, today = dayNumber(new Date());
+    if (!account || !Number.isInteger(cost) || typeof commit !== 'function') return;
+    const owner = account, local = run, today = dayNumber(new Date());
     const result = await commit((wallet,cloud) => {
-      if (owner !== persist || today !== dayNumber(new Date()) ||
+      if (owner !== account || today !== dayNumber(new Date()) ||
           !Number.isSafeInteger(wallet?.balance) || wallet.balance < cost) return;
       const latest = reconcile(cloud,local);
       const info = evaluate(latest,today);
@@ -160,27 +160,27 @@ const DailyStreak = (() => {
       }
       return {wallet:{...wallet,balance:wallet.balance-cost},run:merge(latest,grant)};
     });
-    if (!result || owner !== persist) return;
+    if (!result || owner !== account) return;
     run = merge(result.run,run);
     cache();
     refresh();
     return result.wallet;
   }
   function readLocal() {
-    if (!cacheKey) return;
-    try { run = merge(run, JSON.parse(localStorage.getItem(cacheKey))); } catch {}
+    if (!account) return;
+    try { run = merge(run, JSON.parse(localStorage.getItem(account.cacheKey))); } catch {}
   }
   function cache() {
-    if (run && cacheKey) try { localStorage.setItem(cacheKey, JSON.stringify(run)); } catch {}
+    if (run && account) try { localStorage.setItem(account.cacheKey, JSON.stringify(run)); } catch {}
   }
   let pending = false;
   async function sync() {
-    if (!persist || !run) return;
-    const write = persist, submitted = run;
+    if (!account?.write || !run) return;
+    const owner = account, submitted = run;
     pending = true;
     try {
-      const confirmed = await write(submitted);
-      if (write !== persist) return;
+      const confirmed = await owner.write(submitted);
+      if (owner !== account) return;
       if (submitted === run) pending = false;
       const merged = merge(run, confirmed);
       if (merged !== run) {
@@ -201,12 +201,12 @@ const DailyStreak = (() => {
     run = null;
     pending = false;
     clearTimeout(timer);
-    cacheKey = persist = celebrateOnHome = null;
+    account = celebrateOnHome = null;
   }
   function restore(uid, saved, write) {
     clear();
-    cacheKey = 'brainspark.daily.v1.' + uid;
-    persist = write;
+    // Each sign-in has a unique identity even when the writer is reused.
+    account = {cacheKey:'brainspark.daily.v1.' + uid, write};
     const cloud = saved.dailyRun;
     run = merge(cloud,null);
     // Old accounts have at most one known completion.
@@ -219,6 +219,7 @@ const DailyStreak = (() => {
     if (run && run !== cloud) sync();
   }
   function record(now = new Date()) {
+    if (!account) return false;
     readLocal();
     if (status(now).done) return false;
     const lastDay = iso(now);
@@ -279,14 +280,14 @@ const DailyStreak = (() => {
   }
   function refresh() {
     if (document.getElementById?.('home')?.classList.contains('on')) home();
-    else if (cacheKey && document.getElementById) {
+    else if (account && document.getElementById) {
       scheduleMidnight(new Date());
       if (document.getElementById('minigameScreen')?.classList.contains('on') && typeof SparkShop !== 'undefined')
         SparkShop.refreshStreak();
     }
   }
   window.addEventListener('storage', event => {
-    if (cacheKey && event.key === cacheKey) { readLocal(); refresh(); }
+    if (account && event.key === account.cacheKey) { readLocal(); refresh(); }
   });
   window.addEventListener('pageshow', refresh);
   window.addEventListener('focus', refresh);

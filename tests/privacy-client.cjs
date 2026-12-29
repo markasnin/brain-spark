@@ -12,6 +12,7 @@ const env=vm.createContext({
   localStorage:{removeItem:k=>pending.push(k)},clearTimeout(){},setTimeout:f=>pending.push(f),
   doc:(_,collection,id)=>collection+'/'+id,
   setDoc:async(ref,data)=>{writes.push([ref,structuredClone(data)]);},
+  document:{addEventListener(){},getElementById(){return null;}},addEventListener(){},
   console
 });
 env.window=env;
@@ -19,6 +20,13 @@ vm.runInContext(part(ui,'function load()','function save()')+
   part(ui,'function isCurrentAccount','async function playerProfiles')+
   part(js,'let accountBest','// ── LOAD USER DATA')+
   part(js,'let _saveTimer','// ── REGISTER'),env);
+// Preserve the tuples used in graphs and ignore undefined optional fields.
+const history=[{qObj:{coords:[[2,3],[1,-2]],unused:undefined},answer:0,correct:false}];
+const packed=structuredClone(env.packHistory(history));
+assert.deepEqual(packed[0].qObj.coords,[{bsTuple:[2,3]},{bsTuple:[1,-2]}]);
+assert.deepEqual(structuredClone(env.unpackHistory(packed)),JSON.parse(JSON.stringify(history)));
+assert.deepEqual(structuredClone(env.unpackHistory(prefs.history)),prefs.history);
+assert.equal(history[0].qObj.coords[1][1],-2);
 env.load();
 assert.equal(pending.pop(),'yanMath2');
 assert.doesNotMatch(ui,/setItem\(['"]yanMath2/);

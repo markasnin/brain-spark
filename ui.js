@@ -73,10 +73,8 @@ window.save = save;
 
 // Called before replacing the current account, including changes in another tab.
 function clearAccountUI() {
-  clearInterval(qs.hintInterval);
-  clearInterval(qs.examTimer);
-  qs.hintInterval = qs.examTimer = null;
-  if (typeof recentPracticePools !== 'undefined') recentPracticePools.clear();
+  window.clearPracticeAccount?.();
+  window.clearArcadeSession?.();
   profileReads.delete(window._fbUser);
   document.querySelectorAll('.scr.on').forEach(screen => screen.classList.remove('on'));
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
@@ -91,10 +89,14 @@ function clearAccountUI() {
   document.querySelectorAll('#oldPass,#newPass,#newDisplayName,#setContactEmail,#pgateInp,#setupUsername,#friendSearch,#ansInp,#wordInp,#exprNumA,#exprNumB')
     .forEach(input => { input.value = ''; });
   if (window._fbUser || window._fb?.auth?.currentUser) {
+    resetRegForm();
+    switchAuthTab('login');
     document.getElementById('loginPass').value = '';
     document.getElementById('loginUsername').value = '';
   }
   document.getElementById('newDisplayName').placeholder = '';
+  document.querySelectorAll('#settingsContent input[type=number]').forEach(input => { input.value = ''; });
+  document.querySelectorAll('#mainGrid,#desktopGuideSlot').forEach(el => el.replaceChildren());
   document.getElementById('ansInp').oninput = null;
   document.getElementById('setupBtn').disabled=false;
   document.getElementById('setupBtn').textContent=interfaceText('✅ שמור והמשך');

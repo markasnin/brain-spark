@@ -353,6 +353,7 @@ registerSkillCaption('graphs.v4','שינוי בגובה|Change in height|Изм�
 
 
 function buildPracticeChoices(choices) {
+  const account = window._fbUser;
   const grid = document.getElementById('practiceChoices');
   const mixedButton = document.getElementById('mixedPractice');
   const mixed = choices.find(choice => !choice.make);
@@ -362,7 +363,7 @@ function buildPracticeChoices(choices) {
     mixedButton.querySelector('.practice-level')?.remove();
     mixedButton.hidden=!mixed||deck.length<2;
     if(mixed) mixedButton.append(practiceLevelBadge(level));
-    mixedButton.onclick=()=>startCat(level,deck);
+    mixedButton.onclick=()=>{if(account===window._fbUser)startCat(level,deck);};
   }
   configureMix('mix');
   grid.replaceChildren();
@@ -390,6 +391,7 @@ function buildPracticeChoices(choices) {
       }
       tab.setAttribute('aria-pressed', String(key === 'all'));
       tab.onclick = () => {
+        if(!tab.isConnected)return;
         configureMix(key==='all'?'mix':key);
         for (const item of list.children) item.hidden = key !== 'all' && item.dataset.level !== key;
         for (const other of filters.children) other.setAttribute('aria-pressed', String(other === tab));
@@ -411,7 +413,7 @@ function buildPracticeChoices(choices) {
     const title = document.createElement('h2');
     title.id = 'skill-title-' + index;
     const key = qs.cat + '.' + choice.key;
-    const grade = window.GRADE_CONFIG.gradeId;
+    const grade = window.GRADE_CONFIG?.gradeId || window._grade;
     const label = skillCaptions.get(grade + '.' + key) || skillCaptions.get(key) || choice.label;
     title.textContent = label || 'מסלול';
     const divisor = qs.cat === 'divisibility' && /^c[012]$/.test(choice.key)
@@ -460,7 +462,7 @@ function buildPracticeChoices(choices) {
     start.className = 'skill-start';
     start.textContent = 'התחילו לתרגל';
     start.setAttribute('aria-describedby',title.id);
-    start.onclick = () => startCat(choice.diff,choice.make);
+    start.onclick = () => {if(start.isConnected)startCat(choice.diff,choice.make);};
     actions.append(toggle,start);
     row.append(number,title,practiceLevelBadge(choice.diff),actions,example);
     list.append(row);

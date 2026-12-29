@@ -31,7 +31,7 @@ const elements = {
 };
 const env = vm.createContext({
   document:{getElementById:id=>elements[id]},auth:{currentUser:null},
-  registering:false, unfinishedRegistration:null, interfaceText:s=>s, cleanUsername:s=>s,
+  registering:false, loggingIn:false, unfinishedRegistration:null, interfaceText:s=>s, cleanUsername:s=>s,
   async createUserWithEmailAndPassword(){ authCalls++; throw new Error('Stopped before Auth'); },
   BrainActivity:{connect:opts=>connections.push(opts.uid),disconnect:()=>disconnected++},
   localStorage:{getItem:k=>stored.get(k), setItem:(k,v)=>stored.set(k,v), removeItem:k=>stored.delete(k)}

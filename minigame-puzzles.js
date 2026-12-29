@@ -18,8 +18,13 @@ function createArcadePuzzle(mode) {
     }
   }
 
-  function open() {
+  function clear() {
     round=0; message=''; digits=[]; difficulty='mix'; started=false; unlocked=false;
+    question=choices=null;
+  }
+
+  function open() {
+    clear();
     show('minigameScreen');
     render();
   }
@@ -113,7 +118,7 @@ function createArcadePuzzle(mode) {
     document.querySelector('#minigameScreen .puzzle-card :is(button,input)')?.focus();
   }
 
-  return {open,exit:()=>show('home')};
+  return {open,clear,exit:()=>show('home')};
 }
 
 window.TrailGame = createArcadePuzzle('trail');

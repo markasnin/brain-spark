@@ -39,7 +39,8 @@ window.DungeonGame = (function () {
   const ROOM_BG=['#1a1a2e','#16213e','#0f3460','#1a1a2e','#2d1b69','#1a0a0a','#0a1a0a','#1a1500'];
   const HERO_MAX_HP=5;
 
-  let st={phase:'map',room:0,heroHp:HERO_MAX_HP,gold:0,xp:0,heroLv:1,monster:null,monsterHp:0,activeQ:null,qTimer:null,qTimeLeft:0,streak:0,inventory:[],log:[]};
+  const newDungeon=()=>({phase:'map',room:0,heroHp:HERO_MAX_HP,gold:0,xp:0,heroLv:1,monster:null,monsterHp:0,activeQ:null,qTimer:null,qTimeLeft:0,streak:0,inventory:[],log:[]});
+  let st=newDungeon();
 
   function hpBar(cur,max,col){const p=Math.max(0,Math.min(100,(cur/max)*100));return `<div style="background:rgba(255,255,255,.1);border-radius:6px;height:10px;overflow:hidden"><div style="width:${p}%;height:100%;background:${col};border-radius:6px;transition:width .3s"></div></div>`;}
   function heroStatus(){
@@ -121,7 +122,7 @@ window.DungeonGame = (function () {
       </div>
       <div style="text-align:center;color:#ddd1f3;font-size:.75rem;font-family:Rubik,sans-serif">נכון=פוגע | שגוי=נפגע | זמן נגמר=נפגע</div>
     `;
-    setTimeout(()=>{const i=document.getElementById('dungAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
+    scheduleMinigame(()=>{const i=document.getElementById('dungAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
     startTimer();
   }
 
@@ -139,7 +140,7 @@ window.DungeonGame = (function () {
           <button onclick="window.DungeonGame.submitTreasure()" style="padding:12px 20px;background:#fbbf24;border:none;border-radius:12px;font-size:1.2rem;cursor:pointer;font-weight:900">🔓</button>
         </div>
       </div>`;
-    setTimeout(()=>{const i=document.getElementById('treasAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
+    scheduleMinigame(()=>{const i=document.getElementById('treasAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},100);
   }
 
   function renderGameOver(el){el.innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:4rem;margin-bottom:12px">&#x1F480;</div><div style="font-family:'Fredoka',sans-serif;font-size:1.8rem;color:#ff9397;margin-bottom:8px">נפלת בקרב!</div><div style="color:#adb5bd;font-family:Rubik,sans-serif;font-size:.9rem;margin-bottom:20px">הגעת עד חדר ${st.room+1} עם ${st.gold} &#x1FA99;</div><button onclick="window.DungeonGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#991b1b,#7f1d1d);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; נסה שוב</button><button onclick="window.DungeonGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← עזוב</button></div>`;}
@@ -189,9 +190,10 @@ window.DungeonGame = (function () {
   }
   function submitTreasure(){const inp=document.getElementById('treasAns');if(!inp)return;const ua=numericAnswer(inp.value);if(isNaN(ua))return;window.BrainActivity?.question(st.activeQ);if(ua===st.activeQ.answer){const gold=_rnd(5,20+st.room*4);st.gold+=gold;if(Math.random()<.3)st.inventory.push('potion');window.addPts&&window.addPts(gold);window.showToast&&window.showToast('&#x1F381; מצאת '+gold+'&#x1FA99;!');completeRoom();}else{window.showToast&&window.showToast('🔒 שגוי — הארגז נשאר נעול!');st.phase='map';}render();}
   function usePotion(){const idx=st.inventory.indexOf('potion');if(idx<0)return;st.inventory.splice(idx,1);st.heroHp=Math.min(HERO_MAX_HP,st.heroHp+1);window.showToast&&window.showToast('&#x1F9EA; +1 &#x2764;&#xFE0F;');render();}
-  function restart(){window.BrainActivity?.startGame('dungeon');clearTimer();st={phase:'map',room:0,heroHp:HERO_MAX_HP,gold:0,xp:0,heroLv:1,monster:null,monsterHp:0,activeQ:null,qTimer:null,qTimeLeft:0,streak:0,inventory:[],log:[]};render();}
+  function clear(){clearTimer();st=newDungeon();}
+  function restart(){window.BrainActivity?.startGame('dungeon');clear();render();}
   function exit(toArcade=false){clearTimer();if(toArcade) window.openMinigames(); else window.show('home');}
   function open(){const wrap=document.getElementById('minigameScreen');if(!wrap)return;wrap.innerHTML=`<div id="dungeonWrap" class="arcade-stage"></div>`;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));wrap.classList.add('on');const saved=mgLoad();if(saved&&saved.room>0&&saved.room<8){st.phase='map';st.activeQ=null;st.room=saved.room||0;st.gold=saved.gold||0;st.xp=saved.xp||0;st.heroHp=saved.heroHp||5;st.inventory=saved.inventory||[];}else{restart();return;}render();}
 
-  return {open,enterRoom,submitAns,submitTreasure,usePotion,restart,exit};
+  return {open,enterRoom,submitAns,submitTreasure,usePotion,restart,exit,clear};
 })();

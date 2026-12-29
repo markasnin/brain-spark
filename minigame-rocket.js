@@ -33,14 +33,15 @@ window.RocketGame = (function () {
   const MAX_FUEL = 10;
   const MAX_HP   = 5;
 
-  let st = {
+  const newFlight = () => ({
     phase: 'cockpit',
     planetIdx: 0, fuel: MAX_FUEL, hp: MAX_HP,
     pts: 0, streak: 0, collected: [],
     activeQ: null, questionCtx: null,
     bossHp: 8, bossMaxHp: 8,
     qTimer: null, qTimeLeft: 0, animFrame: null,
-  };
+  });
+  let st = newFlight();
 
   // ── Grade-aware question generator ──
   const makeQ = minigameQuestion;
@@ -156,7 +157,7 @@ window.RocketGame = (function () {
       ${st.planetIdx>=PLANETS.length?`<button onclick="window.RocketGame.startBoss()" style="width:100%;padding:14px;background:linear-gradient(135deg,#7f1d1d,#991b1b);border:2px solid #ef4444;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">👾 קרב הבוס!</button>`:''}
       <button onclick="window.RocketGame.exit()" style="width:100%;padding:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.82rem;cursor:pointer">← עזוב חלל</button>
     `;
-    setTimeout(initCanvas, 50);
+    scheduleMinigame(initCanvas, 50);
   }
 
   function qCard(title,color,q,btnLabel){
@@ -181,7 +182,7 @@ window.RocketGame = (function () {
     const titles={fuel:'⛽ תדלוק',planet:'🪐 קרב כוכב',asteroid:'☄️ אסטרואיד!',boss:'👾 הבוס תוקף!'};
     const colors={fuel:'#1982c4',planet:'#a78bfa',asteroid:'#ff9397',boss:'#ff595e'};
     el.innerHTML = qCard(titles[ctx]||'❓', colors[ctx]||'#fff', q, '✅');
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
+    scheduleMinigame(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
@@ -201,7 +202,7 @@ window.RocketGame = (function () {
       <div style="font-family:'Fredoka',sans-serif;font-size:1.4rem;color:#ff9397;margin-bottom:12px">אסטרואיד!!!</div>
       ${qCard('☄️ התחמק!','#ff9397',st.activeQ,'🛡️')}
     </div>`;
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
+    scheduleMinigame(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
@@ -217,7 +218,7 @@ window.RocketGame = (function () {
         <div style="font-size:.75rem;color:#adb5bd;font-family:Rubik,sans-serif">HP: ${st.bossHp}/${st.bossMaxHp}</div>
       </div>
       ${qCard('⚔️ תקוף!','#ff595e',st.activeQ,'💥')}`;
-    setTimeout(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
+    scheduleMinigame(()=>{const i=document.getElementById('rktAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
     startTimer();
   }
 
@@ -354,18 +355,22 @@ window.RocketGame = (function () {
 
   function continueFlying(){st.phase='cockpit';render();}
 
+  function clear(){
+    clearTimer();
+    if(st.animFrame!==null)cancelAnimationFrame(st.animFrame);
+    canvasCtx=null;
+    stars=[];
+    st=newFlight();
+  }
+
   function restart(){
     window.BrainActivity?.startGame('rocket');
-    clearTimer();
-    if(st.animFrame){cancelAnimationFrame(st.animFrame);st.animFrame=null;}
-    st={phase:'cockpit',planetIdx:0,fuel:MAX_FUEL,hp:MAX_HP,pts:0,streak:0,collected:[],activeQ:null,questionCtx:null,bossHp:8,bossMaxHp:8,qTimer:null,qTimeLeft:0,animFrame:null};
+    clear();
     render();
-    setTimeout(initCanvas,50);
   }
 
   function exit(toArcade=false){
-    clearTimer();
-    if(st.animFrame){cancelAnimationFrame(st.animFrame);st.animFrame=null;}
+    clear();
     if(toArcade) window.openMinigames(); else window.show('home');
   }
 
@@ -384,5 +389,5 @@ window.RocketGame = (function () {
     restart();
   }
 
-  return { open, fly, submit, skip, startBoss, continueFlying, restart, exit, renamePlanet };
+  return { open, fly, submit, skip, startBoss, continueFlying, restart, exit, renamePlanet, clear };
 })();

@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=164";
+import "./family.js?v=165";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
@@ -24,12 +24,14 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 window.saveFeedback = async (kind, message, language, file, type) => {
-  if (!auth.currentUser) throw new Error('Sign-in required');
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) throw new Error('Sign-in required');
   const record = doc(collection(db, 'feedback'));
-  const userId = auth.currentUser.uid;
+  const userId = account.uid;
   const data = {userId, kind, message, language, created: serverTimestamp()};
   if (!file) return setDoc(record,data);
   const bytes = Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer()));
+  if (!isCurrentAccount(account)) throw new Error('Account changed');
   const batch = writeBatch(db);
   batch.set(record,{...data, attachmentName:file.name.slice(0,180)});
   batch.set(doc(db,'feedbackFiles',record.id),{bytes,type});
@@ -165,6 +167,7 @@ function resetInbox(user) {
         const filters = [orderBy('created','desc')];
         if (cursor) filters.push(startAfter(cursor));
         const page = await getDocs(query(collection(db,'feedback'),...filters,limit(20)));
+        if (!panel.isConnected || !isCurrentAccount(user)) return;
         for (const entry of page.docs) {
           const report = entry.data();
           const row = document.createElement('p');
@@ -188,6 +191,7 @@ function resetInbox(user) {
                 loading = true;
                 try {
                   const snap = await getDoc(doc(db,'feedbackFiles',entry.id));
+                  if (!panel.isConnected || !isCurrentAccount(user)) return;
                   const file = snap.data();
                   if (!['image/png','image/jpeg'].includes(file.type)) throw new Error();
                   const img = new Image();
@@ -204,6 +208,7 @@ function resetInbox(user) {
               download.disabled = true;
               try {
                 const snap = await getDoc(doc(db,'feedbackFiles',entry.id));
+                if (!panel.isConnected || !isCurrentAccount(user)) return;
                 const file = snap.data();
                 const url = URL.createObjectURL(new Blob([file.bytes.toUint8Array()],{type:'application/octet-stream'}));
                 const link = document.createElement('a');
@@ -241,7 +246,15 @@ load();
 createStars();
 let registering = false;
 let unfinishedRegistration;
+let sessionVersion = 0;
+const signOutKey='brainspark.pendingSignOut';
 function clearAccount(){
+  ++sessionVersion;
+  clearTimeout(_saveTimer);
+  _saveTimer=null;
+  pendingSave=null;
+  loadingProfile=false;
+  document.getElementById('progressRetry')?.remove();
   window.BrainActivity?.disconnect();
   window.ActivityReport?.close();
   const prefs = document.getElementById('activityPrefs');
@@ -261,8 +274,7 @@ function clearAccount(){
     form.querySelector('output').textContent = '';
     form.closest('details').open = false;
   });
-  clearTimeout(_saveTimer);
-  _saveTimer = null;
+  window._fbUser=null;
   window.familyAccounts.reset();
   for(const key of ['_grade','_username','_displayName','_gender','_contactEmail'])window[key]='';
   window._termsAccepted=false;
@@ -274,33 +286,61 @@ function clearAccount(){
   Object.assign(cfg,structuredClone(initialConfig));
 }
 const loadingScreen=document.getElementById('startup');
+function coverAccount() {
+  if (!loadingScreen) return;
+  const retry=loadingScreen.querySelector('button');
+  retry.onclick=()=>location.reload();
+  retry.hidden=true;
+  loadingScreen.querySelector('[role=status]').textContent=interfaceText('טוענים…');
+  if (!loadingScreen.isConnected) document.body.prepend(loadingScreen);
+}
+// Never resume a frozen page with the previous player's dashboard visible.
+window.addEventListener('pagehide',event=>{ if(event.persisted)coverAccount(); });
+window.addEventListener('pageshow',event=>{ if(event.persisted)location.reload(); });
 function showLoadRetry(){
   if (!loadingScreen) return;
   if (!loadingScreen.isConnected) document.body.prepend(loadingScreen);
   loadingScreen.querySelector('button').hidden=false;
 }
-onAuthStateChanged(auth, async user => {
-  if (registering) return;
+async function followAuth(user) {
+  if (registering || auth.currentUser!==user) return;
+  const signIn = loggingIn;
+  loggingIn = false;
+  coverAccount();
+  // A refresh or closed tab during the last save must not reopen a child
+  // who already confirmed sign-out. Store the intent only, never answers.
+  let leaving;
+  try { leaving=localStorage.getItem(signOutKey); } catch {}
+  if (user && leaving===user.uid) {
+    clearAccount();
+    return finishSignOut(user,sessionVersion);
+  }
+  if (leaving) forgetSignOut(leaving);
+  const entering = enterAccount(user,signIn);
+  const version = sessionVersion;
   try {
-    const signIn = loggingIn;
-    loggingIn = false;
-    await Promise.all([enterAccount(user,signIn),languageReady,stylesReady]);
-    if (auth.currentUser?.uid === user?.uid) document.getElementById('startup')?.remove();
+    await Promise.all([entering,languageReady,stylesReady]);
+    if (version===sessionVersion && auth.currentUser===user) loadingScreen?.remove();
   } catch (error) {
     console.warn('Account startup failed', error.code);
-    if (auth.currentUser?.uid === user?.uid) showLoadRetry();
+    if (version===sessionVersion && auth.currentUser===user) showLoadRetry();
   }
-});
+}
+onAuthStateChanged(auth,followAuth);
 async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
+  clearAccount();
   if (user) {
-    if(window._fbUser?.uid!==user.uid)clearAccount();
+    const version=sessionVersion;
+    const current=()=>version===sessionVersion && isCurrentAccount(user);
     window._fbUser = user;
+    loadingProfile=true;
     resetInbox(user);
     // Fetch both documents at once. Family routing still waits for profile state.
-    const profileReady = fbLoad(user.uid);
+    const profileReady = fbLoad(user.uid,current);
     await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
       .catch(e=>console.warn('Family profile unavailable',e.code))]);
-    if (auth.currentUser?.uid!==user.uid) return;
+    if (!current()) return;
+    loadingProfile=false;
     window.applyGenderTheme?.(window._gender);
     startActivity(user,signIn,isNew,shareActivity);
     if (window.familyAccounts.parentHomeOnly()) {
@@ -316,20 +356,12 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
       document.getElementById('grade-select-scr').classList.add('on');
     } else {
       await loadGradeConfig(window._grade);
-      if (auth.currentUser?.uid!==user.uid) return;
+      if (!current()) return;
       document.getElementById('home').classList.add('on');
       updateHome();
     }
     syncActivityRoute();
   } else {
-    clearAccount();
-    if (window._fbUser) {
-      resetRegForm();
-      switchAuthTab('login');
-      document.getElementById('loginPass').value='';
-      document.getElementById('loginUsername').value='';
-    }
-    window._fbUser = null;
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     for(const [id,text] of [['loginBtn','🚀 כניסה'],['authBtn','הרשמה ✅']]){const button=document.getElementById(id);button.disabled=false;button.textContent=text;}
     document.getElementById('auth-scr').classList.add('on');
@@ -385,10 +417,10 @@ function shareRecord(uid,run,result) {
 }
 
 // ── LOAD USER DATA ──
-window.fbLoad = async function(uid) {
+async function fbLoad(uid,current) {
   try {
     const snap = await getDoc(doc(db, 'users', uid));
-    if(auth.currentUser?.uid!==uid)return;
+    if(!current())return;
     if (snap.exists()) {
       const d = snap.data();
       accountBest=DailyStreak.bestOf(d);
@@ -404,34 +436,35 @@ window.fbLoad = async function(uid) {
       // separately so an older tab cannot erase a more recent completion.
       const {dailyRun, dailyDate, dailyDone, ...progress} = d.st || {};
       Object.assign(st, progress);
+      st.history=Array.isArray(progress.history) ? unpackHistory(progress.history) : [];
       DailyStreak.restore(uid, {dailyRun, dailyDate, dailyDone}, local =>
         runTransaction(db, async tx => {
           const latest = await tx.get(snap.ref);
-          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          if (!current() || !latest.exists()) return;
           const cloud = latest.data().st?.dailyRun;
           const merged = DailyStreak.reconcile(cloud, local);
           if (merged !== cloud) tx.update(snap.ref, 'st.dailyRun', merged);
           return merged;
-        }).then(run=>shareRecord(uid,run,run))
+        }).then(run=>current() && shareRecord(uid,run,run))
       );
       // Carry out purchases against the latest wallet and daily calendar together.
       SparkShop.restore(uid, d.sparkWallet, apply =>
         runTransaction(db, async tx => {
           const latest = await tx.get(snap.ref);
-          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          if (!current() || !latest.exists()) return;
           const next = apply(latest.data().sparkWallet);
           tx.update(snap.ref, 'sparkWallet', next);
           return next;
         }),
         buy => runTransaction(db, async tx => {
           const latest = await tx.get(snap.ref);
-          if (auth.currentUser?.uid !== uid || !latest.exists()) return;
+          if (!current() || !latest.exists()) return;
           const data = latest.data();
           const next = buy(data.sparkWallet, data.st?.dailyRun);
           if (!next) return;
           tx.update(snap.ref, 'sparkWallet', next.wallet, 'st.dailyRun', next.run);
           return next;
-        }).then(next=>shareRecord(uid,next?.run,next))
+        }).then(next=>current() && shareRecord(uid,next?.run,next))
       );
       if (d.cfg) Object.assign(cfg, d.cfg);
     }
@@ -441,7 +474,41 @@ window.fbLoad = async function(uid) {
 };
 
 // ── SAVE USER DATA ──
-let _saveTimer=null, pendingSave;
+let _saveTimer=null, pendingSave, loadingProfile=false;
+// Firestore cannot store undefined properties or a list directly inside a list.
+// Wrap only nested tuples, leaving old history records and the in-game shape intact.
+function packHistory(value,inList=false) {
+  if (Array.isArray(value)) {
+    const items=value.map(item=>packHistory(item,true) ?? null);
+    return inList ? {bsTuple:items} : items;
+  }
+  if (value && typeof value==='object') {
+    const entries=Object.entries(value).filter(([,v])=>v!==undefined && typeof v!=='function');
+    return Object.fromEntries(entries.map(([k,v])=>[k,packHistory(v)]));
+  }
+  return typeof value==='function' ? undefined : value;
+}
+function unpackHistory(value) {
+  if (Array.isArray(value)) return value.map(unpackHistory);
+  if (!value || typeof value!=='object') return value;
+  if (Object.keys(value).length===1 && Array.isArray(value.bsTuple)) return unpackHistory(value.bsTuple);
+  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,unpackHistory(v)]));
+}
+function retryProgress(account) {
+  let button=document.getElementById('progressRetry');
+  if (!button) {
+    button=document.createElement('button');
+    button.id='progressRetry';
+    button.type='button';
+    button.className='practice-choice';
+    button.setAttribute('aria-live','polite');
+    button.style.cssText='position:fixed;inset-inline:12px;bottom:16px;margin:auto;width:fit-content;max-width:90%;z-index:9000';
+    button.dataset.noTranslate='';
+    document.body.append(button);
+  }
+  button.textContent=interfaceText('ההתקדמות לא נשמרה. נסו שוב');
+  button.onclick=()=>flushAccount(account);
+}
 function accountData() {
   return {
     st,cfg,displayName:window._displayName || '',username:window._username || '',
@@ -449,26 +516,43 @@ function accountData() {
   };
 }
 function flushAccount(account) {
-  if (!isCurrentAccount(account)) return;
+  if (loadingProfile || !isCurrentAccount(account)) return;
   clearTimeout(_saveTimer);
   _saveTimer=null;
+  document.getElementById('progressRetry')?.remove();
   const data=accountData();
-  // Both writes capture the current account synchronously. A directory outage
-  // must never prevent the player from saving their own practice.
-  pendingSave=setDoc(doc(db,'users',account.uid),data,{merge:true})
-    .catch(error=>console.warn('Progress save failed',error.code));
+  // Dispatch before yielding. Even if the next player arrives immediately, the
+  // reference and snapshot always belong to the same authenticated learner.
+  const write=async()=>{
+    const payload={...data, st:{...st,history:packHistory(st.history)}};
+    await setDoc(doc(db,'users',account.uid),payload,{merge:true});
+    return true;
+  };
+  const attempt=write().catch(error=>{
+    console.warn('Progress save failed',error.code);
+    if (pendingSave===attempt && isCurrentAccount(account)) retryProgress(account);
+    return false;
+  });
+  pendingSave=attempt;
   syncDirectory(account.uid,data);
 }
 window.fbSave = function() {
   const account=window._fbUser;
-  if (!isCurrentAccount(account)) return;
+  if (loadingProfile || !isCurrentAccount(account)) return;
   clearTimeout(_saveTimer);
   _saveTimer=setTimeout(()=>flushAccount(account),1200);
 };
+function saveBeforeLeaving() {
+  if (_saveTimer) flushAccount(window._fbUser);
+}
+window.addEventListener('pagehide',saveBeforeLeaving);
+document.addEventListener('visibilitychange',()=>{
+  if (document.visibilityState==='hidden') saveBeforeLeaving();
+});
 
 // ── REGISTER ──
 window.fbRegister = async function() {
-  if(registering)return;
+  if(registering || loggingIn || window._fbUser)return;
   const username    = document.getElementById('regUsername').value.trim();
   const pass        = document.getElementById('regPass').value;
   const pass2       = document.getElementById('regPass2').value;
@@ -513,6 +597,7 @@ window.fbRegister = async function() {
     registering = true;
     const resume=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===fakeEmail;
     const cred=resume ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,fakeEmail,pass);
+    if(auth.currentUser!==cred.user)return;
     unfinishedRegistration=cred;
     const claimed = await getDoc(doc(db,'handles',cleanU));
     if(cred.user.uid!==auth.currentUser?.uid)return;
@@ -538,10 +623,6 @@ window.fbRegister = async function() {
     unfinishedRegistration=null;
     if(cred.user.uid!==auth.currentUser?.uid)return;
     resetRegForm();
-    window._displayName = displayName;
-    window._username    = cleanU;
-    window._grade       = grade;
-    window._friends     = [];
     await enterAccount(cred.user,true,true,shareActivity).catch(()=>{
       if (auth.currentUser?.uid===cred.user.uid) showLoadRetry();
     });
@@ -550,11 +631,21 @@ window.fbRegister = async function() {
     document.getElementById('authBtn').textContent = 'הרשמה ✅';
     err.textContent = e.code === 'auth/email-already-in-use' ? 'שם משתמש זה כבר תפוס, בחר אחר' : 'שגיאה: ' + e.message;
     err.style.display = 'block';
-  } finally { registering=false; }
+  } finally {
+    registering=false;
+    // Auth observers are paused while a new profile is being created. Catch
+    // a sign-in or sign-out from another tab that arrived during that write.
+    const user=auth.currentUser;
+    if ((user || null)!==(window._fbUser || null) && (!user || user!==unfinishedRegistration?.user)) {
+      unfinishedRegistration=null;
+      await followAuth(user);
+    }
+  }
 };
 
 // ── LOGIN ──
 window.fbLogin = async function() {
+  if (loggingIn || registering || window._fbUser) return;
   const username = document.getElementById('loginUsername').value.trim();
   const pass     = document.getElementById('loginPass').value;
   const err      = document.getElementById('loginErr');
@@ -578,13 +669,48 @@ window.fbLogin = async function() {
 
 // ── LOGOUT ──
 window.fbLogout = async function() {
-  if (!confirm('להתנתק?')) return;
-  const account=auth.currentUser;
-  if (_saveTimer) flushAccount(account);
-  await Promise.race([Promise.allSettled([window.BrainActivity?.flush(),pendingSave]),
-    new Promise(resolve=>setTimeout(resolve,1800))]);
-  if (auth.currentUser===account) await signOut(auth);
+  const account=window._fbUser;
+  if (!isCurrentAccount(account) || !confirm('להתנתק?')) return;
+  try { localStorage.setItem(signOutKey,account.uid); } catch {}
+  coverAccount();
+  if (_saveTimer || document.getElementById('progressRetry')) flushAccount(account);
+  const save=pendingSave;
+  const activity=window.BrainActivity?.flush();
+  // Lock the UI and discard all in-memory player state immediately, even
+  // on a slow connection. Never wait indefinitely to sign out a shared device.
+  clearAccount();
+  const version=sessionVersion;
+  const waitFor=(work,ms)=>new Promise(resolve=>{
+    const timeout=setTimeout(()=>resolve(false),ms);
+    Promise.resolve(work).then(value=>{clearTimeout(timeout);resolve(value);},
+      ()=>{clearTimeout(timeout);resolve(false);});
+  });
+  const [saved]=await Promise.all([waitFor(save,8000),waitFor(activity,1800)]);
+  await finishSignOut(account,version,saved);
 };
+function forgetSignOut(uid) {
+  try {
+    if (localStorage.getItem(signOutKey)===uid) localStorage.removeItem(signOutKey);
+  } catch {}
+}
+async function finishSignOut(account,version,saved) {
+  if (auth.currentUser!==account || version!==sessionVersion) return;
+  try {
+    await signOut(auth);
+    forgetSignOut(account.uid);
+    if (saved===false && !auth.currentUser) showToast(interfaceText('ייתכן שהשינויים האחרונים לא נשמרו.'));
+  } catch(error) {
+    console.warn('Sign-out failed',error.code);
+    if (version!==sessionVersion) return;
+    const retry=loadingScreen.querySelector('button');
+    loadingScreen.querySelector('[role=status]').textContent=interfaceText('ההתנתקות נכשלה. נסו שוב.');
+    retry.hidden=false;
+    retry.onclick=()=>{
+      retry.hidden=true;
+      finishSignOut(account,version,saved);
+    };
+  }
+}
 
 // ── SAVE USERNAME (setup screen) ──
 window.fbSaveUsername = async function() {

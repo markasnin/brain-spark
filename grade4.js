@@ -11,7 +11,7 @@
 //   Measurement: unit conversions (km↔m↔cm↔mm, kg↔g, l↔ml, hours↔min↔sec)
 //   Data: mean (average) introduced HERE; bar charts, reading tables
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'ד', gradeName: 'כיתה ד', gradeEmoji: '🔮', gradeColor: '#9b59b6',
   availableCategories: ['add','sub','mul','div','word','shapes','fractions','measurement','data'],
   availableLearnTopics: ['division','shapes','fractions','measurement','data'],

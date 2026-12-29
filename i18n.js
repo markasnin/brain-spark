@@ -8,6 +8,9 @@ const uiTranslations = new Map(`
 נטוי|Italic|Курсив|مائل|Italique|Курсив
 צירוף קובץ (PNG, JPG, PDF · 750 KiB)|Attach a file (PNG, JPG, PDF · 750 KiB)|Прикрепить файл (PNG, JPG, PDF · 750 КіБ)|إرفاق ملف (PNG، JPG، PDF · ٧٥٠ كيبيبايت)|Joindre un fichier (PNG, JPG, PDF · 750 Kio)|Додати файл (PNG, JPG, PDF · 750 КіБ)
 בחרו קובץ PNG, JPG או PDF עד 750 KiB|Choose a PNG, JPG or PDF up to 750 KiB.|Выберите PNG, JPG или PDF до 750 КіБ.|اختر ملف PNG أو JPG أو PDF حتى ٧٥٠ كيبيبايت.|Choisis un PNG, JPG ou PDF de 750 Kio maximum.|Вибери PNG, JPG або PDF до 750 КіБ.
+ההתקדמות לא נשמרה. נסו שוב|Progress wasn’t saved. Try again|Прогресс не сохранён. Повторить|لم يُحفظ التقدم. أعِد المحاولة|Progression non enregistrée. Réessayer|Прогрес не збережено. Повторити
+ייתכן שהשינויים האחרונים לא נשמרו.|Your latest changes may not have been saved.|Последние изменения могли не сохраниться.|ربما لم تُحفظ التغييرات الأخيرة.|Les dernières modifications n’ont peut-être pas été enregistrées.|Останні зміни могли не зберегтися.
+ההתנתקות נכשלה. נסו שוב.|Couldn’t sign out. Try again.|Не удалось выйти. Попробуйте снова.|تعذّر تسجيل الخروج. حاول مجددًا.|La déconnexion a échoué. Réessayez.|Не вдалося вийти. Спробуйте ще раз.
 טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
 נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
 תיבת הדיווחים שלי|Reports inbox|Входящие сообщения|صندوق البلاغات|Boîte de réception|Вхідні повідомлення
