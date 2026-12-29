@@ -14,9 +14,10 @@ const screens = ['home', 'minigameScreen'].map(id => ({
 }));
 const document = {
   documentElement: {dataset: {}}, addEventListener: noop,
+  createElement: () => ({}), head: {append: el=>el.onload()},
   getElementById: id => screens.find(s => s.id === id),
   querySelectorAll: selector => selector === '.scr' ? screens : [],
-  querySelector: selector => selector === '.scr.on' || selector === '#' + active + '.on'
+  querySelector: selector => selector.startsWith('meta') ? {content:'test'} : selector === '.scr.on' || selector === '#' + active + '.on'
     ? document.getElementById(active) : null
 };
 const env = vm.createContext({
@@ -29,14 +30,15 @@ const env = vm.createContext({
 env.window = env;
 
 // Keep inline scripts in page order so a late window.show override affects these clicks.
-const files = ['ui.js', 'activity-tracker.js', 'arcade-art.js', 'arcade-rounds.js',
-  'mushroom-art.js', 'mushroom.js', 'arcade.js'];
+const files = ['ui.js', 'activity-tracker.js', 'mushroom.js', 'arcade.js'];
 for (const [,attrs,inline] of read('index.html').matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   const file = attrs.match(/\bsrc=["']([^"'?]+)/i)?.[1];
   if (file && !files.includes(file)) continue;
   vm.runInContext(file ? read(file) : inline, env, {filename: file || 'index.html'});
-  if (file === 'ui.js') env.createStars = env.updateHome = noop;
+  if (file === 'ui.js') env.updateHome = noop;
 }
+for (const file of ['arcade-art.js','arcade-rounds.js','mushroom-art.js'])
+  vm.runInContext(read(file),env,{filename:file});
 
 const click = dataset => onClick({target: {closest: () => ({dataset})}});
 for (const destination of ['hub', 'home']) {

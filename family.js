@@ -1,4 +1,3 @@
-import qrcode from './qrcode.js?v=161';
 import {doc, collection, getDoc, setDoc, deleteDoc, writeBatch, onSnapshot, query, where, runTransaction, serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const labels = {
@@ -100,6 +99,7 @@ function reset(){
  scanner?.close();
  roleDialog?.close();
  adminPractice=false;
+ inviteImage=null;
  shownInvite='';codeDraft=undefined;
  for(const stop of taskListeners.values())stop();taskListeners.clear();
  subscriptions.forEach(stop=>stop());subscriptions=[];uid=null;role=null;links=[];tasks=[];selected=null;active=null;
@@ -112,14 +112,15 @@ function listen(path,field,receive){
    receive(snap.docs.map(d=>({...d.data(),id:d.id})));refresh();
  },()=>{if(session===uid)showToast(label('error'));}));
 }
-async function init(user){
+async function init(user,profileReady){
  reset();if(!user)return;
  uid=user.uid;
- const snap=await getDoc(profile(uid));
+ const [snap]=await Promise.all([getDoc(profile(uid)),profileReady]);
  if(uid!==user.uid)return;
  role=snap.data()?.role;
  adminPractice=role==='parent' && snap.data()?.adminPractice===true;
  if(role==='child' && GRADE_FILES[window._grade] && snap.data().grade!==window._grade)await window._fb.updateDoc(profile(uid),{grade:window._grade});
+ if(uid!==user.uid)return;
  if(role){
    const field=role==='parent'?'parent':'child';
    listen('familyLinks',field,rows=>{
@@ -228,6 +229,7 @@ function familyHeading(title){
  root.replaceChildren(header);
  return header;
 }
+let inviteImage;
 function parentInvite(){
  const section=panel('connect','family-invite');
  const details=element('div');
@@ -242,8 +244,20 @@ function parentInvite(){
  details.append(element('p',label('scan')),title,controls,element('p',label('shared')));
  const url=new URL(location.pathname,location.origin);
  url.hash=new URLSearchParams({family:uid}).toString();
- const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
- const image=element('img');image.className='family-qr';image.src=qr.createDataURL(6,24);
+ const image=element('img');image.className='family-qr';
+ const parent=uid;
+ if(!inviteImage || inviteImage.url!==url.href){
+   const ready=import('./qrcode.js?v=162').then(({default:qrcode})=>{
+     const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
+     return qr.createDataURL(6,24);
+   });
+   inviteImage={url:url.href,ready};
+ }
+ inviteImage.ready.then(src=>{
+   if(uid===parent && image.isConnected)image.src=src;
+ }).catch(()=>{
+   if(uid===parent && image.isConnected){inviteImage=null;image.remove();}
+ });
  image.alt=label('qrAlt');image.setAttribute('aria-label',label('qrAlt'));
  section.append(details,image);
  return section;
@@ -286,7 +300,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=161');
+   await import('./jsQR.js?v=162');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;
@@ -413,7 +427,7 @@ function options(select,items){select.replaceChildren(...items.map(([v,text])=>n
 async function editor(link,initialView='build'){
  const session=uid;
  selected=link.child;
- const snap=await getDoc(profile(link.child));
+ const [snap]=await Promise.all([getDoc(profile(link.child)),BrainAssets.prepare('practice')]);
  if(uid!==session||selected!==link.child||!links.some(l=>l.id===link.id&&l.accepted))return;
  const grade=snap.data()?.grade;
  if(!GRADE_FILES[grade])throw Error();
@@ -518,6 +532,7 @@ function reviewAnswers(task,previous){
  return details;
 }
 function play(t){
+ if(BrainAssets.defer('practice',()=>play(t)))return;
  if(window.GRADE_CONFIG?.gradeId!==t.grade){showToast(label('wrongGrade'));return;}
  active=t.id;root.replaceChildren();
  const q=assignmentQuestion(t,t.index);

@@ -179,6 +179,7 @@
     return `<button data-action="sound" title="${t(sound?'soundOn':'soundOff')}" aria-label="${t('sound')}" aria-pressed="${sound}">${sound?'🔊':'🔇'}</button>`;
   }
   function hub(){
+    if(window.BrainAssets?.defer('arcade',hub))return;
     if(!grade())return;
     stopDrag();
     id=null;inQuest=false;loadTrip();
@@ -586,6 +587,8 @@
         screen.querySelector('.dial input[type=number]')?.focus({preventScroll:true});
         break;
       case 'classic':{
+        const game=id;
+        if(window.BrainAssets?.defer('classic',()=>{if(game===id && btn.isConnected)btn.click();}))return;
         window._launchGame(id);
         if(!screen.querySelector('[data-menu]')){
           const nav=document.createElement('button');
