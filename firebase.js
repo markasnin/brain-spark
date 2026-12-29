@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=162";
+import "./family.js?v=163";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -57,7 +57,7 @@ async function activityPage(source, since, cursor) {
   return {data,cursor:page.size === size ? page.docs.at(-1) : null};
 }
 
-function startActivity(user,signIn,isNew) {
+function startActivity(user,signIn,isNew,shareActivity) {
   const uid = user.uid;
   const connect = () => window.BrainActivity?.connect({
     uid, signIn, isNew,
@@ -71,12 +71,26 @@ function startActivity(user,signIn,isNew) {
   });
   const prefs = document.getElementById('activityPrefs');
   const enabled = prefs.querySelector('input');
-  const key = 'brainspark.activity.disabled';
-  try { enabled.checked = localStorage.getItem(key) !== 'yes'; }
-  catch { enabled.checked = false; }
+  // Consent is specific to this account on this device. A shared browser's
+  // old opt-out flag cannot establish which player chose to share activity.
+  const key = 'brainspark.activity.optIn.'+uid;
+  function remember(value) {
+    try {
+      if(value) localStorage.setItem(key,'yes');
+      else localStorage.removeItem(key);
+    } catch {} // If storage is unavailable the choice lasts for this visit.
+  }
+  enabled.checked = false;
+  if (isNew) {
+    enabled.checked = shareActivity === true;
+    remember(enabled.checked);
+  } else {
+    try { enabled.checked = localStorage.getItem(key)==='yes'; } catch {}
+  }
   prefs.hidden = false;
   enabled.onchange = () => {
-    try { localStorage.setItem(key,enabled.checked ? 'no' : 'yes'); } catch {}
+    if (auth.currentUser?.uid !== uid) return;
+    remember(enabled.checked);
     if (enabled.checked) {
       signIn = isNew = false;
       connect();
@@ -219,10 +233,11 @@ window._fb = {
 };
 
 // ── AUTH STATE ──
-load();
-createStars();
+// Registration must never copy another learner's locally cached activity.
 const initialState=structuredClone(st);
 const initialConfig=structuredClone(cfg);
+load();
+createStars();
 let registering = false;
 let unfinishedRegistration;
 function clearAccount(){
@@ -265,7 +280,7 @@ onAuthStateChanged(auth, async user => {
     if (retry) retry.hidden = false;
   }
 });
-async function enterAccount(user,signIn=false,isNew=false) {
+async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
   if (user) {
     if(window._fbUser?.uid!==user.uid)clearAccount();
     window._fbUser = user;
@@ -276,7 +291,7 @@ async function enterAccount(user,signIn=false,isNew=false) {
       .catch(e=>console.warn('Family profile unavailable',e.code))]);
     if (auth.currentUser?.uid!==user.uid) return;
     window.applyGenderTheme?.(window._gender);
-    startActivity(user,signIn,isNew);
+    startActivity(user,signIn,isNew,shareActivity);
     if (window.familyAccounts.parentHomeOnly()) {
       syncActivityRoute();
       return;
@@ -297,6 +312,12 @@ async function enterAccount(user,signIn=false,isNew=false) {
     syncActivityRoute();
   } else {
     clearAccount();
+    if (window._fbUser) {
+      resetRegForm();
+      switchAuthTab('login');
+      document.getElementById('loginPass').value='';
+      document.getElementById('loginUsername').value='';
+    }
     window._fbUser = null;
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     for(const [id,text] of [['loginBtn','🚀 כניסה'],['authBtn','הרשמה ✅']]){const button=document.getElementById(id);button.disabled=false;button.textContent=text;}
@@ -412,42 +433,19 @@ window.fbSave = function() {
   }, 1200);
 };
 
-// ── USERNAME AVAILABILITY CHECK ──
-let _unameCheckTimer = null;
-window.scheduleUsernameCheck = function(immediate = false) {
-  clearTimeout(_unameCheckTimer);
-  _unameCheckTimer = setTimeout(async () => {
-    const val   = document.getElementById('regUsername').value.trim();
-    const badge = document.getElementById('regUsernameBadge');
-    if (!badge || !auth.currentUser) return;
-    const clean = val.toLowerCase().replace(/[^\u05d0-\u05eaa-z0-9]/g, '');
-    if (!clean || clean.length < 2) { badge.style.display = 'none'; return; }
-    badge.style.cssText = 'display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:var(--txt2);margin-top:-8px;margin-bottom:10px;';
-    badge.textContent = '⏳ בודק...';
-    try {
-      const snap = await getDoc(doc(db,'handles',clean));
-      if (!snap.exists()) {
-        badge.style.cssText = 'display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid rgba(46,213,115,.4);background:rgba(46,213,115,.12);color:var(--a3);margin-top:-8px;margin-bottom:10px;';
-        badge.textContent = '✅ פנוי!';
-      } else {
-        badge.style.cssText = 'display:inline-flex;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid rgba(255,71,87,.4);background:rgba(255,71,87,.12);color:var(--a1);margin-top:-8px;margin-bottom:10px;';
-        badge.textContent = '❌ תפוס — נסה שם אחר';
-      }
-    } catch(e) { badge.style.display = 'none'; }
-  }, immediate ? 0 : 600);
-};
-
 // ── REGISTER ──
 window.fbRegister = async function() {
+  if(registering)return;
   const username    = document.getElementById('regUsername').value.trim();
   const pass        = document.getElementById('regPass').value;
   const pass2       = document.getElementById('regPass2').value;
   const role = document.getElementById('regRole').value;
   const grade = role==='child'?document.getElementById('regGrade').value:'';
   const displayName = document.getElementById('regDisplayName').value.trim();
-  const gender      = window.getSelectedGender ? window.getSelectedGender('reg') : '';
+  const gender      = role==='child' && window.getSelectedGender ? window.getSelectedGender('reg') : '';
   const contactEmail= document.getElementById('regEmail')?.value.trim() || '';
-  const termsAccepted = document.getElementById('regTermsRow')?.classList.contains('accepted') || false;
+  const terms = document.getElementById('regTermsChk');
+  const shareActivity = document.getElementById('regActivity').checked;
   const err = document.getElementById('authErr');
   err.style.display = 'none';
 
@@ -456,10 +454,15 @@ window.fbRegister = async function() {
   if (role==='child' && !grade)  { err.textContent='בחר כיתה'; err.style.display='block'; return; }
   if (pass.length < 12) { err.textContent='סיסמה חייבת להיות לפחות 12 תווים'; err.style.display='block'; return; }
   if (pass !== pass2)  { err.textContent='הסיסמאות לא תואמות'; err.style.display='block'; return; }
-  if (!termsAccepted)  {
-    err.textContent='יש לאשר את תנאי השימוש כדי להמשיך'; err.style.display='block';
-    document.getElementById('regTermsRow').style.animation='shk .4s';
-    setTimeout(()=>document.getElementById('regTermsRow').style.animation='',400); return;
+  if (!terms.checked) {
+    const warning=document.getElementById('consentError');
+    warning.textContent=interfaceText(role==='child'
+      ? 'נדרש אישור של הורה או אפוטרופוס לפתיחת חשבון ילד.'
+      : 'כדי ליצור חשבון יש לאשר את התנאים ואת השימוש במידע.');
+    warning.hidden=false;
+    terms.setAttribute('aria-invalid','true');
+    terms.focus();
+    return;
   }
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
     err.textContent='כתובת מייל לא תקינה'; err.style.display='block'; return;
@@ -494,11 +497,12 @@ window.fbRegister = async function() {
     writeDirectory(batch,cred.user.uid,userData);
     await batch.commit();
     unfinishedRegistration=null;
+    resetRegForm();
     window._displayName = displayName;
     window._username    = cleanU;
     window._grade       = grade;
     window._friends     = [];
-    await enterAccount(cred.user,true,true);
+    await enterAccount(cred.user,true,true,shareActivity);
   } catch(e) {
     document.getElementById('authBtn').disabled = false;
     document.getElementById('authBtn').textContent = 'הרשמה ✅';

@@ -112,13 +112,14 @@ html,body{min-height:100vh;font-family:'Rubik',sans-serif;background:var(--bg);c
 /* ── Terms checkbox ── */
 .terms-row{display:flex;align-items:flex-start;gap:10px;padding:12px;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.09);border-radius:12px;margin-bottom:14px;cursor:pointer;transition:border-color .2s;}
 .terms-row:hover{border-color:rgba(255,255,255,.18);}
-.terms-row.accepted{border-color:rgba(46,213,115,.4);background:rgba(46,213,115,.06);}
-.terms-chk{width:22px;height:22px;flex-shrink:0;border-radius:6px;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .2s;background:transparent;}
-.terms-row.accepted .terms-chk{background:var(--a3);border-color:var(--a3);}
-.terms-chk-inner{color:#fff;font-size:.85rem;display:none;}
-.terms-row.accepted .terms-chk-inner{display:block;}
-.terms-text{font-size:.82rem;color:var(--txt2);line-height:1.55;}
-.terms-text a{color:var(--a4);text-decoration:underline;cursor:pointer;}
+#regForm .terms-row:has(:checked){border-color:#539980;background:var(--rule-fill)}
+#regForm .terms-row input {width:20px;height:20px;flex:0 0 20px;margin:1px 0;cursor:pointer;accent-color:#246b57}
+#regForm .terms-row:focus-within {outline:2px solid var(--reading-ink);outline-offset:3px}
+#regForm .terms-row {margin-bottom:10px;color:var(--reading-ink);border:1px solid var(--reading-line);gap:12px}
+#regForm .terms-row.optional {margin-bottom:16px}
+#regForm .terms-text {color:inherit;font-size:.88rem;line-height:1.5}
+#consentError {font-size:.9rem;font-weight:600;color:#ffb4bb;margin:0 0 12px}
+html[data-appearance=light] #consentError {color:#9a2640}
 
 /* ── Optional email note ── */
 .email-note{font-size:.76rem;color:var(--txt2);display:flex;align-items:center;gap:5px;margin-top:-8px;margin-bottom:12px;opacity:.8;}
@@ -2568,7 +2569,7 @@ html[data-appearance=light] #auth-scr :is(.auth-label,.reg-step-title,.terms-tex
 }
 html[data-appearance=light] #auth-scr .auth-label {font-weight:500;font-size:.88rem}
 html[data-appearance=light] #auth-scr :is(.reg-step-sub,.rgc-sub) {color:var(--reading-muted)}
-html[data-appearance=light] #auth-scr :is(.reg-back-link,.terms-text a) {color:#51417b;font-weight:600}
+html[data-appearance=light] #auth-scr :is(.reg-back-link,.privacy-open) {color:#51417b;font-weight:600}
 html[data-appearance=light] #auth-scr :is(.reg-grade-card,.gender-btn,.terms-row,.reg-step-dot) {
   background:var(--example-fill);color:var(--reading-muted);border:1px solid var(--reading-line);box-shadow:none;
 }
@@ -2578,12 +2579,9 @@ html[data-appearance=light] #auth-scr :is(.reg-grade-card.selected,.gender-btn.s
 }
 html[data-appearance=light] #auth-scr .reg-step-line {background:var(--reading-line)}
 html[data-appearance=light] #auth-scr .reg-step-line.done {background:#47836e}
-html[data-appearance=light] #auth-scr :is(.terms-row.accepted,.reg-step-dot.done) {
+html[data-appearance=light] #auth-scr :is(.terms-row:has(:checked),.reg-step-dot.done) {
   color:#225944;background:var(--rule-fill);border-color:#60957f;
 }
-html[data-appearance=light] #auth-scr .terms-chk {background:white;border-color:var(--auth-edge)}
-html[data-appearance=light] #auth-scr .accepted .terms-chk {background:#28664f;border-color:#28664f}
-html[data-appearance=light] #auth-scr #regUsernameBadge {color:var(--reading-ink)!important;background:var(--example-fill)!important}
 html[data-appearance=light] #auth-scr .reg-grade-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
 html[data-appearance=light] #auth-scr :is(.gender-btn,.reg-grade-card) {min-width:0;overflow-wrap:anywhere}
 @media(max-width:440px) {
@@ -2774,4 +2772,48 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) */
 }
 @media (prefers-reduced-motion:reduce) {
   #appearanceToggle.bs-sky * {transition:none}
+}
+
+/* Registration and the shared privacy notice. */
+#auth-scr .auth-card:has(#regForm.on) {max-width:460px}
+#regForm .reg-notice {
+  margin:12px 0 18px;padding:14px 16px 8px;border-radius:15px;
+  background:var(--example-fill);color:var(--reading-ink);
+  border:1px solid var(--reading-line);font-size:.87rem;line-height:1.5;text-align:start;
+}
+#regNotice p {margin:6px 0 0}
+#regNotice strong {font-size:.95rem}
+#regForm .reg-grade-card {font-family:inherit;min-width:0;overflow-wrap:anywhere}
+#regForm .reg-grade-card span {display:block}
+#regForm .privacy-heading {display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap;margin:4px 0 8px;font-size:.95rem;color:var(--reading-ink)}
+#regForm .privacy-open,#regForm .reg-back-link,#activityPrefs .privacy-open {
+  font:600 .9rem/1.4 'Rubik',sans-serif;cursor:pointer;
+  min-height:40px;padding:6px 0;background:none;box-shadow:none;
+  color:var(--reading-ink);border:0;text-decoration:underline;text-underline-offset:3px;
+}
+#regForm .reg-back-link {display:block;margin:8px auto 0}
+#activityPrefs .privacy-open {display:block;margin:auto}
+#regForm .privacy-open {text-align:start;color:#b5dcff}
+html[data-appearance=light] #regForm .privacy-open {color:#344f78}
+#termsModal {
+  margin:auto;padding:0;width:min(96vw - 16px,540px);max-height:88vh;max-height:88dvh;
+  color:var(--reading-ink);background:var(--reading-fill);border-radius:20px;
+  border:1px solid var(--reading-line);box-shadow:0 18px 60px #10172e44;overflow:hidden;
+}
+#termsModal[open] {display:flex;flex-direction:column}
+#termsModal::backdrop {background:#0d1227a6}
+#termsModal header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--example-fill);border-bottom:1px solid var(--reading-line)}
+#termsModal h2 {color:inherit;font-size:1.22rem;line-height:1.25;margin:0;overflow-wrap:anywhere}
+#termsModal header button {font-size:1.4rem;color:inherit;background:var(--reading-fill);border:1px solid var(--reading-line);border-radius:12px;width:44px;flex:0 0 44px;height:44px;cursor:pointer}
+#termsModal .privacy-copy {overflow:auto;overscroll-behavior:contain;padding:20px;line-height:1.55;font-size:1rem;text-align:start;overflow-wrap:anywhere}
+#termsModal h3 {font-size:1.05rem;margin:18px 0 6px}
+#termsModal p {margin:0 0 8px}
+@media(max-width:440px) {
+  #termsModal header {padding:10px 12px;gap:8px}
+  #termsModal h2 {font-size:1.05rem}
+  #termsModal .privacy-copy {padding:14px}
+  #auth-scr .auth-card:has(#regForm.on) {padding:20px 14px}
+  #regForm .reg-grade-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #regForm .reg-grade-card {padding-inline:4px}
+  #regForm .reg-notice {padding-inline:12px}
 }
