@@ -605,9 +605,32 @@ window.getSelectedGender = function(idPrefix) {
   return sel ? sel.dataset.value : '';
 };
 
-function showTermsModal()  { const m=document.getElementById('termsModal'); if(m) m.style.display='flex'; }
-function closeTermsModal() { const m=document.getElementById('termsModal'); if(m) m.style.display='none'; }
-function toggleRegTerms()  { const r=document.getElementById('regTermsRow'); if(r) r.classList.toggle('accepted'); }
+function showTermsModal() {
+  const dialog=document.getElementById('termsModal');
+  dialog.showModal();
+  dialog.querySelector('.privacy-copy').scrollTop=0;
+}
+function closeTermsModal() { document.getElementById('termsModal').close(); }
+
+function resetSignUpChecks() {
+  const terms=document.getElementById('regTermsChk');
+  terms.checked=false;
+  terms.removeAttribute('aria-invalid');
+  document.getElementById('consentError').hidden=true;
+  document.getElementById('regActivity').checked=false;
+}
+function syncRegistrationRole() {
+  const parent=document.getElementById('regRole').value==='parent';
+  document.getElementById('learnerFields').hidden=parent;
+  document.getElementById('guardianConsent').hidden=parent;
+  document.getElementById('adultConsent').hidden=!parent;
+  resetSignUpChecks();
+}
+document.getElementById('regTermsChk')?.addEventListener('change',event=>{
+  if(!event.target.checked)return;
+  event.target.removeAttribute('aria-invalid');
+  document.getElementById('consentError').hidden=true;
+});
 
 // ── Multi-step registration ──
 let _regCurrentStep = 1;
@@ -620,8 +643,6 @@ function regGoStep(step) {
       const user = document.getElementById('regUsername').value.trim();
       if (!name||name.length<2) { err.textContent='שם תצוגה חייב להיות לפחות 2 תווים'; err.style.display='block'; document.getElementById('regDisplayName').focus(); return; }
       if (!user||user.length<2) { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; document.getElementById('regUsername').focus(); return; }
-      const badge = document.getElementById('regUsernameBadge');
-      if (badge && badge.textContent.includes('תפוס')) { err.textContent='שם המשתמש הזה תפוס — בחר שם אחר'; err.style.display='block'; document.getElementById('regUsername').focus(); return; }
     }
     if (_regCurrentStep===2) {
       if (document.getElementById('regRole').value==='child' && !document.getElementById('regGrade').value) { err.textContent='בחר כיתה להמשיך'; err.style.display='block'; return; }
@@ -637,6 +658,7 @@ function regGoStep(step) {
     else dot.textContent=i;
   }
   for (let i=1;i<=2;i++) document.getElementById('rline'+i).classList.toggle('done',step>i);
+  if (_regCurrentStep===3 && step!==3) resetSignUpChecks();
   _regCurrentStep = step;
 }
 
@@ -650,18 +672,20 @@ function selectSetGrade(grade) {
 }
 function selectRegGrade(grade) {
   document.getElementById('regGrade').value = grade;
-  document.querySelectorAll('.reg-grade-card').forEach(c => c.classList.toggle('selected', c.dataset.grade===grade));
+  document.querySelectorAll('#regForm .reg-grade-card').forEach(card=>{
+    const selected=card.dataset.grade===grade;
+    card.classList.toggle('selected',selected);
+    card.setAttribute('aria-pressed',String(selected));
+  });
 }
 
 function resetRegForm() {
   regGoStep(1);
   ['regDisplayName','regUsername','regEmail','regPass','regPass2'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('regRole').value='child';
-  document.getElementById('learnerFields').hidden=false;
-  document.getElementById('regGrade').value='';
-  document.querySelectorAll('.reg-grade-card').forEach(c=>c.classList.remove('selected'));
+  syncRegistrationRole();
+  selectRegGrade('');
   document.querySelectorAll('#regGenderPicker .gender-btn').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});
-  const tr=document.getElementById('regTermsRow'); if(tr) tr.classList.remove('accepted');
   document.getElementById('authErr').style.display='none';
 }
 
