@@ -453,7 +453,7 @@ function worksheetProblem(grade,cat,diff,key){
     return math?filled+'\n⁦'+math+'⁩':filled;
   });
   return {type:'num',grade,cat,diff,text:texts[0],localized:texts.slice(1,4),extraLocalizations:{fr:texts[4],uk:texts[5]},
-    answer,visual,...(fraction?{fraction}:{}),diagramUnknown:Boolean(visual && ['board20','board50','board100','table','signedLine','percentTable'].includes(key)),variantKey:cat+':'+key,pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
+    answer,...(visual ? {visual} : {}),...(fraction?{fraction}:{}),diagramUnknown:Boolean(visual && ['board20','board50','board100','table','signedLine','percentTable'].includes(key)),variantKey:cat+':'+key,pts:ptsForQ(cat,diff),hint:{type:'text',msg:variantHint[0]}};
 }
 
 // Keep skill titles short enough to scan on a phone in each supported language.

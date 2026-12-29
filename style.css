@@ -2817,3 +2817,14 @@ html[data-appearance=light] #regForm .privacy-open {color:#344f78}
   #regForm .reg-grade-card {padding-inline:4px}
   #regForm .reg-notice {padding-inline:12px}
 }
+
+#progressWaiting {
+  max-width:calc(100vw - 32px);
+  white-space:normal;
+  text-align:center;
+  border-radius:14px;
+  background:var(--card);
+  color:var(--txt);
+  border:1px solid var(--spark-line);
+  box-shadow:0 5px 18px #0002;
+}

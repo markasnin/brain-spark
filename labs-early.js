@@ -16,11 +16,11 @@ function earlyLabs(grade,cat,edition=10) {
   const track=(...steps)=>steps.join('  →  ');
   const nearby=(n,d=1)=>[n-d,n,n+d];
   const grid=(cols,rows,shade)=>worksheetGrid(cols,rows,()=>'', '',shade);
-  const dots=(x,y,n,columns=5,cross=0)=>Array.from({length:n},(_,i)=>{
+  const dots=(x,y,n,columns=5,cross=0)=>'<g fill="#257a78">'+Array.from({length:n},(_,i)=>{
     const u=x+(i%columns)*23, v=y+Math.floor(i/columns)*23;
-    return `<circle cx="${u}" cy="${v}" r="8" fill="#257a78" ${i<n-cross?'data-counter="true"':''}/>`+
+    return `<circle cx="${u}" cy="${v}" r="8" ${i<n-cross?'data-counter=""':''}/>`+
       (i>=n-cross?worksheetLine(u-9,v-9,u+9,v+9,'#ca462b',4)+worksheetLine(u-9,v+9,u+9,v-9,'#ca462b',4):'');
-  }).join('');
+  }).join('')+'</g>';
   const entry=(id,diff,title,make)=>lab('early-'+g+'-'+cat+'-'+id,diff,title,make);
 
   // addition-substraction-pic-1, solving-exercises-ways-2, num-diff-1-3

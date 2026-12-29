@@ -11,6 +11,7 @@ const uiTranslations = new Map(`
 ההתקדמות לא נשמרה. נסו שוב|Progress wasn’t saved. Try again|Прогресс не сохранён. Повторить|لم يُحفظ التقدم. أعِد المحاولة|Progression non enregistrée. Réessayer|Прогрес не збережено. Повторити
 ייתכן שהשינויים האחרונים לא נשמרו.|Your latest changes may not have been saved.|Последние изменения могли не сохраниться.|ربما لم تُحفظ التغييرات الأخيرة.|Les dernières modifications n’ont peut-être pas été enregistrées.|Останні зміни могли не зберегтися.
 ההתנתקות נכשלה. נסו שוב.|Couldn’t sign out. Try again.|Не удалось выйти. Попробуйте снова.|تعذّر تسجيل الخروج. حاول مجددًا.|La déconnexion a échoué. Réessayez.|Не вдалося вийти. Спробуйте ще раз.
+עדיין שומרים את ההתקדמות. השאירו את הדף פתוח.|Still saving your progress. Keep this page open.|Сохраняем прогресс. Не закрывайте страницу.|ما زال حفظ تقدمك جاريًا. أبقِ هذه الصفحة مفتوحة.|Enregistrement en cours. Gardez cette page ouverte.|Зберігаємо прогрес. Залиште сторінку відкритою.
 טוענים…|Loading…|Загрузка…|جارٍ التحميل…|Chargement…|Завантаження…
 נסו שוב|Try again|Попробовать снова|حاول مجددًا|Réessayer|Спробувати ще раз
 תיבת הדיווחים שלי|Reports inbox|Входящие сообщения|صندوق البلاغات|Boîte de réception|Вхідні повідомлення

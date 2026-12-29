@@ -61,6 +61,8 @@ function finishScript(script){
   let finishWrite;
   env.familyAccounts={syncGrade:()=>new Promise(resolve=>{finishWrite=resolve;})};
   const choice=env.selectGrade('ג');
+  env.filterHist('bad');
+  const activeFilter=node('hfBad').style.background;
   const history={cat:'add',diff:'easy',qObj:{text:'1+1',answer:2}};
   env.st.history.push(history);
   node('histList').textContent=history.qObj.text;
@@ -92,6 +94,9 @@ function finishScript(script){
   assert.equal(saves,0);
   assert.equal(opens,0);
 
+  env.openHistory();
+  assert.equal(node('hfAll').style.background,activeFilter);
+  assert.notEqual(node('hfBad').style.background,node('hfAll').style.background);
   env.retryFromHistory(history);
   env.skipQ();
   env.useHint();

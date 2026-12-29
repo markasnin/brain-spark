@@ -103,6 +103,7 @@ export async function getDoc(ref) {
 }
 function apply(ref,value,opts) {
   const previous=store.docs[ref.key];
+  if(opts?.merge && value.st)value.st={...previous?.st,...value.st};
   store.docs[ref.key]=opts?.merge ? {...previous,...value} : value;
 }
 export function writeBatch() {
@@ -125,10 +126,16 @@ export async function setDoc(ref,data,opts) {
   apply(ref,copy,opts);
 }
 export const updateDoc=(ref,data)=>setDoc(ref,data,{merge:true});
+export async function runTransaction(db,callback) {
+  const writes=[];
+  const result=await callback({get:getDoc,set:(ref,data,opts)=>writes.push([ref,data,opts])});
+  for (const args of writes) await setDoc(...args);
+  return result;
+}
 function unused() { throw Error('unexpected SDK call'); }
 export { unused as deleteDoc, unused as deleteUser, unused as updatePassword,
   unused as EmailAuthProvider, unused as reauthenticateWithCredential,
-  unused as sendPasswordResetEmail, unused as Bytes, unused as runTransaction,
+  unused as sendPasswordResetEmail, unused as Bytes,
   unused as increment, unused as orderBy, unused as limit, unused as startAfter,
   unused as addDoc, unused as serverTimestamp, unused as getDocsFromServer };
 """
@@ -339,7 +346,7 @@ CHECK = r"""
     save();
     await wait(()=>$('#progressRetry'),'failed save needs a retry');
     $('#progressRetry').click();
-    await wait(()=>!f.pending && !$('#progressRetry'),'retry failed');
+    await wait(()=>!f.pending && !$('#progressRetry') && !$('#progressWaiting') && stored(A).st._savedAt===st._savedAt,'retry failed');
     f.failSignOut=true;
     $('.app-logout').click();
     check(!window._fbUser && !$('#home.on') && $('#startup'),'sign-out left the old screen active');
