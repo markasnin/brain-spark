@@ -10,24 +10,17 @@ uiTranslations.set('נתוני פעילות מקושרים לחשבון וכול
 ]);
 
 window.ActivityReport = (() => {
-  const {grades,games,topics,skill} = window.BrainActivity;
+  const {grades,games,topics} = window.BrainActivity;
   const time = x => {
     const ms = typeof x?.toMillis === 'function' ? x.toMillis() : x;
     return Number.isFinite(ms) && ms>0 && ms<=8640000000000000 ? ms : 0;
   };
   const count = x => Number.isInteger(x) && x >= 0 && x <= 86400 ? x : 0;
   const safeGrade = x => grades.includes(x) ? x : 'unknown';
-  // Project stored progress immediately. Keep no answers, messages or contact fields.
+  // The roster comes from the friend directory. Activity comes only from shared sessions.
   function profile(uid,d) {
     const name = [d.username,d.displayName].find(s=>typeof s==='string' && s.trim()) || '—';
-    const history = [];
-    if (Array.isArray(d.st?.history)) for(const h of d.st.history.slice(-200)) {
-      if (!topics.has(h?.cat) || !time(h.ts)) continue;
-      const q=h.qObj || h;
-      history.push({ts:time(h.ts),grade:safeGrade(q.grade),cat:h.cat,key:skill(q)});
-    }
-    const bestStreak=Math.max(count(d.st?.dailyRun?.best),count(d.st?.dailyRun?.count),count(d.st?.bestStreak));
-    return {uid,name:name.slice(0,120),grade:safeGrade(d.grade),created:time(d.createdAt),bestStreak,history};
+    return {uid,name:name.slice(0,120),grade:safeGrade(d.grade),bestStreak:count(d.st?.bestStreak)};
   }
   function bucket(map,key) {
     if(!map.has(key)) map.set(key,{key,users:new Set(),total:0,finishes:0,seconds:0});
@@ -36,7 +29,7 @@ window.ActivityReport = (() => {
   const ranked = map => [...map.values()].sort((a,b)=>b.total-a.total || b.users.size-a.users.size || b.seconds-a.seconds);
   const rollup = ()=>({users:new Set(),visits:0,logins:0,seconds:0,plays:0,questions:0});
   const blank = ()=>({...rollup(),games:new Map(),topics:new Map()});
-  function summarize(sessions,accounts,since,grade='',history=false,excludeUid) {
+  function summarize(sessions,accounts,since,grade='',_legacySource=false,excludeUid) {
     const data = {...blank(),grades:new Map(),people:new Map(),skills:new Map(),newUsers:new Set(),
       hours:Array(24).fill(0),signInHours:Array(24).fill(0),days:new Map(),
       byHour:Array.from({length:24},rollup),byDay:new Map()};
@@ -47,15 +40,8 @@ window.ActivityReport = (() => {
     }
     function questions(uid,g,cat,key,n,visit) {
       if (!n || !topics.has(cat) || !/^[אבגדהוזa-zA-Z0-9:_-]{1,90}$/.test(key)) return;
-      const targets=[data,group(g)];
-      if (visit) {
-        visit.questions+=n;
-        targets.push(data.people.get(uid));
-      } else {
-        // Saved practice has no matching session and must never inflate the timeline.
-        for(const target of targets) target.questions+=n;
-      }
-      for(const target of targets) {
+      visit.questions+=n;
+      for(const target of [data,group(g),data.people.get(uid)]) {
         const row=bucket(target.topics,cat);
         row.total+=n;
         row.users.add(uid);
@@ -89,8 +75,10 @@ window.ActivityReport = (() => {
         data.signInHours[hour]++;
         person.login=Math.max(person.login||0,start);
       }
-      const created=roster.get(uid)?.created;
-      if(s.isNew===true || (created && created>=since)) data.newUsers.add(uid);
+      if(s.isNew===true) {
+        person.created=Math.min(person.created || start,start);
+        data.newUsers.add(uid);
+      }
       let stats;
       try { stats=JSON.parse(s.stats); } catch { /* Keep the visit even without activity details. */ }
       for(const game of games) {
@@ -105,7 +93,7 @@ window.ActivityReport = (() => {
           row.seconds+=Math.min(count(values.seconds),visit.seconds);
         }
       }
-      if(!history) for(const [cat,keys] of Object.entries(stats?.questions||{})) {
+      for(const [cat,keys] of Object.entries(stats?.questions||{})) {
         if(!topics.has(cat)) continue;
         for(const [key,n] of Object.entries(keys||{})) questions(uid,g,cat,key,count(n),visit);
       }
@@ -119,9 +107,6 @@ window.ActivityReport = (() => {
         target.questions+=visit.questions;
       }
     }
-    if(history) for(const a of roster.values()) for(const h of a.history) {
-      if(h.ts>=since && selected(h.grade)) questions(a.uid,h.grade,h.cat,h.key,1);
-    }
     // Account grade is the current profile value. Session breakdowns use grade at play time.
     for(const [uid,{g}] of latest) if(!roster.has(uid)) roster.set(uid,{uid,grade:g,name:'—'});
     data.accounts=[];
@@ -130,14 +115,14 @@ window.ActivityReport = (() => {
       const person=data.people.get(a.uid);
       if (person) person.sessions.sort((a,b)=>b.start-a.start);
       if(selected(g) || person) data.accounts.push({uid:a.uid,name:a.name,grade:g,
-        created:time(a.created),bestStreak:count(a.bestStreak),...person});
+        created:0,bestStreak:count(a.bestStreak),...person});
     }
     data.accounts.sort((a,b)=>(b.last||0)-(a.last||0) || a.name.localeCompare(b.name));
     return data;
   }
 
   let selectedUid,originTab,originScroll,accountSort,activity,trendKey,byHour,gameSort;
-  let panel,fetchPage,lang,tab,filter,days,cutoff,history,topic,search,report,loadedFrom;
+  let panel,fetchPage,lang,tab,filter,days,cutoff,topic,search,report,loadedFrom;
   let sources,revision=0,ownerId,includeOwner,lastRead,previousTitle;
   const t=(en,he)=>lang==='he'?he:en;
   const gradeName=g=>g==='parent'?t('Parents','הורים'):g==='unknown'?t('Unspecified','לא צוין'):interfaceText('כיתה '+g,lang);
@@ -321,7 +306,7 @@ window.ActivityReport = (() => {
     const metrics=node('div',null,'ar-metrics');
     const r=report, labels=metricNames();
     const cards=[
-      [number(r.users.size),number(r.newUsers.size)+t(' new · ',' חדשים · ')+number(r.users.size-r.newUsers.size)+t(' returning',' חוזרים')],
+      [number(r.users.size),number(r.newUsers.size)+t(' recorded sign-ups',' הרשמות מתועדות')],
       [number(r.visits),number(r.logins)+t(' sign-ins',' התחברויות')],
       [duration(r.seconds),t('Avg. ','ממוצע ')+duration(r.seconds/(r.visits||1))+t(' per visit',' לביקור')],
       [number(r.plays),number([...r.games.values()].reduce((n,v)=>n+v.finishes,0))+t(' completed',' הושלמו')],
@@ -460,19 +445,11 @@ window.ActivityReport = (() => {
   }
   function emptyOverview(body) {
     if(!sources.profiles.data.length) return;
-    const saved=summary(true);
     const roster=section(t('Current grades','כיתות נוכחיות'));
     const distribution=new Map();
     for(const a of report.accounts)if(!filter||a.grade===filter)bucket(distribution,a.grade).total++;
     roster.append(bars(ranked(distribution),gradeName),link(t('View accounts','לכל החשבונות'),'accounts'));
-    const snapshot=section(t('Saved practice in this period','תרגול שמור בתקופה זו'));
-    snapshot.append(bars(ranked(saved.topics).slice(0,6),topicName));
-    const drill=link(t('View saved practice','לתרגול השמור'),'questions');
-    drill.onclick=()=>{history=true;goTo('questions');};
-    snapshot.append(drill);
-    const grid=node('div',null,'ar-grid');
-    grid.append(roster,snapshot);
-    body.append(node('p',t('These figures come from existing profiles and up to 200 saved exercises per account.','נתונים אלה מבוססים על הפרופילים הקיימים ועל עד 200 תרגילים שמורים לכל חשבון.'),'ar-note'),grid);
+    body.append(node('p',t('Grades come from the friend directory. Visits appear only when players share activity.','הכיתות מבוססות על פרופילי החברים. ביקורים מוצגים רק כשהשחקנים בוחרים לשתף נתוני פעילות.'),'ar-note'),roster);
   }
   function overview(body) {
     const r=report;
@@ -540,10 +517,8 @@ window.ActivityReport = (() => {
     options.classList.add('ar-filters');
     const labels=ranked(report.topics).map(r=>[r.key,topicName(r.key)]);
     if(!report.topics.has(topic)) topic='';
-    options.append(select(t('Question source','מקור התרגילים'),[['new',t('Tracked answers','מענה מתועד')],['saved',t('Saved practice history','היסטוריית תרגול שמורה')]],history?'saved':'new',v=>{
-      history=v==='saved';draw();
-    }),select(t('Topic','נושא'),[['',t('All topics','כל הנושאים')],...labels],topic,v=>{topic=v;draw();}));
-    body.append(options,node('p',history?t('Separate snapshot of up to 200 saved practice records per account. May include repeats. These counts are never added to tracked visits.','תצוגה נפרדת של עד 200 תרגילים שמורים לחשבון, כולל חזרות. נתונים אלה לא מתווספים לביקורים.'):t('First answer per exercise, grouped by skill. Retries on the same question are excluded.','מענה ראשון לכל תרגיל, לפי מיומנות. ניסיונות חוזרים באותו תרגיל לא נספרים.'),'ar-note'));
+    options.append(select(t('Topic','נושא'),[['',t('All topics','כל הנושאים')],...labels],topic,v=>{topic=v;draw();}));
+    body.append(options,node('p',t('Only shared visits count. Each exercise counts once, grouped by skill.','נספרים רק ביקורים שבהם נבחר שיתוף נתוני פעילות. כל תרגיל נספר פעם אחת לפי מיומנות.'),'ar-note'));
     const totals=ranked(report.topics).filter(r=>!topic||r.key===topic);
     if(totals.length>1) {
       const most=section(t('Questions by topic','תרגילים לפי נושא'));
@@ -592,7 +567,7 @@ window.ActivityReport = (() => {
       ['bestStreak',t('Best streak','שיא הרצף')],['name',t('Username','שם משתמש')]
     ],accountSort,v=>{accountSort=v;render();});
     const scope=select(t('Accounts','חשבונות'),[['all',t('All accounts','כל החשבונות')],
-      ['active',t('With visits','עם ביקורים')],['idle',t('No visits','ללא ביקורים')]],activity,v=>{activity=v;render();});
+      ['active',t('With recorded visits','עם ביקורים מתועדים')],['idle',t('No recorded visits','ללא ביקורים מתועדים')]],activity,v=>{activity=v;render();});
     tools.append(input);
     if(!unavailable)tools.append(scope,sort);
     const results=node('div',null,'ar-roster');
@@ -670,9 +645,6 @@ window.ActivityReport = (() => {
       a.sessions.map(s=>[dateTime(s.start),gradeName(s.grade),s.signIn?t('Yes','כן'):'—',duration(s.seconds),number(s.plays),number(s.questions)])));
     body.append(grid,visits);
   }
-  function summary(saved) {
-    return summarize(sources.sessions.data,sources.profiles.data,cutoff,filter,saved,includeOwner?undefined:ownerId);
-  }
   function draw() {
     if(!panel)return;
     const root=panel.querySelector('.ar-body');
@@ -706,12 +678,12 @@ window.ActivityReport = (() => {
         root.append(button(label,()=>load(name),'ar-more'));
       }
     }
-    if(sources.sessions.error && !sources.sessions.data.length && tab==='games')return;
+    if(sources.sessions.error && !sources.sessions.data.length && (tab==='games'||tab==='questions'))return;
     if(sources.profiles.error && !sources.profiles.data.length && !sources.sessions.data.length && tab==='accounts')return;
     if(tab==='questions' && window.BrainAssets?.defer('practice',()=>{
       if(panel && tab==='questions')draw();
     }))return;
-    report=summary(tab==='questions' && history);
+    report=summarize(sources.sessions.data,sources.profiles.data,cutoff,filter,false,includeOwner?undefined:ownerId);
     ({overview,games:gamesView,questions:questionsView,accounts:accountsView})[tab](root);
   }
   async function load(name) {
@@ -731,7 +703,6 @@ window.ActivityReport = (() => {
     } finally {
       if(ticket===revision) {
         source.busy=false;
-        if(!sources.sessions.busy && !sources.sessions.data.length && sources.sessions.error) history=true;
         draw();
       }
     }
@@ -764,7 +735,7 @@ window.ActivityReport = (() => {
     ownerId=uid;
     includeOwner=false;
     lang=document.documentElement.lang==='he'?'he':'en';
-    tab='overview';days=7;filter=topic='';history=false;
+    tab='overview';days=7;filter=topic='';
     selectedUid=null;trendKey='accounts';byHour=false;accountSort='last';activity='all';gameSort='total';
     panel=node('dialog');
     panel.id='activityReport';

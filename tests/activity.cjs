@@ -53,12 +53,14 @@ assert.equal(JSON.parse(calls.at(-1).data.stats).games.mushroom.seconds,45);
 const profiles=[r.profile('one',{username:'Ada',grade:'ז',contactEmail:'never',st:{history:[
   {cat:'add',q:'never',userAns:'never',ts:now-2000,qObj:q}]}}),r.profile('two',{username:'Ben',grade:'ג'})];
 assert(!JSON.stringify(profiles).includes('never'));
+assert.equal(profiles[0].history,undefined);
 const sessions=[{...v,started:now-2000},{...calls.at(-1).data,started:now-1000},
   {...v,uid:'two',started:now-1000,isNew:true,grade:'ג',stats:'{malformed'},
   {...v,started:now-5000,uid:'outside'}];
 const all=r.summarize(sessions,profiles,now-3000);
 assert.equal(all.users.size,2);
 assert.equal(all.newUsers.size,1);
+assert.equal(all.accounts.find(a=>a.uid==='two').created,now-1000);
 assert.equal(all.logins,2);
 assert.equal(all.visits,3);
 assert.equal(all.hours.reduce((a,b)=>a+b),3);
@@ -67,7 +69,7 @@ assert.equal(all.plays,2);
 assert.equal(all.accounts[0].grade,'ז');
 assert.equal(r.summarize(sessions,profiles,now-3000,'א').games.size,1);
 assert.equal(r.summarize(sessions,profiles,now-3000,'ז').questions,0);
-assert.equal(r.summarize(sessions,profiles,now-3000,'א',true).questions,1);
+assert.equal(r.summarize(sessions,profiles,now-3000,'א',true).questions,2);
 const initialGrade=r.summarize(sessions,profiles,now-3000,'א');
 assert.equal(initialGrade.accounts[0].grade,'ז');
 assert.deepEqual([...initialGrade.accounts[0].playedGrades],['א']);
@@ -82,9 +84,9 @@ assert.equal(r.summarize(sessions,profiles,now-3000,'',true,'one').questions,0);
 const ts=(date,hour=0,min=0)=>+new Date(2026,9,date,hour,min);
 const roster=[
   r.profile('a',{username:'A',grade:'ז',createdAt:{toMillis:()=>ts(1)},contactEmail:'private',
-    st:{dailyRun:{count:2,best:52,ranges:['private']},maxStreak:999,
+    st:{bestStreak:52,dailyRun:{count:2,best:52,ranges:['private']},maxStreak:999,
       history:[{cat:'add',ts:ts(8),qObj:{...q,answer:'private'},userAns:'private'}]}}),
-  r.profile('b',{username:'B',grade:'א',st:{dailyRun:{count:3}}}),
+  r.profile('b',{username:'B',grade:'א',st:{bestStreak:3,dailyRun:{count:3}}}),
   r.profile('idle',{username:'C',grade:'א',st:{bestStreak:17}})
 ];
 assert.equal(r.profile('invalid',{st:{dailyRun:{count:-1,best:'50'},bestStreak:1.3}}).bestStreak,0);
@@ -115,7 +117,7 @@ assert.equal(summary.byHour[9].visits,summary.hours[9]);
 assert.equal(summary.byHour[9].logins,summary.signInHours[9]);
 assert.equal(summary.byDay.get(ts(9)).visits,summary.days.get(ts(9)));
 const user=summary.accounts.find(p=>p.uid==='a');
-assert.equal(user.created,ts(1));
+assert.equal(user.created,0);
 assert.equal(user.bestStreak,52);
 assert.equal(user.total,3);
 assert.deepEqual(totals(user),[1,3,1,115,3,6]);
@@ -134,10 +136,10 @@ assert.deepEqual(totals(filtered.byHour[9]),[1,1,0,40,1,1]);
 assert.equal(filtered.accounts[0].sessions.length,1);
 assert.equal(filtered.accounts[0].topics.has('add'),false);
 const saved=r.summarize(entries,roster,ts(8),'',true,'owner');
-assert.equal(saved.questions,1);
-assert.equal(saved.byHour[9].questions,0);
-assert.equal(saved.byDay.get(ts(8)).questions,0);
-assert.equal(saved.people.get('a').questions,0);
+assert.equal(saved.questions,6);
+assert.equal(saved.byHour[9].questions,6);
+assert.equal(saved.byDay.get(ts(8)).questions,5);
+assert.equal(saved.people.get('a').questions,6);
 a.disconnect();
 assert.equal(tick,null);
 const n=calls.length;

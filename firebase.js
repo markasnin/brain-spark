@@ -1,10 +1,10 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=163";
+import "./family.js?v=164";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
+  onAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
   reauthenticateWithCredential, sendPasswordResetEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { Bytes, runTransaction, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
@@ -236,6 +236,7 @@ window._fb = {
 // Registration must never copy another learner's locally cached activity.
 const initialState=structuredClone(st);
 const initialConfig=structuredClone(cfg);
+const initialQuiz=structuredClone(qs);
 load();
 createStars();
 let registering = false;
@@ -248,8 +249,12 @@ function clearAccount(){
   prefs.querySelector('input').onchange = null;
   DailyStreak.clear();
   SparkShop.clear();
-  qs.isDaily=false;
-  qs.dailyResult=null;
+  clearAccountUI();
+  for (const key of Object.keys(qs)) delete qs[key];
+  Object.assign(qs,structuredClone(initialQuiz));
+  accountBest=0;
+  lastShared='';
+  unfinishedRegistration=null;
   resetInbox(null);
   document.querySelectorAll('[data-feedback-box] form').forEach(form => {
     form.reset();
@@ -257,6 +262,7 @@ function clearAccount(){
     form.closest('details').open = false;
   });
   clearTimeout(_saveTimer);
+  _saveTimer = null;
   window.familyAccounts.reset();
   for(const key of ['_grade','_username','_displayName','_gender','_contactEmail'])window[key]='';
   window._termsAccepted=false;
@@ -267,6 +273,12 @@ function clearAccount(){
   Object.assign(st,structuredClone(initialState));
   Object.assign(cfg,structuredClone(initialConfig));
 }
+const loadingScreen=document.getElementById('startup');
+function showLoadRetry(){
+  if (!loadingScreen) return;
+  if (!loadingScreen.isConnected) document.body.prepend(loadingScreen);
+  loadingScreen.querySelector('button').hidden=false;
+}
 onAuthStateChanged(auth, async user => {
   if (registering) return;
   try {
@@ -276,8 +288,7 @@ onAuthStateChanged(auth, async user => {
     if (auth.currentUser?.uid === user?.uid) document.getElementById('startup')?.remove();
   } catch (error) {
     console.warn('Account startup failed', error.code);
-    const retry = document.querySelector('#startup button');
-    if (retry) retry.hidden = false;
+    if (auth.currentUser?.uid === user?.uid) showLoadRetry();
   }
 });
 async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
@@ -325,25 +336,52 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
   }
 }
 
-window.isBrainSparkOwner = () => auth.currentUser?.uid === 'gCw35pToIaYbmejcOox7DY5XQn73';
+window.isBrainSparkOwner = () => auth.currentUser?.uid === inboxOwner;
 
-function writeDirectory(batch, uid, data) {
-  const username = cleanUsername(data.username || '');
-  if (!/^[a-z0-9א-ת]{2,120}$/.test(username)) return;
-  const stats = data.st || {};
-  const color = value => /^#[0-9a-f]{6}$/i.test(value) ? value : '';
-  batch.set(doc(db,'handles',username),{uid});
-  batch.set(doc(db,'publicProfiles',uid),{
-    username, displayName:String(data.displayName || '').slice(0,120),
-    grade:/^[א-ז]$/.test(data.grade) ? data.grade : '',
+// The only information used by Friends and the reporting roster.
+// Construct each field explicitly so newly added account data stays private.
+let accountBest=0, lastShared='';
+function socialProfile(data,best=0) {
+  const {username,grade,displayName}=data;
+  if (typeof username!=='string' || !/^[a-z0-9א-ת]{2,120}$/.test(username)) return null;
+  const stats=data.st || {};
+  const color=value=>typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '';
+  const count=value=>Number.isSafeInteger(value) && value>0 ? value : 0;
+  return {
+    username,displayName:typeof displayName==='string' ? displayName.slice(0,120) : '',
+    grade:typeof grade==='string' && /^[א-ז]$/.test(grade) ? grade : '',
     st:{
       score:Number.isFinite(stats.score) ? stats.score : 0,
-      level:Math.max(0,Math.trunc(Number(stats.level) || 0)),
-      totalSolved:Math.max(0,Math.trunc(Number(stats.totalSolved) || 0)),
-      ...(stats.dailyRun ? {bestStreak:DailyStreak.bestOf(data)} : {}),
-      specialGlowColor:color(stats.specialGlowColor), specialBadgeColor:color(stats.specialBadgeColor)
+      level:count(stats.level),totalSolved:count(stats.totalSolved),
+      bestStreak:Math.max(count(best),count(DailyStreak.bestOf(data))),
+      specialGlowColor:color(stats.specialGlowColor),specialBadgeColor:color(stats.specialBadgeColor)
     }
-  }, {merge:true});
+  };
+}
+function reserveProfile(batch,uid,data) {
+  const profile=socialProfile(data);
+  if (!profile) throw new Error('Invalid username');
+  batch.set(doc(db,'handles',profile.username),{uid});
+  batch.set(doc(db,'publicProfiles',uid),profile);
+}
+function syncDirectory(uid,data) {
+  if (auth.currentUser?.uid!==uid || window._fbUser?.uid!==uid) return;
+  const profile=socialProfile(data,accountBest);
+  if (!profile) return;
+  const signature=JSON.stringify(profile);
+  if (signature===lastShared) return;
+  lastShared=signature;
+  setDoc(doc(db,'publicProfiles',uid),profile).catch(error=>{
+    if (auth.currentUser?.uid===uid && lastShared===signature) lastShared='';
+    console.warn('Friend profile sync',error.code);
+  });
+}
+function shareRecord(uid,run,result) {
+  if (auth.currentUser?.uid===uid && window._fbUser?.uid===uid && run?.best>accountBest) {
+    accountBest=run.best;
+    syncDirectory(uid,accountData());
+  }
+  return result;
 }
 
 // ── LOAD USER DATA ──
@@ -353,9 +391,8 @@ window.fbLoad = async function(uid) {
     if(auth.currentUser?.uid!==uid)return;
     if (snap.exists()) {
       const d = snap.data();
-      const directory = writeBatch(db);
-      writeDirectory(directory,uid,d);
-      directory.commit().catch(e=>console.warn('Friend directory sync',e.code));
+      accountBest=DailyStreak.bestOf(d);
+      syncDirectory(uid,d);
       if (d.displayName)  window._displayName  = d.displayName;
       if (d.grade)        window._grade        = d.grade;
       if (d.username)     window._username     = d.username;
@@ -374,12 +411,8 @@ window.fbLoad = async function(uid) {
           const cloud = latest.data().st?.dailyRun;
           const merged = DailyStreak.reconcile(cloud, local);
           if (merged !== cloud) tx.update(snap.ref, 'st.dailyRun', merged);
-          if (merged && merged.best !== cloud?.best) {
-            const data = latest.data();
-            writeDirectory(tx,uid,{...data,st:{...data.st,dailyRun:merged}});
-          }
           return merged;
-        })
+        }).then(run=>shareRecord(uid,run,run))
       );
       // Carry out purchases against the latest wallet and daily calendar together.
       SparkShop.restore(uid, d.sparkWallet, apply =>
@@ -397,40 +430,40 @@ window.fbLoad = async function(uid) {
           const next = buy(data.sparkWallet, data.st?.dailyRun);
           if (!next) return;
           tx.update(snap.ref, 'sparkWallet', next.wallet, 'st.dailyRun', next.run);
-          if (next.run.best !== data.st?.dailyRun?.best)
-            writeDirectory(tx,uid,{...data,st:{...data.st,dailyRun:next.run}});
           return next;
-        })
+        }).then(next=>shareRecord(uid,next?.run,next))
       );
       if (d.cfg) Object.assign(cfg, d.cfg);
     }
     if (!window._friends) window._friends = [];
     if (!st.history) st.history = [];
-  } catch(e) { console.warn('fbLoad error', e); }
+  } catch(e) { console.warn('Account could not load', e.code); throw e; }
 };
 
 // ── SAVE USER DATA ──
-let _saveTimer = null;
-window.fbSave = function() {
-  if (!window._fbUser) return;
+let _saveTimer=null, pendingSave;
+function accountData() {
+  return {
+    st,cfg,displayName:window._displayName || '',username:window._username || '',
+    grade:window._grade || '',friends:window._friends || []
+  };
+}
+function flushAccount(account) {
+  if (!isCurrentAccount(account)) return;
   clearTimeout(_saveTimer);
-  const uid=window._fbUser.uid;
-  _saveTimer = setTimeout(async () => {
-    if(auth.currentUser?.uid!==uid)return;
-    try {
-      const data = {
-        st, cfg,
-        displayName: window._displayName || '',
-        username:    window._username    || '',
-        grade:       window._grade       || '',
-        friends:     window._friends     || []
-      };
-      await setDoc(doc(db,'users',uid),data,{merge:true});
-      const directory = writeBatch(db);
-      writeDirectory(directory,uid,data);
-      await directory.commit();
-    } catch(e) { console.warn('fbSave error', e); }
-  }, 1200);
+  _saveTimer=null;
+  const data=accountData();
+  // Both writes capture the current account synchronously. A directory outage
+  // must never prevent the player from saving their own practice.
+  pendingSave=setDoc(doc(db,'users',account.uid),data,{merge:true})
+    .catch(error=>console.warn('Progress save failed',error.code));
+  syncDirectory(account.uid,data);
+}
+window.fbSave = function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>flushAccount(account),1200);
 };
 
 // ── REGISTER ──
@@ -478,10 +511,16 @@ window.fbRegister = async function() {
     document.getElementById('authBtn').disabled = true;
     document.getElementById('authBtn').textContent = 'נרשם...';
     registering = true;
-    const cred=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===fakeEmail ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,fakeEmail,pass);
+    const resume=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===fakeEmail;
+    const cred=resume ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,fakeEmail,pass);
     unfinishedRegistration=cred;
     const claimed = await getDoc(doc(db,'handles',cleanU));
+    if(cred.user.uid!==auth.currentUser?.uid)return;
     if (claimed.exists() && claimed.data().uid !== cred.user.uid) {
+      // Undo only this attempt's brand-new, empty Auth user. Never delete a returning account.
+      if (!resume) await deleteUser(cred.user);
+      else await signOut(auth);
+      unfinishedRegistration=null;
       err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block';
       document.getElementById('authBtn').disabled=false;
       document.getElementById('authBtn').textContent='הרשמה ✅';
@@ -494,15 +533,18 @@ window.fbRegister = async function() {
     batch.set(doc(db,'users',cred.user.uid),userData,{merge:true});
     batch.set(doc(db,'familyProfiles',cred.user.uid),role==='parent'?{role}:{role,grade});
     if(role==='child')batch.set(doc(db,'familyParentSlots',cred.user.uid),{first:'',second:'',approved:false});
-    writeDirectory(batch,cred.user.uid,userData);
+    reserveProfile(batch,cred.user.uid,userData);
     await batch.commit();
     unfinishedRegistration=null;
+    if(cred.user.uid!==auth.currentUser?.uid)return;
     resetRegForm();
     window._displayName = displayName;
     window._username    = cleanU;
     window._grade       = grade;
     window._friends     = [];
-    await enterAccount(cred.user,true,true,shareActivity);
+    await enterAccount(cred.user,true,true,shareActivity).catch(()=>{
+      if (auth.currentUser?.uid===cred.user.uid) showLoadRetry();
+    });
   } catch(e) {
     document.getElementById('authBtn').disabled = false;
     document.getElementById('authBtn').textContent = 'הרשמה ✅';
@@ -537,12 +579,17 @@ window.fbLogin = async function() {
 // ── LOGOUT ──
 window.fbLogout = async function() {
   if (!confirm('להתנתק?')) return;
-  await Promise.race([window.BrainActivity?.flush(),new Promise(resolve=>setTimeout(resolve,400))]);
-  await signOut(auth);
+  const account=auth.currentUser;
+  if (_saveTimer) flushAccount(account);
+  await Promise.race([Promise.allSettled([window.BrainActivity?.flush(),pendingSave]),
+    new Promise(resolve=>setTimeout(resolve,1800))]);
+  if (auth.currentUser===account) await signOut(auth);
 };
 
 // ── SAVE USERNAME (setup screen) ──
 window.fbSaveUsername = async function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const val  = document.getElementById('setupUsername').value.trim();
   const err  = document.getElementById('setupErr');
   const btn  = document.getElementById('setupBtn');
@@ -552,22 +599,26 @@ window.fbSaveUsername = async function() {
   btn.disabled = true; btn.textContent = 'שומר...';
   try {
     const snap = await getDoc(doc(db,'handles',clean));
-    if (snap.exists() && snap.data().uid !== auth.currentUser.uid) { err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; btn.disabled=false; btn.textContent='✅ שמור והמשך'; return; }
-    const uid=auth.currentUser.uid;
+    if (!isCurrentAccount(account)) return;
+    if (snap.exists() && snap.data().uid !== account.uid) { err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; btn.disabled=false; btn.textContent='✅ שמור והמשך'; return; }
+    const uid=account.uid;
     const batch=writeBatch(db);
     batch.set(doc(db,'users',uid),{username:clean},{merge:true});
-    writeDirectory(batch,uid,{username:clean,displayName:window._displayName,grade:window._grade,st});
+    reserveProfile(batch,uid,{username:clean,displayName:window._displayName,grade:window._grade,st:{...st,bestStreak:accountBest}});
     await batch.commit();
+    if (!isCurrentAccount(account)) return;
     window._username = clean;
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     if (!window._grade) {
       document.getElementById('grade-select-scr').classList.add('on');
     } else {
       await loadGradeConfig(window._grade);
+      if (!isCurrentAccount(account)) return;
       document.getElementById('home').classList.add('on');
       updateHome();
     }
   } catch(e) {
+    if (!isCurrentAccount(account)) return;
     err.textContent='שגיאה בשמירה'; err.style.display='block';
     btn.disabled=false; btn.textContent='✅ שמור והמשך';
   }
@@ -575,6 +626,8 @@ window.fbSaveUsername = async function() {
 
 // ── PASSWORD RESET ──
 window.fbSendPasswordReset = async function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const contactEmail = window._contactEmail;
   const err = document.getElementById('passErr');
   err.style.display = 'none';
@@ -584,8 +637,10 @@ window.fbSendPasswordReset = async function() {
   }
   try {
     await sendPasswordResetEmail(auth, contactEmail);
+    if (!isCurrentAccount(account)) return;
     showToast(`✅ קישור לאיפוס סיסמה נשלח ל-${contactEmail}`);
   } catch(e) {
+    if (!isCurrentAccount(account)) return;
     err.textContent = (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email')
       ? 'המייל לא מזוהה על ידי Firebase. עדכן את המייל בהגדרות ושמור שוב — ואז נסה מחדש.'
       : 'שגיאה: ' + e.message;
@@ -595,19 +650,24 @@ window.fbSendPasswordReset = async function() {
 
 // ── CHANGE PASSWORD ──
 window.fbChangePassword = async function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const oldPass = document.getElementById('oldPass').value;
   const newPass = document.getElementById('newPass').value;
   const err     = document.getElementById('passErr');
   err.style.display = 'none';
   if (newPass.length < 12) { err.textContent='סיסמה חדשה לפחות 12 תווים'; err.style.display='block'; return; }
   try {
-    const cred = EmailAuthProvider.credential(window._fbUser.email, oldPass);
-    await reauthenticateWithCredential(window._fbUser, cred);
-    await updatePassword(window._fbUser, newPass);
+    const cred = EmailAuthProvider.credential(account.email, oldPass);
+    await reauthenticateWithCredential(account, cred);
+    if (!isCurrentAccount(account)) return;
+    await updatePassword(account, newPass);
+    if (!isCurrentAccount(account)) return;
     showToast('✅ סיסמה עודכנה!');
     document.getElementById('oldPass').value = '';
     document.getElementById('newPass').value  = '';
   } catch(e) {
+    if (!isCurrentAccount(account)) return;
     err.textContent = e.code === 'auth/wrong-password' ? 'סיסמה ישנה שגויה' : 'שגיאה: ' + e.message;
     err.style.display = 'block';
   }
@@ -615,6 +675,8 @@ window.fbChangePassword = async function() {
 
 // ── CHANGE DISPLAY NAME ──
 window.fbChangeDisplayName = async function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const newName = document.getElementById('newDisplayName').value.trim();
   const err     = document.getElementById('nameErr');
   err.style.display = 'none';
@@ -627,7 +689,8 @@ window.fbChangeDisplayName = async function() {
 
 // ── SAVE PROFILE SETTINGS (email + gender) ──
 window.fbSaveProfileSettings = async function() {
-  if (!window._fbUser) return;
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const gender   = window.getSelectedGender ? window.getSelectedGender('set') : '';
   const emailEl  = document.getElementById('setContactEmail');
   const email    = emailEl ? emailEl.value.trim() : '';
@@ -639,57 +702,62 @@ window.fbSaveProfileSettings = async function() {
   }
   try {
     const update = {};
-    if (gender) { update.gender = gender; window._gender = gender; }
-    if (email)  { update.contactEmail = email.toLowerCase(); window._contactEmail = email.toLowerCase(); }
-    if (Object.keys(update).length > 0)
-      await updateDoc(doc(db, 'users', window._fbUser.uid), update);
-
-    // Try updating Firebase Auth email too
-    if (email && window._fbUser) {
+    if (gender) update.gender=gender;
+    if (email && email.toLowerCase()!==account.email?.toLowerCase()) {
+      const {updateEmail}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+      if (!isCurrentAccount(account)) return;
       try {
-        const { updateEmail } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
-        await updateEmail(window._fbUser, email.toLowerCase());
-      } catch(e) {
-        if (e.code === 'auth/requires-recent-login') {
-          const pass = prompt('כדי לעדכן מייל, הכנס סיסמה:');
-          if (pass) {
-            try {
-              const { reauthenticateWithCredential: reauth, EmailAuthProvider: EAP, updateEmail: ue }
-                = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
-              const cred = EAP.credential(window._fbUser.email, pass);
-              await reauth(window._fbUser, cred);
-              await ue(window._fbUser, email.toLowerCase());
-            } catch(e2) { console.log('reauth error:', e2.code, e2.message); }
-          }
-        } else { console.log('updateEmail error:', e.code, e.message); }
+        await updateEmail(account,email.toLowerCase());
+      } catch (error) {
+        if (!isCurrentAccount(account)) return;
+        if (error.code!=='auth/requires-recent-login') throw error;
+        const pass=prompt('כדי לעדכן מייל, הכנס סיסמה:');
+        if (!pass || !isCurrentAccount(account)) return;
+        await reauthenticateWithCredential(account,EmailAuthProvider.credential(account.email,pass));
+        if (!isCurrentAccount(account)) return;
+        await updateEmail(account,email.toLowerCase());
       }
     }
+    if (!isCurrentAccount(account)) return;
+    if (email) update.contactEmail=email.toLowerCase();
+    if (Object.keys(update).length) await updateDoc(doc(db,'users',account.uid),update);
+    if (!isCurrentAccount(account)) return;
+    if (gender) window._gender=gender;
+    if (email) window._contactEmail=update.contactEmail;
     showToast('✅ פרטים עודכנו!');
   } catch(e) {
-    if (err) { err.textContent='שגיאה בשמירה'; err.style.display='block'; }
+    if (isCurrentAccount(account) && err) { err.textContent='שגיאה בשמירה'; err.style.display='block'; }
   }
 };
 
 // ── FRIENDS ──
 window.fbSearchUser = async function() {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const q   = cleanUsername(document.getElementById('friendSearch').value);
   const res = document.getElementById('friendResults');
   res.innerHTML = '<div style="color:var(--txt2)">מחפש...</div>';
   try {
     const handle = q && await getDoc(doc(db,'handles',q));
+    if (!isCurrentAccount(account) || q!==cleanUsername(document.getElementById('friendSearch').value)) return;
     const docSnap = handle && handle.exists() && await getDoc(doc(db,'publicProfiles',handle.data().uid));
+    if (!isCurrentAccount(account) || q!==cleanUsername(document.getElementById('friendSearch').value)) return;
     if (!docSnap || !docSnap.exists() || docSnap.data().username !== q) { res.innerHTML='<div style="color:var(--txt2)">לא נמצא משתמש</div>'; return; }
     {
       const d = docSnap.data();
-      if (docSnap.id === window._fbUser.uid) { res.innerHTML='<div style="color:var(--txt2)">זה אתה 😄</div>'; return; }
+      if (docSnap.id === account.uid) { res.innerHTML='<div style="color:var(--txt2)">זה אתה 😄</div>'; return; }
       const alreadyFriend = (window._friends||[]).includes(docSnap.id);
       res.innerHTML = `<div class="friend-result-card"><div><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">@${d.username} • כיתה ${d.grade||'?'} • ${d.st?.score||0} נקודות</div></div>${alreadyFriend?'<span style="color:var(--a3);font-size:.85rem">✅ חבר</span>':`<button class="auth-btn" style="width:auto;padding:8px 16px;font-size:.85rem" data-add-friend>+ הוסף</button>`}</div>`;
-      res.querySelector("[data-add-friend]")?.addEventListener("click",()=>fbAddFriend(docSnap.id,d.displayName));
+      res.querySelector("[data-add-friend]")?.addEventListener("click",()=>{ if (isCurrentAccount(account)) fbAddFriend(docSnap.id,d.displayName); });
     }
-  } catch(e) { res.innerHTML='<div style="color:var(--a1)">שגיאה בחיפוש</div>'; }
+  } catch(e) {
+    if (!isCurrentAccount(account) || q!==cleanUsername(document.getElementById('friendSearch').value)) return;
+    res.innerHTML='<div style="color:var(--a1)">שגיאה בחיפוש</div>';
+  }
 };
 
 window.fbAddFriend = async function(uid, name) {
+  if (!isCurrentAccount(window._fbUser)) return;
   if (!window._friends) window._friends = [];
   if (window._friends.includes(uid)) return;
   window._friends.push(uid);
@@ -707,12 +775,14 @@ window.fbRemoveFriend = async function(uid, name) {
 };
 
 window.fbLoadLeaderboard = async function(profiles=playerProfiles()) {
+  const account=window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const board  = document.getElementById('leaderboardList');
   board.innerHTML = '<div style="color:var(--txt2);text-align:center">טוען...</div>';
   try {
-    const myUid  = window._fbUser?.uid;
+    const myUid  = account.uid;
     const rows = await profiles;
-    if (!rows || myUid!==window._fbUser?.uid) return;
+    if (!rows || !isCurrentAccount(account)) return;
     const results= [];
     for (const [uid,d] of rows) {
       results.push({ profile:d, name: d.displayName, score: Number(d.st?.score)||0, level: Number(d.st?.level)||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
@@ -741,5 +811,8 @@ window.fbLoadLeaderboard = async function(profiles=playerProfiles()) {
       }
     });
     if (results.length === 0) board.innerHTML='<div style="color:var(--txt2);text-align:center">אין חברים עדיין 😢</div>';
-  } catch(e) { board.innerHTML='<div style="color:var(--a1)">שגיאה בטעינה</div>'; }
+  } catch(e) {
+    if (!isCurrentAccount(account)) return;
+    board.innerHTML='<div style="color:var(--a1)">שגיאה בטעינה</div>';
+  }
 };

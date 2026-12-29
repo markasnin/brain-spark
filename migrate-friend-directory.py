@@ -10,7 +10,8 @@ import re
 from google.cloud import firestore
 
 FIELDS = ["username", "displayName", "grade", "st.score", "st.level",
-          "st.totalSolved", "st.specialGlowColor", "st.specialBadgeColor"]
+          "st.totalSolved", "st.specialGlowColor", "st.specialBadgeColor",
+          "st.bestStreak", "st.dailyRun.best", "st.dailyRun.count", "st.dailyDate", "st.dailyDone"]
 OWNER = "gCw35pToIaYbmejcOox7DY5XQn73"
 
 
@@ -19,16 +20,19 @@ def social(data):
     if not isinstance(name, str) or not re.fullmatch("[a-z0-9א-ת]{2,120}", name):
         return None
     stats = data.get("st") or {}
-    def number(key):
-        value = stats.get(key)
+    def number(key, source=stats):
+        value = source.get(key)
         return value if type(value) in (int, float) and math.isfinite(value) else 0
+    run = stats.get("dailyRun") or {}
+    best = max(number("bestStreak"), number("best", run), number("count", run),
+               1 if stats.get("dailyDate") and stats.get("dailyDone") else 0)
     def color(key):
         value = stats.get(key, "")
         return value if isinstance(value, str) and re.fullmatch("#[a-fA-F0-9]{6}", value) else ""
     return {"username": name, "displayName": str(data.get("displayName") or "")[:120],
             "grade": data.get("grade") if data.get("grade") in list("אבגדהוז") else "",
             "st": {"score": number("score"), "level": max(0, int(number("level"))),
-                   "totalSolved": max(0, int(number("totalSolved"))),
+                   "totalSolved": max(0, int(number("totalSolved"))), "bestStreak": int(best),
                    "specialGlowColor": color("specialGlowColor"), "specialBadgeColor": color("specialBadgeColor")}}
 
 
@@ -62,8 +66,12 @@ def main():
         existing = target.get(transaction=transaction)
         if existing.exists and existing.get("uid") != user.id:
             raise RuntimeError("Directory ownership conflict.")
-        transaction.set(target, {"uid": user.id})
-        transaction.set(db.collection("publicProfiles").document(user.id), profile)
+        directory = db.collection("publicProfiles").document(user.id)
+        listed = directory.get(transaction=transaction)
+        if not existing.exists:
+            transaction.create(target, {"uid": user.id})
+        if not listed.exists:
+            transaction.create(directory, profile)
 
     for name, user in handles.items():
         sync(db.transaction(), name, user)

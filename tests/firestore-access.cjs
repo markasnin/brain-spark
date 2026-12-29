@@ -12,7 +12,7 @@ async function check(result,expected){const [status,msg]=await result;assert.equ
 function write(id,path,data,time){const w={update:{name:prefix+path,fields:fields(data)}};if(time)w.updateTransforms=[{fieldPath:time,setToServerValue:'REQUEST_TIME'}];return req(id,':commit','POST',{writes:[w]})}
 (async()=>{
 const user='users/'+c, handle='handles/'+c, pub='publicProfiles/'+c;
-await check(write(c,user,{username:c,st:{},contactEmail:'private@example.invalid'}),200);
+await check(write(c,user,{st:{},contactEmail:'private@example.invalid'}),200);
 await check(req(c,'/'+user,'GET'),200);
 await check(req(s,'/'+user,'GET'),403);
 await check(req(c,'/users','GET'),403);
@@ -20,7 +20,7 @@ await check(write(s,'users/'+s,{admin:true}),403);
 await check(write(s,'users/'+s,{username:'asasin'}),403);
 await check(write(s,'familyProfiles/'+s,{role:'parent',adminPractice:true}),403);
 const profile={username:c,displayName:'Sample',grade:'ב',st:{score:1,level:0,totalSolved:1,specialGlowColor:'',specialBadgeColor:''}};
-const batch=[{path:handle,data:{uid:c}},{path:pub,data:profile}].map(x=>({update:{name:prefix+x.path,fields:fields(x.data)}}));
+const batch=[{path:user,data:{username:c,st:{},contactEmail:"private@example.invalid"}},{path:handle,data:{uid:c}},{path:pub,data:profile}].map(x=>({update:{name:prefix+x.path,fields:fields(x.data)}}));
 await check(req(c,':commit','POST',{writes:batch}),200);
 await check(req(s,'/'+handle,'GET'),200);
 await check(req(s,'/'+pub,'GET'),200);

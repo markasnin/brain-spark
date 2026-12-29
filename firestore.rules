@@ -78,15 +78,19 @@ service cloud.firestore {
           && d.sparkWallet.selected.values().hasOnly(d.sparkWallet.owned));
       }
       function validIdentity() {
-        return request.resource.data.get('username','') != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73');
+        let name = request.resource.data.get('username','');
+        return name == '' || (name is string && name.matches('[a-z0-9א-ת]{2,120}')
+          && (name != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73'))
+          && getAfter(/databases/$(database)/documents/handles/$(name)).data.uid == userId);
       }
       allow create: if own(userId) && validIdentity() && validWallet(request.resource.data) && request.resource.data.keys().hasOnly(fields());
-      allow update: if own(userId) && validIdentity()
+      allow update: if own(userId)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username']) || validIdentity())
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['sparkWallet']) || validWallet(request.resource.data))
         && (resource.data.get('username','') == '' || request.resource.data.username == resource.data.username)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields());
     }
-    // Exact lookups only. Neither directory can be listed.
+    // Players can look up one handle or profile. Only the reporting account can page through social profiles.
     match /handles/{name} {
       allow get: if signed();
       function validHandle() {
@@ -107,9 +111,10 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/handles/$(d.username)).data.uid == id
           && d.displayName is string && d.displayName.size() <= 120
           && (validGrade(d.grade) || d.grade == '')
-          && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor','bestStreak'])
+          && d.st is map && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor','bestStreak'])
           && d.st.get('bestStreak',0) is int && d.st.get('bestStreak',0) >= 0
-          && d.st.score is number && d.st.level is int && d.st.level >= 0 && d.st.totalSolved is int
+          && d.st.score is number && d.st.score >= -9007199254740991 && d.st.score <= 9007199254740991
+          && d.st.level is int && d.st.level >= 0 && d.st.totalSolved is int && d.st.totalSolved >= 0
           && d.st.specialGlowColor.matches('^(#[a-fA-F0-9]{6})?$')
           && d.st.specialBadgeColor.matches('^(#[a-fA-F0-9]{6})?$');
       }
