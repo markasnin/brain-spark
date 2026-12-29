@@ -58,7 +58,23 @@
         preview.append(node);
       });
     }
-    form.onreset = () => { displayFile(null); preview.hidden = true; preview.replaceChildren(); picker.setCustomValidity(''); };
+    let submission = 0;
+    const controls = Array.from(form.querySelectorAll('button,select,textarea,input'));
+    function unlock() {
+      delete form.dataset.sending;
+      controls.forEach(control => control.disabled = false);
+    }
+    form.onreset = () => {
+      ++submission;
+      clearTimeout(confirmationTimer);
+      unlock();
+      status.textContent = '';
+      displayFile(null);
+      preview.hidden = true;
+      preview.replaceChildren();
+      picker.setCustomValidity('');
+      message.setCustomValidity('');
+    };
     message.oninput = refreshPreview;
     for (const button of form.querySelectorAll('[data-mark]')) button.onclick = () => {
       const mark = button.dataset.mark;
@@ -81,7 +97,9 @@
       }
       clearTimeout(confirmationTimer);
       let file = picker.files[0];
-      const controls = Array.from(form.querySelectorAll('button,select,textarea,input'));
+      const account=window._fbUser;
+      const request=++submission;
+      const current=()=>request===submission && isCurrentAccount(account);
       form.dataset.sending = 'true';
       controls.forEach(control => control.disabled = true);
       announce('שולחים את ההודעה…');
@@ -113,20 +131,22 @@
               }
             } finally { image.close(); }
           }
+          if (!current()) return;
           if (!type || file.size > 768000) {
             announce('בחרו קובץ PNG, JPG או PDF עד 750 KiB');
             return;
           }
         }
+        if (!current()) return;
         await window.saveFeedback(form.elements.kind.value, body, document.documentElement.lang,file,type);
+        if (!current()) return;
         form.reset();
         announce('תודה! ההודעה התקבלה.');
         confirmationTimer = setTimeout(() => { status.textContent = ''; }, 5000);
       } catch {
-        announce(file ? 'הקובץ לא נשלח. אפשר להסיר אותו ולשלוח רק את ההודעה.' : 'ההודעה לא נשלחה. נסו שוב.');
+        if (current()) announce(file ? 'הקובץ לא נשלח. אפשר להסיר אותו ולשלוח רק את ההודעה.' : 'ההודעה לא נשלחה. נסו שוב.');
       } finally {
-        delete form.dataset.sending;
-        controls.forEach(control => control.disabled = false);
+        if (current()) unlock();
       }
     };
     localizeSubtree(box);

@@ -10,7 +10,7 @@
 //   Measurement: km, mm; time; conversions within a unit (600cm = 6m)
 //   Data: bar charts, collecting data, drawing conclusions — NO mean formula yet
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'ג', gradeName: 'כיתה ג', gradeEmoji: '⚡', gradeColor: '#1e90ff',
   availableCategories: ['add','sub','mul','div','word','shapes','measurement','data'],
   availableLearnTopics: ['division','shapes','measurement','data'],

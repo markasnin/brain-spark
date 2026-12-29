@@ -189,6 +189,7 @@ const SparkShop = (() => {
   const current=a=>a && a===account && a.uid===window._fbUser?.uid;
   function clear(){
     account=null;
+    clearTimeout(noticeTimer);
     document.querySelector('.ss-toast')?.remove();
     root.querySelector('.ss-modal')?.close();
     if(root.querySelector('.ss-shop'))root.replaceChildren();

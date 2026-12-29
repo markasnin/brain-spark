@@ -605,6 +605,18 @@
     homeTile();
     if(screen.classList.contains('on')&&screen.querySelector('.spark'))id?render():hub();
   });
+  // A sign-out in another tab can interrupt a drag, a round or a reward save.
+  window.clearArcadeSession=()=>{
+    stopDrag();
+    id=board=played=trip=hint=payout=null;
+    stage=0;
+    won=inQuest=false;
+    message=feedback='';
+    trailHistory=[];
+    MushroomMemory.reset();
+    window.clearClassicGames?.();
+    screen.replaceChildren();
+  };
   window.arcadeGameName=(id,lang)=>ids.includes(id) ? text[id].split('|')[translationLanguages.indexOf(lang)+1] : '';
   window.openMinigames=hub;
   window.refreshArcadeTile=homeTile;

@@ -8,7 +8,7 @@
 //   Measurement: non-standard → standard (cm), comparing lengths/weights
 //   NO fractions, NO decimals, NO multiplication, NO division
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'א', gradeName: 'כיתה א', gradeEmoji: '🌱', gradeColor: '#2ed573',
   availableCategories: ['add', 'sub', 'shapes', 'measurement'],
   availableLearnTopics: ['shapes', 'measurement'],

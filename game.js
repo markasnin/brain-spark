@@ -1,17 +1,32 @@
 // ══ GAMEPLAY ══
 
 // ── Grade config loader ──
+let gradeSelection = 0;
 async function loadGradeConfig(grade) {
+  const account = window._fbUser;
+  if (!isCurrentAccount(account)) return;
+  document.getElementById('gradeScript')?.remove();
+  if (window.GRADE_CONFIG?.gradeId !== grade) window.GRADE_CONFIG = null;
   return new Promise((resolve) => {
     const file = GRADE_FILES[grade];
     if (!file) { resolve(); return; }
-    const old = document.getElementById('gradeScript'); if (old) old.remove();
     const s   = document.createElement('script');
     s.id      = 'gradeScript';
+    // A removed script can still execute. Each grade file writes to its own
+    // script's target, so only the current request can publish a configuration.
+    s.gradeTarget = {};
     const release = document.querySelector('meta[name="brainspark-release"]')?.content;
     s.src = release ? file + '?v=' + encodeURIComponent(release) : file;
-    s.onload  = () => { applyGradeConfig(); resolve(); };
-    s.onerror = () => { console.warn('Grade file not found, using defaults'); resolve(); };
+    s.onload = s.onerror = () => {
+      if (s.isConnected && isCurrentAccount(account)) {
+        if (s.gradeTarget.GRADE_CONFIG?.gradeId === grade) {
+          window.GRADE_CONFIG = s.gradeTarget.GRADE_CONFIG;
+          applyGradeConfig();
+        } else console.warn('Grade file not found, using defaults');
+      }
+      s.remove();
+      resolve();
+    };
     document.head.appendChild(s);
   });
 }
@@ -32,9 +47,14 @@ function applyGradeConfig() {
 }
 
 async function selectGrade(grade) {
+  const account = window._fbUser;
+  if (!isCurrentAccount(account)) return;
+  const selection = ++gradeSelection;
   await window.familyAccounts?.syncGrade(grade);
+  if (selection !== gradeSelection || !isCurrentAccount(account)) return;
   window._grade = grade; window.fbSave();
   await loadGradeConfig(grade);
+  if (selection !== gradeSelection || !isCurrentAccount(account)) return;
   document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
   document.getElementById('home').classList.add('on');
   const gc = window.GRADE_CONFIG; if (gc?.welcome) showToast(gc.welcome);
@@ -48,7 +68,7 @@ function openCat(cat) {
   const gc = window.GRADE_CONFIG;
   if (gc && !gc.availableCategories.includes(cat)) { showToast('🔒 נושא זה לא זמין בכיתה שלך'); return; }
   qs.cat = cat;
-  const choices = practiceChoices(gc.gradeId, cat);
+  const choices = practiceChoices(gc?.gradeId || window._grade, cat);
   if (choices.length === 1 && choices[0].make) {
     const [choice] = choices;
     startCat(choice.diff, choice.make);
@@ -60,6 +80,56 @@ function openCat(cat) {
 }
 
 const recentPracticePools = new Map();
+const practiceTimeouts = new Map();
+function schedulePracticeEffect(name, delay, action) {
+  clearTimeout(practiceTimeouts.get(name));
+  const timer = setTimeout(() => {
+    if (practiceTimeouts.get(name) !== timer) return;
+    practiceTimeouts.delete(name);
+    action();
+  }, delay);
+  practiceTimeouts.set(name, timer);
+}
+
+// clearAccountUI removes the main question and history. Also release callbacks
+// and details on controls that are reused across sign-ins.
+function clearPracticeAccount() {
+  gradeSelection++;
+  document.getElementById('gradeScript')?.remove();
+  window.GRADE_CONFIG = null;
+  window._shapeAnswer = window._rzD = null;
+  clearInterval(qs.hintInterval);
+  clearInterval(qs.examTimer);
+  qs.hintInterval = qs.examTimer = null;
+  recentPracticePools.clear();
+  for (const timer of practiceTimeouts.values()) clearTimeout(timer);
+  practiceTimeouts.clear();
+  clearExpr();
+  document.getElementById('exprOpPicker').style.display='flex';
+  document.getElementById('mixedPractice').onclick=null;
+  document.getElementById('examBar').style.width='0%';
+  document.getElementById('examResults').style.display='none';
+  document.getElementById('practiceMistakesBtn').style.display='none';
+  document.querySelectorAll('#exDe,#exDm,#exDh,#exDx').forEach(button=>button.style.opacity='');
+  document.getElementById('hintBtn').disabled=true;
+  const input=document.getElementById('ansInp');
+  input.disabled=true;
+  input.classList.remove('ok','bad');
+  delete input.dataset.instruction;
+  delete document.getElementById('qCard').dataset.topic;
+  const streak=document.getElementById('streakLive');
+  streak.style.display='none';
+  streak.innerHTML='🔥 <span id="streakLiveCnt">0</span>';
+  document.querySelectorAll('#multiStepBadge,#attsRow .adot,#mixedPractice .practice-level,#exprWrap .ap-word-chips,#exprWrap .ap-ghost')
+    .forEach(node=>node.remove());
+  document.querySelector('#practiceGuide .practice-guide-body')?.replaceChildren();
+  for (const id of [
+    'diffTitle','practiceChoices','remind-scr','lessonContent','qCatLbl','qDiffBadge','qPtsPreview',
+    'qGameLabel','questionProgress','mulGrps','mulTblWrap','hintTmr','fbTitle','examProg','examTmr',
+    'lvupIcon','lvupTitle','lvupSub','ptsVal','sfVal','sfLbl'
+  ]) document.getElementById(id)?.replaceChildren();
+}
+
 function startCat(diff,make) {
   qs.practiceGenerator=make;
   qs.diff=diff; qs.isDaily=false; qs.isExam=false; qs.isMistakes=false;
@@ -120,7 +190,7 @@ function loadQ(q) {
     if (!pictured) buildMulGroups(q.mulA,q.mulB,q.mulEmoji);
     buildMulTable(q.mulA,q.mulB);
   } else mv.style.display = 'none';
-  window._shapeAnswer = function(v) { const el=document.getElementById('ansInp'); if(el&&!qs.done){el.value=Math.round(v);el.dispatchEvent(new Event('input'));} };
+  window._shapeAnswer = function(v) { const el=document.getElementById('ansInp'); if(el && qs.current===q && !qs.done){el.value=Math.round(v);el.dispatchEvent(new Event('input'));} };
   const na=document.getElementById('numAnsWrap'),wa=document.getElementById('wordAnsWrap'),ew=document.getElementById('exprWrap');
   if (q.type==='word') {
     na.style.display='block'; wa.style.display='block'; ew.style.display='block';
@@ -166,15 +236,47 @@ if(q&&res===q.answer){resEl.style.color='var(--a3)';fbEl.textContent='';fbEl.sty
 else{resEl.style.color='var(--txt2)';fbEl.textContent=a&&b?`= ${res}`:'';fbEl.style.color='var(--txt2)';}}
 
 // ── Hint timer ──
-function startHintTimer(q){qs.hintSecs=cfg.hintTime;const btn=document.getElementById('hintBtn');btn.disabled=true;if(qs.hintInterval)clearInterval(qs.hintInterval);updateHintLbl();qs.hintInterval=setInterval(()=>{qs.hintSecs--;updateHintLbl();if(qs.hintSecs<=0){clearInterval(qs.hintInterval);btn.disabled=false;document.getElementById('hintTmr').textContent='זמין!';}},1000);}
+function startHintTimer(q){
+  qs.hintSecs=cfg.hintTime;
+  const btn=document.getElementById('hintBtn');
+  btn.disabled=true;
+  clearInterval(qs.hintInterval);
+  updateHintLbl();
+  const timer=setInterval(()=>{
+    if(qs.hintInterval!==timer || qs.current!==q)return;
+    qs.hintSecs--;
+    updateHintLbl();
+    if(qs.hintSecs<=0){
+      clearInterval(timer);
+      qs.hintInterval=null;
+      btn.disabled=false;
+      document.getElementById('hintTmr').textContent='זמין!';
+    }
+  },1000);
+  qs.hintInterval=timer;
+}
 function updateHintLbl(){const m=Math.floor(qs.hintSecs/60),s=qs.hintSecs%60;document.getElementById('hintTmr').textContent=`${m}:${s.toString().padStart(2,'0')}`;}
 
-function useHint(){if(qs.hintUsed)return;qs.hintUsed=true;addPts(-cfg.ptsHint);const q=qs.current;const h=q.hint||{};const hb=document.getElementById('hintBox');const hc=document.getElementById('hintContent');let html='';if(h.type==='cubes'){html+=`<p style="margin-bottom:7px">🧊 ${h.total} קוביות, מסיר ${h.remove}...</p><div class="cubes-row">`;for(let i=1;i<=Math.min(h.total,30);i++)html+=`<div class="cube ${i>h.total-h.remove?'cr':'cf'}">${i}</div>`;if(h.total>30)html+=`<span style="color:var(--txt2);font-size:.75rem">...עד ${h.total}</span>`;html+=`</div><p>${h.total} - ${h.remove} = <strong style="color:var(--a3)">${h.total-h.remove}</strong></p>`;}else if(h.type==='groups'){html+=`<p style="margin-bottom:7px">👉 ${h.a} קבוצות של ${h.b} ${h.emoji}</p><div class="mulvis-row">`;for(let i=0;i<Math.min(h.a,6);i++){html+='<div class="mg">';for(let j=0;j<Math.min(h.b,8);j++)html+=`<div class="mi">${h.emoji}</div>`;html+='</div>';}html+=`</div><p style="font-size:.82rem;direction:ltr">${h.a} × ${h.b} = <strong style="color:var(--a3)">${h.a*h.b}</strong></p>`;}else if(h.type==='decompose'){const{a,b}=h;const aT=Math.floor(a/10)*10,aU=a%10,bT=Math.floor(b/10)*10,bU=b%10;html+=`<p style="white-space:pre-line">📦 פרק לעשרות:\n${a}=${aT}+${aU}\n${b}=${bT}+${bU}\nעשרות: ${aT+bT}\nאחדות: ${aU+bU}\nסה"כ: <strong style="color:var(--a3)">${a+b}</strong></p>`;}else if(h.type==='word'){const steps=h.steps||[];html+=`<p>"ביחד"→➕ | "נשארו"→➖ | "לכל אחד"→✖️ | "חלוקה"→➗</p>`;if(h.hint)html+=`<p style="margin-top:6px;color:var(--a2)">💡 ${h.hint}</p>`;if(steps.length){html+=`<p style="margin-top:8px;font-weight:700;color:var(--a4)">📋 שלבים:</p>`;steps.forEach(s=>html+=`<p>→ ${s}</p>`);}}else html+=`<p>${h.msg||'💡 חשוב טוב!'}</p>`;hc.innerHTML=html;hb.classList.add('on');document.getElementById('hintBtn').disabled=true;}
+function useHint(){if(!qs.current || qs.done || qs.isExam || qs.hintUsed)return;qs.hintUsed=true;addPts(-cfg.ptsHint);const q=qs.current;const h=q.hint||{};const hb=document.getElementById('hintBox');const hc=document.getElementById('hintContent');let html='';if(h.type==='cubes'){html+=`<p style="margin-bottom:7px">🧊 ${h.total} קוביות, מסיר ${h.remove}...</p><div class="cubes-row">`;for(let i=1;i<=Math.min(h.total,30);i++)html+=`<div class="cube ${i>h.total-h.remove?'cr':'cf'}">${i}</div>`;if(h.total>30)html+=`<span style="color:var(--txt2);font-size:.75rem">...עד ${h.total}</span>`;html+=`</div><p>${h.total} - ${h.remove} = <strong style="color:var(--a3)">${h.total-h.remove}</strong></p>`;}else if(h.type==='groups'){html+=`<p style="margin-bottom:7px">👉 ${h.a} קבוצות של ${h.b} ${h.emoji}</p><div class="mulvis-row">`;for(let i=0;i<Math.min(h.a,6);i++){html+='<div class="mg">';for(let j=0;j<Math.min(h.b,8);j++)html+=`<div class="mi">${h.emoji}</div>`;html+='</div>';}html+=`</div><p style="font-size:.82rem;direction:ltr">${h.a} × ${h.b} = <strong style="color:var(--a3)">${h.a*h.b}</strong></p>`;}else if(h.type==='decompose'){const{a,b}=h;const aT=Math.floor(a/10)*10,aU=a%10,bT=Math.floor(b/10)*10,bU=b%10;html+=`<p style="white-space:pre-line">📦 פרק לעשרות:\n${a}=${aT}+${aU}\n${b}=${bT}+${bU}\nעשרות: ${aT+bT}\nאחדות: ${aU+bU}\nסה"כ: <strong style="color:var(--a3)">${a+b}</strong></p>`;}else if(h.type==='word'){const steps=h.steps||[];html+=`<p>"ביחד"→➕ | "נשארו"→➖ | "לכל אחד"→✖️ | "חלוקה"→➗</p>`;if(h.hint)html+=`<p style="margin-top:6px;color:var(--a2)">💡 ${h.hint}</p>`;if(steps.length){html+=`<p style="margin-top:8px;font-weight:700;color:var(--a4)">📋 שלבים:</p>`;steps.forEach(s=>html+=`<p>→ ${s}</p>`);}}else html+=`<p>${h.msg||'💡 חשוב טוב!'}</p>`;hc.innerHTML=html;hb.classList.add('on');document.getElementById('hintBtn').disabled=true;}
 
 // ── Submit ──
+function resetWrongAnswer(input) {
+  input.value='';
+  input.dispatchEvent(new Event('input'));
+  schedulePracticeEffect('wrong',400,()=>input.classList.remove('bad'));
+}
+
+function hideFeedbackAfter(q,input,delay) {
+  schedulePracticeEffect('feedback',delay,()=>{
+    if(qs.done || qs.current!==q || !document.querySelector('#q-scr.on'))return;
+    document.getElementById('fbBox').classList.remove('on');
+    if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+  });
+}
+
 function submitAns() {
   const q = qs.current;
-  if (!q || qs.done) return;
+  if (!q || qs.done || qs.isExam) return;
   const ansInpEl = document.getElementById('ansInp');
   if (ansInpEl?.disabled) return;
 
@@ -209,7 +311,7 @@ function submitAns() {
       qs.attempts++;
       inp.classList.add('bad');
       document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
-      inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
+      resetWrongAnswer(inp);
       handleStreak(false);
       addPts(-cfg.ptsWrong);
 
@@ -228,7 +330,7 @@ function submitAns() {
           ? `💡 רמז: הפעולה הנכונה היא <strong>${opNames[correctEq.op]||correctEq.op}</strong>`
           : '💡 חשוב שוב איזו פעולה מתאימה לשאלה';
         showFb('part', `⚠️ המספר נכון — אבל המשוואה שגויה!`, `${q.answer} נכון, אבל המשוואה שלך לא מתאימה לשאלה.<br>${eqHint}<br><br>נשארו ${qs.attemptLimit - qs.attempts} ניסיון/ות`);
-        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 2800);
+        hideFeedbackAfter(q,inp,2800);
       }
 
     } else {
@@ -237,7 +339,7 @@ function submitAns() {
       inp.classList.add('bad');
       document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
       addPts(-cfg.ptsWrong);
-      inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
+      resetWrongAnswer(inp);
       handleStreak(false);
 
       if (qs.attempts >= qs.attemptLimit) {
@@ -246,7 +348,7 @@ function submitAns() {
         endQ();
       } else {
         showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
-        setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 1600);
+        hideFeedbackAfter(q,inp,1600);
       }
     }
     return;
@@ -272,7 +374,7 @@ function submitAns() {
     inp.classList.add('bad');
     document.getElementById('ad'+(qs.attempts-1)).classList.add('used');
     addPts(-cfg.ptsWrong);
-    inp.value=''; inp.dispatchEvent(new Event('input')); setTimeout(()=>inp.classList.remove('bad'), 400);
+    resetWrongAnswer(inp);
     handleStreak(false);
     if (qs.attempts >= qs.attemptLimit) {
       showFb('bad', '❌ הפעם לא...', buildExpl(q));
@@ -280,7 +382,7 @@ function submitAns() {
       endQ();
     } else {
       showFb('bad', `נסו שוב. ניסיונות שנשארו: ${qs.attemptLimit - qs.attempts}`, '');
-      setTimeout(()=>{ if(qs.done || qs.current!==q) return; document.getElementById('fbBox').classList.remove('on'); if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 1600);
+      hideFeedbackAfter(q,inp,1600);
     }
   }
 }
@@ -337,41 +439,42 @@ function endQ() {
 }
 
 function nextQ() {
+  if (!qs.current || qs.isExam) return;
   if (qs.isDaily && (!qs.done || qs.dailyResult)) return;
   qs.idx++;
   if (qs.idx >= qs.pool.length) { genMore(); return; }
   loadQ(qs.pool[qs.idx]);
 }
 function skipQ() {
-  if (qs.isDaily || qs.done) return;
+  if (!qs.current || qs.isExam || qs.isDaily || qs.done) return;
   addPts(-1);
   nextQ();
 }
-function genMore(){if(qs.isDaily)return;const firstNew = qs.pool.length; qs.pool.push(...genPool(qs.cat,qs.diff,10,qs.pool,qs.isDaily||qs.isMistakes||qs.isExam?undefined:qs.practiceGenerator)); qs.idx=firstNew; loadQ(qs.pool[qs.idx]);}
+function genMore(){if(!qs.current || qs.isExam || qs.isDaily)return;const firstNew = qs.pool.length; qs.pool.push(...genPool(qs.cat,qs.diff,10,qs.pool,qs.isMistakes?undefined:qs.practiceGenerator)); qs.idx=firstNew; loadQ(qs.pool[qs.idx]);}
 function exitToHome(){if(qs.hintInterval)clearInterval(qs.hintInterval);show('home');}
 
 // ── Streak ──
-function handleStreak(correct){if(correct){st.streak++;if(st.streak>st.maxStreak)st.maxStreak=st.streak;let bonus=0,msg='';if(st.streak===3){bonus=cfg.streakBonus3;msg=`🔥 רצף 3! +${bonus}`;}else if(st.streak===5){bonus=cfg.streakBonus5;msg=`⚡ רצף 5! +${bonus}`;}else if(st.streak===10||st.streak%10===0){bonus=cfg.streakBonus10;msg=`💥 רצף ${st.streak}!! +${bonus}`;}if(bonus>0){addPts(bonus);const sf=document.getElementById('strkFire');document.getElementById('sfVal').textContent=`🔥 ${st.streak}`;document.getElementById('sfLbl').textContent=msg;sf.classList.add('show');setTimeout(()=>sf.classList.remove('show'),2000);}const slEl=document.getElementById('streakLive');if(slEl)slEl.style.display='inline-flex';const spu=SPECIAL_USERS[(window._username||'').toLowerCase()];if(spu?.streakDisplay){if(slEl)slEl.innerHTML=spu.streakDisplay(st.streak);}else{const sc=document.getElementById('streakLiveCnt');if(sc)sc.textContent=st.streak;}}else{st.streak=0;document.getElementById('streakLive').style.display='none';}save();}
+function handleStreak(correct){if(correct){st.streak++;if(st.streak>st.maxStreak)st.maxStreak=st.streak;let bonus=0,msg='';if(st.streak===3){bonus=cfg.streakBonus3;msg=`🔥 רצף 3! +${bonus}`;}else if(st.streak===5){bonus=cfg.streakBonus5;msg=`⚡ רצף 5! +${bonus}`;}else if(st.streak===10||st.streak%10===0){bonus=cfg.streakBonus10;msg=`💥 רצף ${st.streak}!! +${bonus}`;}if(bonus>0){addPts(bonus);const sf=document.getElementById('strkFire');document.getElementById('sfVal').textContent=`🔥 ${st.streak}`;document.getElementById('sfLbl').textContent=msg;sf.classList.add('show');schedulePracticeEffect('streak',2000,()=>sf.classList.remove('show'));}const slEl=document.getElementById('streakLive');if(slEl)slEl.style.display='inline-flex';const spu=SPECIAL_USERS[(window._username||'').toLowerCase()];if(spu?.streakDisplay){if(slEl)slEl.innerHTML=spu.streakDisplay(st.streak);}else{const sc=document.getElementById('streakLiveCnt');if(sc)sc.textContent=st.streak;}}else{st.streak=0;document.getElementById('streakLive').style.display='none';}save();}
 
 // ── Points & levels ──
 function addPts(n){st.score=Math.max(0,st.score+n);st.xp=Math.max(0,st.xp+n);const lv=LEVELS[Math.min(st.level,LEVELS.length-1)];if(st.xp>=lv.xp&&st.level<LEVELS.length-1){st.xp-=lv.xp;st.level++;save();showLvup();}else save();const el=document.getElementById('qScore');if(el)el.textContent=st.score;}
-function showPtsPop(n){const p=document.getElementById('ptsPop'),v=document.getElementById('ptsVal');v.textContent=(n>0?'+':'')+n;v.style.color=n>0?'var(--a2)':'var(--a1)';p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1300);}
+function showPtsPop(n){const p=document.getElementById('ptsPop'),v=document.getElementById('ptsVal');v.textContent=(n>0?'+':'')+n;v.style.color=n>0?'var(--a2)':'var(--a1)';p.classList.add('on');schedulePracticeEffect('points',1300,()=>p.classList.remove('on'));}
 function showLvup(){const lv=LEVELS[Math.min(st.level,LEVELS.length-1)];document.getElementById('lvupIcon').textContent=lv.e;document.getElementById('lvupTitle').textContent=`עלית לרמה ${st.level+1}! ${lv.e}`;document.getElementById('lvupSub').textContent=`עכשיו אתה: ${lv.n}! 🎉`;document.getElementById('lvupOv').classList.add('on');spawnConf(40);}
 function closeLvup(){document.getElementById('lvupOv').classList.remove('on');}
-function spawnConf(n=20){const cols=['#ffd32a','#ff4757','#2ed573','#1e90ff','#9b59b6','#ff6348','#ff9f43'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='cf-p';p.style.cssText=`left:${rnd(10,90)}vw;top:0;background:${pick(cols)};border-radius:${rnd(0,50)}%;width:${rnd(6,14)}px;height:${rnd(6,14)}px;animation-delay:${rnd(0,10)/10}s;`;document.body.appendChild(p);setTimeout(()=>p.remove(),2200);}}
+function spawnConf(n=20){const cols=['#ffd32a','#ff4757','#2ed573','#1e90ff','#9b59b6','#ff6348','#ff9f43'];for(let i=0;i<n;i++){const p=document.createElement('div');p.className='cf-p';p.style.cssText=`left:${rnd(10,90)}vw;top:0;background:${pick(cols)};border-radius:${rnd(0,50)}%;width:${rnd(6,14)}px;height:${rnd(6,14)}px;animation-delay:${rnd(0,10)/10}s;`;document.body.appendChild(p);schedulePracticeEffect(p,2200,()=>p.remove());}}
 
 // ── History ──
 function recordHistory(q,userAns,correct){st.totalSolved++;if(correct)st.correctCount++;st.history.push({q:q.text,answer:q.answer,userAns,correct,cat:q.cat,diff:q.diff,ts:Date.now(),qObj:{...q,grade:q.grade||window.GRADE_CONFIG?.gradeId}});if(st.history.length>200)st.history.shift();save();}
 
 function openHistory() {
   if (window.BrainAssets?.defer('practice',()=>openHistory())) return;
-  show('history-scr');renderHistory('all');const total=st.history.length,ok=st.history.filter(h=>h.correct).length;document.getElementById('histStats').innerHTML=`<div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.07)"><div style="font-size:1.6rem;font-weight:900;color:var(--a2)">${total}</div><div style="font-size:.77rem;color:var(--txt2)">סה"כ</div></div><div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(46,213,115,.2)"><div style="font-size:1.6rem;font-weight:900;color:var(--a3)">${ok}</div><div style="font-size:.77rem;color:var(--txt2)">נכון</div></div><div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(255,71,87,.2)"><div style="font-size:1.6rem;font-weight:900;color:var(--a1)">${total-ok}</div><div style="font-size:.77rem;color:var(--txt2)">שגוי</div></div>`;}
+  show('history-scr');filterHist('all');const total=st.history.length,ok=st.history.filter(h=>h.correct).length;document.getElementById('histStats').innerHTML=`<div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.07)"><div style="font-size:1.6rem;font-weight:900;color:var(--a2)">${total}</div><div style="font-size:.77rem;color:var(--txt2)">סה"כ</div></div><div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(46,213,115,.2)"><div style="font-size:1.6rem;font-weight:900;color:var(--a3)">${ok}</div><div style="font-size:.77rem;color:var(--txt2)">נכון</div></div><div style="background:var(--card);border-radius:13px;padding:12px;text-align:center;border:1px solid rgba(255,71,87,.2)"><div style="font-size:1.6rem;font-weight:900;color:var(--a1)">${total-ok}</div><div style="font-size:.77rem;color:var(--txt2)">שגוי</div></div>`;}
 
 function filterHist(type){['all','ok','bad'].forEach(t=>document.getElementById('hf'+t.charAt(0).toUpperCase()+t.slice(1)).style.background=t===type?'rgba(30,144,255,.2)':'rgba(255,255,255,.06)');renderHistory(type);}
 
 function renderHistory(filter){const list=document.getElementById('histList');list.innerHTML='';const items=[...st.history].reverse().slice(0,50);const filtered=filter==='all'?items:items.filter(h=>filter==='ok'?h.correct:!h.correct);if(filtered.length===0){list.innerHTML='<div style="color:var(--txt2);text-align:center;padding:20px">אין פריטים להציג</div>';return;}const catNames={add:'חיבור',sub:'חיסור',mul:'כפל',div:'חילוק',word:'מילוליות',shapes:'גיאומטריה',fractions:'שברים'};filtered.forEach(h=>{const d=new Date(h.ts);const timeStr=`${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${d.getMinutes().toString().padStart(2,'0')}`;const el=document.createElement('div');el.className='hist-entry';el.innerHTML=`<div class="hist-icon">${h.correct?'✅':'❌'}</div><div class="hist-info"><div class="hist-q">${questionPrompt(h.qObj || {text:h.q,cat:h.cat})}</div><div class="hist-meta">${catNames[h.cat]||CAT_NAMES[h.cat]||h.cat} • ${h.diff==='easy'?'קל':h.diff==='medium'?'בינוני':'קשה'} • ${timeStr}</div>${!h.correct?`<div style="font-size:.78rem;color:var(--a1)">תשובה נכונה: ${worksheetAnswerLabel(h.qObj||h)}</div>`:''}</div><span class="hist-status ${h.correct?'hs-ok':'hs-bad'}">${h.correct?'✓':'✗'}</span>`;el.onclick=()=>retryFromHistory(h);list.appendChild(el);});}
 
-function retryFromHistory(h){if(!h.qObj)return;qs.practiceGenerator=undefined;qs.pool=[h.qObj];qs.idx=0;qs.isDaily=false;qs.isMistakes=false;qs.isExam=false;qs.cat=h.cat;qs.diff=h.diff;show('q-scr');loadQ(h.qObj);}
+function retryFromHistory(h){if(!h?.qObj || !st.history.includes(h))return;qs.practiceGenerator=undefined;qs.pool=[h.qObj];qs.idx=0;qs.isDaily=false;qs.isMistakes=false;qs.isExam=false;qs.cat=h.cat;qs.diff=h.diff;show('q-scr');loadQ(h.qObj);}
 
 // ── Mistakes ──
 function openMistakes() {
@@ -426,7 +529,7 @@ function openExamPre() {
     b.className='etopic-btn'+(sel&&!locked?' sel':'')+(locked?' locked':'');
     b.textContent=cat.n+(locked?' 🔒':'');
     b.disabled=locked;
-    b.onclick=()=>{if(locked)return;const i=st.examTopics.indexOf(cat.id);if(i>=0)st.examTopics.splice(i,1);else st.examTopics.push(cat.id);save();openExamPre();};
+    b.onclick=()=>{if(locked || !b.isConnected)return;const i=st.examTopics.indexOf(cat.id);if(i>=0)st.examTopics.splice(i,1);else st.examTopics.push(cat.id);save();openExamPre();};
     g.appendChild(b);
   });
   ['easy','medium','hard','mix'].forEach(d=>{const btn=document.getElementById('exD'+{easy:'e',medium:'m',hard:'h',mix:'x'}[d]);if(btn)btn.style.opacity=st.examDiff===d?1:.4;});
@@ -501,7 +604,7 @@ function loadExamQ(){
 
 function submitExamAns(){
   const q=qs.current;
-  if(!q||qs.done)return;
+  if(!qs.isExam || !q || qs.done)return;
   const inp=document.getElementById('eInp');
   if(inp?.disabled)return;
   const ua=numericAnswer(inp.value,q.fraction);
@@ -532,19 +635,31 @@ function submitExamAns(){
   document.getElementById('eNext').style.display='flex';
 }
 
-function nextExamQ(){qs.examIdx++;loadExamQ();}
+function nextExamQ(){if(!qs.isExam || !qs.done)return;qs.examIdx++;loadExamQ();}
 
 function startExamTimer(){
-  qs.examTimer=setInterval(()=>{
-    qs.examSecs--;
+  function render(){
     const m=Math.floor(qs.examSecs/60),s=qs.examSecs%60;
     document.getElementById('examTmr').textContent=`⏱️ ${m}:${s.toString().padStart(2,'0')}`;
-    if(qs.examSecs<=0){clearInterval(qs.examTimer);finishExam();}
+  }
+  clearInterval(qs.examTimer);
+  render();
+  const timer=setInterval(()=>{
+    if(qs.examTimer!==timer || !qs.isExam)return;
+    qs.examSecs--;
+    render();
+    if(qs.examSecs<=0)finishExam();
   },1000);
+  qs.examTimer=timer;
 }
 
 function finishExam(){
-  if(qs.examTimer)clearInterval(qs.examTimer);
+  if(!qs.isExam)return;
+  clearInterval(qs.examTimer);
+  qs.examTimer=null;
+  qs.isExam=false;
+  qs.done=true;
+  qs.current=null;
 
   const answers=qs.examAnswers||[];
   const correct=answers.filter(a=>a.correct).length;

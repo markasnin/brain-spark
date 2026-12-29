@@ -43,12 +43,13 @@ window.ChefGame = (function () {
 
   const MAX_COINS = 999, OVEN_SLOTS = 3;
 
-  let st = {
+  const newBakery = () => ({
     phase: 'bakery',
     coins: 0, day: 1, served: 0, failed: 0,
     customers: [], nextId: 0,
     activeOrder: null, ovenLevel: 1, activeQ: null, spawnTimer: null,
-  };
+  });
+  let st = newBakery();
 
   function render() {
     const el = document.getElementById('chefWrap');
@@ -121,7 +122,7 @@ window.ChefGame = (function () {
         <button onclick="window.ChefGame.hint()" style="padding:10px;background:rgba(255,211,42,.1);border:1px solid #ffca3a55;color:#ffca3a;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x1F4A1; \u05e8\u05de\u05d6 (-2&#x1FA99;)</button>
       </div>
     `;
-    setTimeout(()=>{const i=document.getElementById('chefAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
+    scheduleMinigame(()=>{const i=document.getElementById('chefAns');if(i && matchMedia('(pointer:fine)').matches)i.focus({preventScroll:true});},80);
   }
 
   function renderDayEnd(el) {
@@ -160,13 +161,13 @@ window.ChefGame = (function () {
     st.customers.push(entry);
     render();
 
-    const timer = setInterval(() => {
+    entry.timer = setInterval(() => {
       const c = st.customers.find(x=>x===entry);
-      if (!c) { clearInterval(timer); return; }
+      if (!c) { clearInterval(entry.timer); return; }
       if(st.phase==="question") return;
       c.patienceLeft--;
       if (c.patienceLeft <= 0) {
-        clearInterval(timer);
+        clearInterval(entry.timer);
         st.customers = st.customers.filter(x=>x!==entry);
         st.failed++;
         if(window.showToast) window.showToast('\u05d4\u05dc\u05e7\u05d5\u05d7 \u05e2\u05d6\u05d1! \u05d0\u05d9\u05df \u05d6\u05de\u05df \u05dc\u05d4\u05d9\u05d5\u05ea \u05d0\u05d9\u05d8\u05d9\u05d9\u05dd!');
@@ -194,9 +195,10 @@ window.ChefGame = (function () {
   function submit() {
     const inp = document.getElementById('chefAns'); if (!inp) return;
     const ua = numericAnswer(inp.value), c = st.activeOrder;
-    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; setTimeout(()=>inp.style.borderColor=c.color+'88',500); return; }
+    if (isNaN(ua)) { inp.style.borderColor='#ff9397'; scheduleMinigame(()=>inp.style.borderColor=c.color+'88',500); return; }
     window.BrainActivity?.question(st.activeQ);
     if (ua === st.activeQ.answer) {
+      clearInterval(c.timer);
       st.customers = st.customers.filter(x=>x.id!==c.id);
       const earn = c.tip + Math.ceil(c.patienceLeft / 3);
       st.coins += earn; st.served++;
@@ -207,7 +209,7 @@ window.ChefGame = (function () {
       st.phase = 'bakery';
     } else {
       inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
-      setTimeout(()=>{ inp.style.borderColor = c.color+'88'; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 500);
+      scheduleMinigame(()=>{ inp.style.borderColor = c.color+'88'; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); }, 500);
       if(window.showToast) window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05e0\u05e1\u05d4 \u05e9\u05d5\u05d1!');
       return;
     }
@@ -216,6 +218,7 @@ window.ChefGame = (function () {
 
   function cancelOrder() {
     if (!st.activeOrder) return;
+    clearInterval(st.activeOrder.timer);
     st.customers = st.customers.filter(x=>x.id!==st.activeOrder.id);
     st.coins = Math.max(0, st.coins - 1); st.failed++;
     st.activeOrder = null; st.phase = 'bakery'; render();
@@ -228,28 +231,37 @@ window.ChefGame = (function () {
     window.showToast && window.showToast('&#x1F4A1; \u05d4\u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05d9\u05df ' + Math.max(0,a-3) + ' \u05dc-' + (a+3));
   }
 
+  function stopTimers() {
+    if (st.spawnTimer) { clearInterval(st.spawnTimer); st.spawnTimer = null; }
+    for (const c of st.customers) clearInterval(c.timer);
+  }
+
+  function clear() {
+    stopTimers();
+    st = newBakery();
+  }
+
   function endDay() {
     window.BrainActivity?.finishGame('chef');
-    if (st.spawnTimer) { clearInterval(st.spawnTimer); st.spawnTimer = null; }
+    stopTimers();
     st.customers = []; st.activeOrder = null; st.phase = 'dayend'; render();
   }
 
   function nextDay() {
     window.BrainActivity?.startGame('chef');
     st.day++; st.served = 0; st.failed = 0; st.phase = 'bakery'; render();
-    setTimeout(startSpawning, 500);
+    scheduleMinigame(startSpawning, 500);
   }
 
   function restart() {
     window.BrainActivity?.startGame('chef');
-    if (st.spawnTimer) clearInterval(st.spawnTimer);
-    st = {phase:'bakery',coins:0,day:1,served:0,failed:0,customers:[],nextId:0,activeOrder:null,ovenLevel:1,activeQ:null,spawnTimer:null};
-    render(); setTimeout(startSpawning, 800);
+    clear();
+    render(); scheduleMinigame(startSpawning, 800);
   }
 
   function exit(toArcade=false) {
+    stopTimers();
     st.customers=[];st.phase='closed';
-    if (st.spawnTimer) clearInterval(st.spawnTimer);
     if(toArcade) window.openMinigames(); else window.show('home');
   }
 
@@ -261,8 +273,8 @@ window.ChefGame = (function () {
     const saved = mgLoad();
     if (saved && saved.day > 1) { st.phase="bakery"; st.coins = saved.coins || 0; st.day = saved.day || 1; }
     else { restart(); return; }
-    render(); setTimeout(startSpawning, 800);
+    render(); scheduleMinigame(startSpawning, 800);
   }
 
-  return { open, takeOrder, submit, cancelOrder, hint, endDay, nextDay, restart, exit };
+  return { open, takeOrder, submit, cancelOrder, hint, endDay, nextDay, restart, exit, clear };
 })();

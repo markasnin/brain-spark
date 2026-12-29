@@ -475,7 +475,7 @@ const AnswerPlay = (() => {
     if(!nums.length)return;
     let next=a;
     const fill=(field,val)=>{
-      if(input.disabled)return;
+      if(input.disabled || !chips.isConnected)return;
       field.value=val;next=field===a?b:a;
       field.dispatchEvent(new Event('input'));
     };
@@ -485,7 +485,7 @@ const AnswerPlay = (() => {
     if(!wrap.dataset.apReady){
       wrap.dataset.apReady='true';
       carry(wrap,'.ap-tile','.expr-num-inp',(src,dest)=>{
-        if(input.disabled)return;
+        if(input.disabled || !src.isConnected)return;
         dest.value=src.textContent;
         dest.dispatchEvent(new Event('input'));
       });
@@ -566,7 +566,7 @@ const AnswerPlay = (() => {
     if(q.fullSet)board.append(retry);
     let submitted='',current='';
     function send(value,message){
-      if(input.disabled)return;
+      if(input.disabled || !host.isConnected)return;
       current=String(value);
       if(q.fullSet && current && current===submitted){
         input.value='';input.dataset.instruction=fix;retry.hidden=false;

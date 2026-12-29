@@ -3,7 +3,7 @@
     'algebra','volume','probability','pythagoras','equations','graphs'];
 
   // Grade 7 uses the existing grade 6 point values.
-  window.GRADE_CONFIG = {
+  (window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
     gradeId: 'ז',
     gradeName: 'כיתה ז',
     gradeEmoji: '🧭',

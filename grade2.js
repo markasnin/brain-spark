@@ -9,7 +9,7 @@
 //   Data: reading pictographs & bar charts, collecting & organising data (NO mean/median yet)
 //   Simple equations: □ + 3 = 7 style (box/shape unknown)
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'ב', gradeName: 'כיתה ב', gradeEmoji: '📊', gradeColor: '#ffd32a',
   availableCategories: ['add','sub','mul','word','shapes','measurement','data'],
   availableLearnTopics: ['mul','word','shapes','measurement','data'],

@@ -12,7 +12,7 @@
 //   NOTE: Algebra with x/y is NOT in grade 6 Israeli curriculum — it begins in grade 7.
 //         We use SHAPE UNKNOWNS (🔺, ⬜, 🔵) as the Israeli pedagogical approach.
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'ו', gradeName: 'כיתה ו', gradeEmoji: '🚀', gradeColor: '#ff4757',
   availableCategories: ['add','sub','mul','div','word','shapes','fractions','measurement','data','decimals','percent','negatives','ratio'],
   availableLearnTopics: ['division','shapes','fractions','measurement','data','decimals','percent','negatives','ratio'],

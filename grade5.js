@@ -10,7 +10,7 @@
 //   Measurement: area in cm²/m²; volume in cm³/m³ (box); multi-step conversions
 //   Data: MEDIAN introduced here; mean & mode from grade 4; line graphs; project-based data
 // ══════════════════════════════════════════════
-window.GRADE_CONFIG = {
+(window.document?.currentScript?.gradeTarget || window).GRADE_CONFIG = {
   gradeId: 'ה', gradeName: 'כיתה ה', gradeEmoji: '🏆', gradeColor: '#ff6348',
   availableCategories: ['add','sub','mul','div','word','shapes','fractions','measurement','data','decimals','percent'],
   availableLearnTopics: ['division','shapes','fractions','measurement','data','decimals','percent'],
