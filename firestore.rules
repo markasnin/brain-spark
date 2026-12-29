@@ -63,8 +63,62 @@ service cloud.firestore {
         && request.resource.data.created == request.time;
     }
     match /users/{userId} {
-      allow read: if signed();
-      allow write: if own(userId);
+      function fields() {
+        return ['displayName','username','grade','createdAt','friends','st','cfg','termsAccepted','gender','contactEmail','sparkWallet'];
+      }
+      allow get: if own(userId);
+      function validWallet(d) {
+        return !('sparkWallet' in d) || (d.sparkWallet is map
+          && d.sparkWallet.keys().hasOnly(['balance','owned','selected'])
+          && d.sparkWallet.balance is int && d.sparkWallet.balance >= 0 && d.sparkWallet.balance <= 9007199254740991
+          && d.sparkWallet.owned is list && d.sparkWallet.owned.size() <= 10
+          && d.sparkWallet.owned.hasOnly(['comet','orbit','sunset','nova','captain','solar','luna','frost','explorer','aurora'])
+          && d.sparkWallet.selected is map
+          && d.sparkWallet.selected.keys().hasOnly(['frames','names','titles','themes','pets'])
+          && d.sparkWallet.selected.values().hasOnly(d.sparkWallet.owned));
+      }
+      function validIdentity() {
+        let name = request.resource.data.get('username','');
+        return name == '' || (name is string && name.matches('[a-z0-9א-ת]{2,120}')
+          && (name != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73'))
+          && getAfter(/databases/$(database)/documents/handles/$(name)).data.uid == userId);
+      }
+      allow create: if own(userId) && validIdentity() && validWallet(request.resource.data) && request.resource.data.keys().hasOnly(fields());
+      allow update: if own(userId)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username']) || validIdentity())
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['sparkWallet']) || validWallet(request.resource.data))
+        && (resource.data.get('username','') == '' || request.resource.data.username == resource.data.username)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields());
+    }
+    // Players can look up one handle or profile. Only the reporting account can page through social profiles.
+    match /handles/{name} {
+      allow get: if signed();
+      function validHandle() {
+        return own(request.resource.data.uid) && request.resource.data.keys().hasOnly(['uid'])
+          && name.matches('[a-z0-9א-ת]{2,120}')
+          && (name != 'asasin' || own('gCw35pToIaYbmejcOox7DY5XQn73'))
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == name;
+      }
+      allow create: if validHandle();
+      allow update: if own(resource.data.uid) && validHandle();
+    }
+    match /publicProfiles/{id} {
+      allow get: if signed();
+      allow list: if own('gCw35pToIaYbmejcOox7DY5XQn73');
+      function validPublic(d) {
+        return d.keys().hasOnly(['username','displayName','grade','st'])
+          && d.username.matches('[a-z0-9א-ת]{2,120}')
+          && getAfter(/databases/$(database)/documents/handles/$(d.username)).data.uid == id
+          && d.displayName is string && d.displayName.size() <= 120
+          && (validGrade(d.grade) || d.grade == '')
+          && d.st is map && d.st.keys().hasOnly(['score','level','totalSolved','specialGlowColor','specialBadgeColor','bestStreak'])
+          && d.st.get('bestStreak',0) is int && d.st.get('bestStreak',0) >= 0
+          && d.st.score is number && d.st.score >= -9007199254740991 && d.st.score <= 9007199254740991
+          && d.st.level is int && d.st.level >= 0 && d.st.totalSolved is int && d.st.totalSolved >= 0
+          && d.st.specialGlowColor.matches('^(#[a-fA-F0-9]{6})?$')
+          && d.st.specialBadgeColor.matches('^(#[a-fA-F0-9]{6})?$');
+      }
+      allow create, update: if own(id) && validPublic(request.resource.data);
     }
     match /familyProfiles/{id} {
       allow get: if own(id) || (signed() && link(request.auth.uid + '_' + id).accepted == true);

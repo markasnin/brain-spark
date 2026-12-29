@@ -61,26 +61,58 @@ function showToast(msg) {
 }
 
 function load() {
-  try {
-    const d = JSON.parse(localStorage.getItem('yanMath2') || '{}');
-    if (d.st)  Object.assign(st, d.st);
-    if (d.cfg) Object.assign(cfg, d.cfg);
-    // This startup cache is shared by accounts. Daily credit comes from the signed-in profile.
-    delete st.dailyDone;
-    delete st.dailyDate;
-    delete st.dailyRun;
-    if (!st.history) st.history = [];
-  } catch(e) {}
-  // Note: Firebase fbLoad() will run after login and will merge/override with cloud data
-  // So local data here is just a fast initial load — Firebase is the source of truth
+  // This legacy cache contains answers but no account ID. Never import it.
+  try { localStorage.removeItem('yanMath2'); } catch {}
 }
 
 function save() {
   st._savedAt = Date.now(); // timestamp for cross-device sync comparison
-  try { localStorage.setItem('yanMath2', JSON.stringify({st, cfg})); } catch(e) {}
   if (window.fbSave) window.fbSave();
 }
 window.save = save;
+
+// Called before replacing the current account, including changes in another tab.
+function clearAccountUI() {
+  clearInterval(qs.hintInterval);
+  clearInterval(qs.examTimer);
+  qs.hintInterval = qs.examTimer = null;
+  if (typeof recentPracticePools !== 'undefined') recentPracticePools.clear();
+  profileReads.delete(window._fbUser);
+  document.querySelectorAll('.scr.on').forEach(screen => screen.classList.remove('on'));
+  document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+  document.querySelectorAll('.toast,.cf-p,.streak-record,.streak-recovery,#specialScoreLbl,#qCard .math-desk')
+    .forEach(node => node.remove());
+  document.querySelectorAll('#lvupOv,#ptsPop,#strkFire,#hintBox,#fbBox')
+    .forEach(node => node.classList.remove('on','show'));
+  document.querySelectorAll('.auth-err').forEach(error => {
+    error.style.display = 'none';
+    error.replaceChildren();
+  });
+  document.querySelectorAll('#oldPass,#newPass,#newDisplayName,#setContactEmail,#pgateInp,#setupUsername,#friendSearch,#ansInp,#wordInp,#exprNumA,#exprNumB')
+    .forEach(input => { input.value = ''; });
+  if (window._fbUser || window._fb?.auth?.currentUser) {
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginUsername').value = '';
+  }
+  document.getElementById('newDisplayName').placeholder = '';
+  document.getElementById('ansInp').oninput = null;
+  document.getElementById('setupBtn').disabled=false;
+  document.getElementById('setupBtn').textContent=interfaceText('✅ שמור והמשך');
+  document.getElementById('settingsContent').style.display = 'none';
+  document.getElementById('savePracticeSettings').disabled = false;
+  document.getElementById('activityPrefs').open = false;
+  document.querySelector('#activityPrefs input').checked = false;
+  selectGender('set','');
+  selectSetGrade('');
+  for (const id of [
+    'playerName','levelDisplay','gradeBadgeWrap','xpTxt','streakBadge','recommendText','glowPreview','badgePreview',
+    'homeLbList','leaderboardList','friendResults','friendsList','fprofileContent',
+    'histStats','histList','mistakesList','examQArea','examResults','examTopicsGrid','examPreInfo',
+    'qTxt','qScore','shapeCanvas','hintContent','fbText','exprResult','exprFb','minigameScreen'
+  ]) document.getElementById(id)?.replaceChildren();
+  document.querySelectorAll('.day-total bdi').forEach(total => { total.textContent = '0'; });
+  document.getElementById('xpBar').style.width = '0%';
+}
 
 function sortLeaderboard(results) {
   return results.sort((a, b) => {
@@ -169,26 +201,26 @@ document.addEventListener('brainspark-language-change', () => {
 // ══ HOME ══
 function updateHome() {
   const lv = LEVELS[Math.min(st.level, LEVELS.length-1)];
-  const playerDisplayName = window._displayName || (window._fbUser ? (window._fbUser.email?.split('@')[0]||'שחקן') : 'שחקן');
+  const playerDisplayName = window._displayName || window._username || 'שחקן';
   const uname   = (window._username||'').toLowerCase();
   const special = SPECIAL_USERS[uname];
   const gc      = window.GRADE_CONFIG;
 
   if (special) {
-    const glowColor  = st.specialGlowColor  || special.glowColor  || '#00d362';
-    const badgeColor = st.specialBadgeColor || special.badgeColor || special.color;
-    document.getElementById('playerName').innerHTML = `<span class="name-glow-blue" data-no-translate dir="auto" style="color:${glowColor};animation:none;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66">${playerDisplayName}</span><span class="special-badge" style="--sc:${badgeColor}">${special.badge} ${special.title}</span>`;
+    const glowColor  = /^#[\da-f]{6}$/i.test(st.specialGlowColor) ? st.specialGlowColor : special.glowColor  || '#00d362';
+    const badgeColor = /^#[\da-f]{6}$/i.test(st.specialBadgeColor) ? st.specialBadgeColor : special.badgeColor || special.color;
+    document.getElementById('playerName').innerHTML = `<span class="name-glow-blue" data-no-translate dir="auto" style="color:${glowColor};animation:none;text-shadow:0 0 8px ${glowColor},0 0 20px ${glowColor}99,0 0 40px ${glowColor}66">${profileText(playerDisplayName)}</span><span class="special-badge" style="--sc:${badgeColor}">${special.badge} ${special.title}</span>`;
     document.getElementById('levelDisplay').textContent = `${special.badge} ${special.title}`;
   } else {
-    document.getElementById('playerName').innerHTML = `⭐ <bdi data-no-translate>${playerDisplayName}</bdi>${st.level>0?`<span class="nickname-badge">${lv.n}</span>`:''}`;
+    document.getElementById('playerName').innerHTML = `⭐ <bdi data-no-translate>${profileText(playerDisplayName)}</bdi>${st.level>0?`<span class="nickname-badge">${lv.n}</span>`:''}`;
     document.getElementById('levelDisplay').textContent = `${lv.e} רמה ${st.level+1} — ${lv.n}`;
   }
 
   const gbw = document.getElementById('gradeBadgeWrap');
   if (special) {
-    const glowColor  = st.specialGlowColor || special.glowColor || '#00d362';
+    const glowColor  = /^#[\da-f]{6}$/i.test(st.specialGlowColor) ? st.specialGlowColor : special.glowColor || '#00d362';
     const gradeLabel = st.specialGradeLabel != null ? st.specialGradeLabel : (special.defaultGradeLabel||'');
-    gbw.innerHTML = gradeLabel ? `<div class="grade-chip" style="color:${glowColor};border-color:${glowColor}40;background:${glowColor}15;font-family:'Fredoka',sans-serif;">${gradeLabel}</div>` : '';
+    gbw.innerHTML = gradeLabel ? `<div class="grade-chip" style="color:${glowColor};border-color:${glowColor}40;background:${glowColor}15;font-family:'Fredoka',sans-serif;">${profileText(gradeLabel)}</div>` : '';
   } else if (gc) {
     gbw.innerHTML = `<div class="grade-chip" style="color:${gc.gradeColor};border-color:${gc.gradeColor}40;background:${gc.gradeColor}15;">${gc.gradeEmoji} ${gc.gradeName}</div>${gc.tip?`<div style="font-size:.78rem;color:var(--txt2);margin-top:5px;">${gc.tip}</div>`:''}`;
   } else gbw.innerHTML = '';
@@ -354,9 +386,12 @@ function buildRecommendation() {
 // Use one snapshot per player for both parts of Friends. Keep concurrent
 // reads bounded and share only pending requests from the same login.
 const profileReads = new WeakMap();
+function isCurrentAccount(account) {
+  return !!account?.uid && account === window._fbUser && account.uid === window._fb?.auth?.currentUser?.uid;
+}
 async function playerProfiles(limit) {
   const account = window._fbUser;
-  if (!account) return;
+  if (!isCurrentAccount(account)) return;
   const {db,doc,getDoc} = window._fb;
   const ids = [...new Set([account.uid,...(window._friends||[])].filter(Boolean))].slice(0,limit);
   if(!profileReads.has(account))profileReads.set(account,new Map());
@@ -365,18 +400,19 @@ async function playerProfiles(limit) {
   for(let i=0;i<ids.length;i+=8) {
     const rows=await Promise.all(ids.slice(i,i+8).map(uid=>{
       if(!pending.has(uid)) {
-        const read=getDoc(doc(db,'users',uid)).then(snap=>snap.exists()?snap.data():null)
+        const read=getDoc(doc(db,'publicProfiles',uid)).then(snap=>snap.exists()?snap.data():null)
           .catch(()=>null).finally(()=>pending.delete(uid));
         pending.set(uid,read);
       }
       return pending.get(uid);
     }));
-    if(window._fbUser!==account)return;
+    if(!isCurrentAccount(account))return;
     rows.forEach((data,j)=>{if(data)results.set(ids[i+j],data);});
   }
   return results;
 }
 async function openFriends() {
+  if (!isCurrentAccount(window._fbUser)) return;
   show('friends-scr');
   const profiles = playerProfiles();
   await Promise.all([window.fbLoadLeaderboard?.(profiles),renderFriendsList(profiles)]);
@@ -384,22 +420,23 @@ async function openFriends() {
 
 async function loadMiniLeaderboard() {
   const el = document.getElementById('homeLbList');
-  if (!el || !window._fbUser) return;
+  const account = window._fbUser;
+  if (!el || !isCurrentAccount(account)) return;
   try {
-    const myUid = window._fbUser.uid;
+    const myUid = account.uid;
     const rows = await playerProfiles(5);
-    if(!rows || window._fbUser?.uid!==myUid)return;
+    if(!rows || !isCurrentAccount(account))return;
     const results=[];
     for (const [uid,d] of rows) {
-      results.push({ profile:d, name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
+      results.push({ profile:d, name:d.displayName, score:Number(d.st?.score)||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
     }
     sortLeaderboard(results);
     const medals = ['🥇','🥈','🥉'];
     el.innerHTML = results.slice(0,3).map((r,i) => {
       const isMe       = r.uid === myUid;
       const special    = SPECIAL_USERS[(r.username||'').toLowerCase()];
-      const glowColor  = r.glowColor  || special?.glowColor  || '#00d362';
-      const badgeColor = r.badgeColor || special?.badgeColor || special?.color || '#00d362';
+      const glowColor  = /^#[\da-f]{6}$/i.test(r.glowColor) ? r.glowColor : special?.glowColor || '#00d362';
+      const badgeColor = /^#[\da-f]{6}$/i.test(r.badgeColor) ? r.badgeColor : special?.badgeColor || special?.color || '#00d362';
       const nameHtml   = special
         ? `<span style="color:${glowColor};font-family:'Fredoka',sans-serif;font-weight:700;text-shadow:0 0 8px ${glowColor},0 0 16px ${glowColor}99;"><span class="lb-name"></span>${isMe?' 👤':''}</span><span class="special-badge" style="--sc:${badgeColor};font-size:.65rem;padding:1px 6px;">${special.badge}</span>`
         : `<span style="color:${isMe?'var(--a2)':'var(--txt)'};"><span class="lb-name"></span>${isMe?' 👤':''}</span>`;
@@ -415,20 +452,21 @@ async function loadMiniLeaderboard() {
       button.className='lb-profile-link';
       name.replaceWith(button);
       button.append(name);
-      button.onclick=()=>openFriendProfile(friend.profile,friend.uid);
+      button.onclick=()=>{ if(isCurrentAccount(account))openFriendProfile(friend.profile,friend.uid); };
     });
-  } catch(e) { el.innerHTML='<div style="color:var(--txt2);font-size:.85rem">—</div>'; }
+  } catch(e) { if(isCurrentAccount(account))el.innerHTML='<div style="color:var(--txt2);font-size:.85rem">—</div>'; }
 }
 
 async function renderFriendsList(profiles=playerProfiles()) {
   const el = document.getElementById('friendsList');
-  if (!el) return;
+  const account = window._fbUser;
+  if (!el || !isCurrentAccount(account)) return;
   el.innerHTML = '';
   if (!window._friends || window._friends.length===0) {
     el.innerHTML='<div style="color:var(--txt2);text-align:center;padding:16px">אין חברים עדיין!</div>'; return;
   }
   const rows=await profiles;
-  if(!rows || !el.isConnected)return;
+  if(!rows || !el.isConnected || !isCurrentAccount(account))return;
   el.replaceChildren();
   for (const uid of window._friends) {
     try {
@@ -438,8 +476,8 @@ async function renderFriendsList(profiles=playerProfiles()) {
       const card= document.createElement('div');
       card.className = 'friend-card';
       card.innerHTML = `<div class="friend-avatar">${profileText((d.displayName||'?')[0].toUpperCase())}</div><div style="flex:1"><div style="font-weight:700;color:var(--a2)">${profileText(d.displayName)}</div><div style="font-size:.8rem;color:var(--txt2)">כיתה ${profileText(d.grade||'?')} • רמה ${(Number(d.st?.level)||0)+1} • ${Number(d.st?.totalSolved)||0} תרגילים</div></div><div style="display:flex;align-items:center;gap:8px;"><div style="font-weight:900;color:var(--a3)">${(Number(d.st?.score)||0).toLocaleString()} ⭐</div><button data-remove-friend style="padding:5px 10px;background:rgba(255,71,87,.15);border:1px solid var(--a1);color:var(--a1);border-radius:8px;cursor:pointer;font-size:.75rem;font-family:'Rubik',sans-serif;white-space:nowrap;">הסר</button></div>`;
-      card.querySelector("[data-remove-friend]").onclick = event => { event.stopPropagation(); fbRemoveFriend(uid,d.displayName); };
-      card.onclick = () => openFriendProfile(d, uid);
+      card.querySelector("[data-remove-friend]").onclick = event => { event.stopPropagation(); if(isCurrentAccount(account))fbRemoveFriend(uid,d.displayName); };
+      card.onclick = () => { if(isCurrentAccount(account))openFriendProfile(d, uid); };
       el.appendChild(card);
     } catch(e) {}
   }
@@ -455,8 +493,7 @@ function openFriendProfile(d, uid) {
 // ══ SETTINGS ══
 let gateA, gateB;
 function openSettings() {
-  const uname2    = (window._username||'').toLowerCase();
-  const isSpecial = !!SPECIAL_USERS[uname2];
+  const isSpecial = window.isBrainSparkOwner?.() === true;
   document.getElementById('settingsTopTabs').style.display = isSpecial ? 'flex' : 'none';
 
   const opts = [
@@ -482,10 +519,11 @@ function openSettings() {
   document.getElementById('setStreakBonus5').value = cfg.streakBonus5;
   document.getElementById('setStreakBonus10').value= cfg.streakBonus10;
 
-  const dn = document.getElementById('newDisplayName'); if (dn) dn.placeholder = window._displayName||'שם חדש';
-  if (window._gender && window.selectGender) window.selectGender('set', window._gender);
-  const emailEl = document.getElementById('setContactEmail'); if (emailEl && window._contactEmail) emailEl.value = window._contactEmail;
-  if (window._grade) selectSetGrade(window._grade);
+  document.getElementById('newDisplayName').placeholder = window._displayName || 'שם חדש';
+  for (const id of ['newDisplayName','oldPass','newPass']) document.getElementById(id).value = '';
+  window.selectGender('set', window._gender || '');
+  document.getElementById('setContactEmail').value = window._contactEmail || '';
+  selectSetGrade(window._grade || '');
   show('settings-scr');
 }
 
@@ -504,7 +542,8 @@ function checkGate() {
 async function saveSettings() {
   const button = document.getElementById('savePracticeSettings');
   if (button.disabled) return;
-  const account = window._fbUser?.uid;
+  const account = window._fbUser;
+  if (!isCurrentAccount(account)) return;
   const selected = document.getElementById('setGrade').value;
   const grade = selected && selected !== window._grade ? selected : null;
   const next = {...cfg};
@@ -522,19 +561,20 @@ async function saveSettings() {
   button.disabled = true;
   try {
     await window.familyAccounts.savePracticeSettings(next,grade);
-    if (window._fbUser?.uid !== account) return;
+    if (!isCurrentAccount(account)) return;
     Object.assign(cfg,next);
     if (grade) {
       window._grade = grade;
       await loadGradeConfig(grade);
+      if (!isCurrentAccount(account)) return;
     }
     save();
     showToast('💾 הגדרות נשמרו!');
     show('home');
   } catch {
-    showToast(interfaceText('שגיאה בשמירה'));
+    if (isCurrentAccount(account)) showToast(interfaceText('שגיאה בשמירה'));
   } finally {
-    button.disabled = false;
+    if (isCurrentAccount(account)) button.disabled = false;
   }
 }
 
@@ -553,6 +593,7 @@ function resetAll() {
 
 // ── Admin Settings ──
 function switchSettingsTab(tab) {
+  if (tab !== 'parents' && !window.isBrainSparkOwner?.()) return;
   const ps = document.getElementById('settingsParentsSection');
   const as = document.getElementById('settingsAdminSection');
   const pb = document.getElementById('parentsTabBtn');
