@@ -294,22 +294,26 @@ const decodeTranslationEntities = text => text.replace(/&#(?:x([\da-f]+)|(\d+));
   });
 const normalizeTranslation = text => decodeTranslationEntities(text).trim().replace(/\s+/g,' ');
 const normalizedTranslations = new Map();
-for (const [key,translations] of Object.entries(appTranslations)) {
-  normalizedTranslations.set(normalizeTranslation(key),translations);
+let translationPatterns;
+function indexTranslations() {
+  if (translationPatterns || typeof appTranslations === 'undefined') return;
+  for (const [key,translations] of Object.entries(appTranslations)) {
+    normalizedTranslations.set(normalizeTranslation(key),translations);
+  }
+  const escapeTranslationPattern = text => text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  translationPatterns = [...normalizedTranslations]
+    .filter(([key]) => /QZ\d+ZQ/.test(key))
+    .map(([key,translations]) => {
+      const parts = key.split(/(QZ\d+ZQ)/);
+      const tokens = parts.filter((_,i)=>i%2===1);
+      const literals = parts.filter((_,i)=>i%2===0);
+      const hint = [...literals].sort((a,b)=>b.length-a.length)[0];
+      const weight = literals.reduce((sum,part)=>sum+part.length,0);
+      const regex = new RegExp('^'+parts.map((part,i)=>i%2?'(.+?)':escapeTranslationPattern(part)).join('')+'$','u');
+      return {regex,tokens,translations,hint,weight};
+    }).filter(entry=>entry.weight>=4)
+    .sort((a,b)=>b.weight-a.weight);
 }
-const escapeTranslationPattern = text => text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const translationPatterns = [...normalizedTranslations]
-  .filter(([key]) => /QZ\d+ZQ/.test(key))
-  .map(([key,translations]) => {
-    const parts = key.split(/(QZ\d+ZQ)/);
-    const tokens = parts.filter((_,i)=>i%2===1);
-    const literals = parts.filter((_,i)=>i%2===0);
-    const hint = [...literals].sort((a,b)=>b.length-a.length)[0];
-    const weight = literals.reduce((sum,part)=>sum+part.length,0);
-    const regex = new RegExp('^'+parts.map((part,i)=>i%2?'(.+?)':escapeTranslationPattern(part)).join('')+'$','u');
-    return {regex,tokens,translations,hint,weight};
-  }).filter(entry=>entry.weight>=4)
-  .sort((a,b)=>b.weight-a.weight);
 
 const translatedNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
@@ -400,6 +404,8 @@ function feedbackTranslation(core,index) {
 }
 
 function generatedTranslation(core,index) {
+  indexTranslations();
+  if(!translationPatterns)return '';
   const normalized = normalizeTranslation(core);
   const exact = normalizedTranslations.get(normalized)?.[index];
   if (exact) return decodeTranslationEntities(exact);
@@ -455,13 +461,13 @@ function interfaceText(source, language = activeLanguage) {
 }
 
 function localizeTextNode(node) {
-  if (node.parentElement?.closest(skippedTranslation)) return;
+  if (!node.data.trim() || node.parentElement?.closest(skippedTranslation)) return;
   const record = translatedNodes.get(node);
   const source = record?.display === node.data ? record.source : node.data;
   const localized = interfaceText(source);
   const translated = node.parentElement?.matches('.game-help-copy')
     ? localized.replace(/ +• +/g,'\n• ') : localized;
-  const display=node.parentElement?.closest('svg,.visual-feedback,#hintContent')
+  const display=typeof localizeMeasurementUnits==='function' && node.parentElement?.closest('svg,.visual-feedback,#hintContent')
     ? localizeMeasurementUnits(translated,activeLanguage) : translated;
   if (source !== display || record) translatedNodes.set(node,{source,display});
   if (node.data !== display) node.data = display;
@@ -489,7 +495,7 @@ function localizeSubtree(root) {
     localizeTextNode(root);
     return;
   }
-  if (root.nodeType !== Node.ELEMENT_NODE) return;
+  if (root.nodeType !== Node.ELEMENT_NODE || root.closest(skippedTranslation)) return;
   localizeElement(root);
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -499,7 +505,20 @@ function localizeSubtree(root) {
   }
 }
 
+let languageRequest=0;
+// A cached dictionary may finish before the other deferred scripts have
+// registered their labels. Wait for those labels only on the initial switch.
+const labelsReady = new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
 function setAppLanguage(language) {
+  const ticket=++languageRequest;
+  if (language && language!=='he' && Object.hasOwn(supportedLanguages,language) &&
+      typeof appTranslations==='undefined' && window.BrainAssets) {
+    return Promise.all([BrainAssets.language(),labelsReady]).then(()=>{
+      if (ticket===languageRequest) setAppLanguage(language);
+    },()=>{
+      if(ticket===languageRequest)window.showToast?.(interfaceText('נסו שוב'));
+    });
+  }
   activeLanguage = Object.hasOwn(supportedLanguages,language) ? language : 'he';
   document.documentElement.lang = activeLanguage;
   document.documentElement.dir = supportedLanguages[activeLanguage];
@@ -527,11 +546,14 @@ function setAppLanguage(language) {
   document.dispatchEvent(new Event('brainspark-language-change'));
 }
 
-try { setAppLanguage(localStorage.getItem('brainspark-language')); } catch { setAppLanguage('he'); }
+// Begin the selected dictionary in parallel with auth. Hebrew is the source
+// language and only needs the full dictionary for multilingual exercises.
+let initialLanguage='he';
+try { initialLanguage=localStorage.getItem('brainspark-language') || 'he'; } catch {}
+const languageReady=setAppLanguage(initialLanguage);
 
 document.addEventListener('DOMContentLoaded', () => {
   const picker = document.getElementById('appLanguage');
-  setAppLanguage(activeLanguage);
   const trigger = picker.querySelector('summary');
   picker.addEventListener('click', event => {
     const option = event.target.closest('button[data-language]');

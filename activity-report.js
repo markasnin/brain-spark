@@ -708,6 +708,9 @@ window.ActivityReport = (() => {
     }
     if(sources.sessions.error && !sources.sessions.data.length && tab==='games')return;
     if(sources.profiles.error && !sources.profiles.data.length && !sources.sessions.data.length && tab==='accounts')return;
+    if(tab==='questions' && window.BrainAssets?.defer('practice',()=>{
+      if(panel && tab==='questions')draw();
+    }))return;
     report=summary(tab==='questions' && history);
     ({overview,games:gamesView,questions:questionsView,accounts:accountsView})[tab](root);
   }

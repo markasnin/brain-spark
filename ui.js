@@ -150,6 +150,7 @@ window.renderStreakStats = ({best,restorable,protection}) => {
     if (restorable) {
       hint.type = 'button';
       hint.onclick = () => {
+        if(window.BrainAssets?.defer('arcade',hint.onclick))return;
         window.openMinigames();
         SparkShop.open();
         document.querySelector('.ss-offer[data-art="restore"]')?.scrollIntoView({block:'center'});
@@ -228,6 +229,7 @@ function updateHome() {
 
   buildRecommendation();
   buildGrid();
+  window.BrainAssets?.warmPractice();
   window.dashboardTour(false);
   loadMiniLeaderboard();
 
@@ -247,8 +249,11 @@ const CAT_GROUPS = [
   { id:'study', label:'מדריך הלימוד', emoji:'📚', cats:['learn'] },
 ];
 
+function openStudyGuide() {
+  if(!BrainAssets.defer('practice',openStudyGuide)) openLearn();
+}
 function _catOnclick(cat) {
-  const m = {minigames:'openMinigames()',learn:'openLearn()',exam:'openExamPre()',history:'openHistory()',mistakes:'openMistakes()',friends:'openFriends()',settings:'openSettings()'};
+  const m = {minigames:'openMinigames()',learn:'openStudyGuide()',exam:'openExamPre()',history:'openHistory()',mistakes:'openMistakes()',friends:'openFriends()',settings:'openSettings()'};
   if (cat.special && m[cat.special]) return m[cat.special];
   return `openCat('${cat.id}')`;
 }
@@ -301,16 +306,11 @@ function buildGrid() {
       if (cat.borderColor) pill.style.setProperty('--pc', cat.borderColor);
       pill.setAttribute('onclick', _catOnclick(cat));
       pill.innerHTML = `<span class="cg-picon">${cat.icon}</span><span class="cg-copy"><span class="cg-pname">${cat.name}</span>${cat.sub ? `<small class="cg-description">${cat.sub}</small>` : ''}</span>${isLocked ? '<span class="cg-plock">🔒</span>' : ''}`;
-      if(gc && !cat.special){
-        const options=practiceChoices(gc.gradeId,cat.id);
-        if(options.length===1 && options[0].make) pill.querySelector('.cg-copy').append(practiceLevelBadge(options[0].diff));
-      }
       row.appendChild(pill);
     });
 
     section.appendChild(row);
     grid.appendChild(section);
-    localizeSubtree(section);
   });
 
   placeHomeGuide();
@@ -351,27 +351,47 @@ function buildRecommendation() {
 }
 
 // ══ FRIENDS ══
+// Use one snapshot per player for both parts of Friends. Keep concurrent
+// reads bounded and share only pending requests from the same login.
+const profileReads = new WeakMap();
+async function playerProfiles(limit) {
+  const account = window._fbUser;
+  if (!account) return;
+  const {db,doc,getDoc} = window._fb;
+  const ids = [...new Set([account.uid,...(window._friends||[])].filter(Boolean))].slice(0,limit);
+  if(!profileReads.has(account))profileReads.set(account,new Map());
+  const pending=profileReads.get(account);
+  const results=new Map();
+  for(let i=0;i<ids.length;i+=8) {
+    const rows=await Promise.all(ids.slice(i,i+8).map(uid=>{
+      if(!pending.has(uid)) {
+        const read=getDoc(doc(db,'publicProfiles',uid)).then(snap=>snap.exists()?snap.data():null)
+          .catch(()=>null).finally(()=>pending.delete(uid));
+        pending.set(uid,read);
+      }
+      return pending.get(uid);
+    }));
+    if(window._fbUser!==account)return;
+    rows.forEach((data,j)=>{if(data)results.set(ids[i+j],data);});
+  }
+  return results;
+}
 async function openFriends() {
   show('friends-scr');
-  if (window.fbLoadLeaderboard) await window.fbLoadLeaderboard();
-  renderFriendsList();
+  const profiles = playerProfiles();
+  await Promise.all([window.fbLoadLeaderboard?.(profiles),renderFriendsList(profiles)]);
 }
 
 async function loadMiniLeaderboard() {
   const el = document.getElementById('homeLbList');
   if (!el || !window._fbUser) return;
   try {
-    const { db:dbInst, doc:docFn, getDoc:gdoc } = window._fb;
-    const myUid  = window._fbUser.uid;
-    const allIds = [myUid, ...(window._friends||[])];
-    const results= [];
-    for (const uid of allIds.slice(0,5)) {
-      if (!uid) continue;
-      const snap = await gdoc(docFn(dbInst,'publicProfiles',uid));
-      if (snap.exists()) {
-        const d = snap.data();
-        results.push({ profile:d, name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
-      }
+    const myUid = window._fbUser.uid;
+    const rows = await playerProfiles(5);
+    if(!rows || window._fbUser?.uid!==myUid)return;
+    const results=[];
+    for (const [uid,d] of rows) {
+      results.push({ profile:d, name:d.displayName, score:d.st?.score||0, uid, username:d.username||'', glowColor:d.st?.specialGlowColor||null, badgeColor:d.st?.specialBadgeColor||null });
     }
     sortLeaderboard(results);
     const medals = ['🥇','🥈','🥉'];
@@ -400,19 +420,20 @@ async function loadMiniLeaderboard() {
   } catch(e) { el.innerHTML='<div style="color:var(--txt2);font-size:.85rem">—</div>'; }
 }
 
-async function renderFriendsList() {
+async function renderFriendsList(profiles=playerProfiles()) {
   const el = document.getElementById('friendsList');
   if (!el) return;
   el.innerHTML = '';
   if (!window._friends || window._friends.length===0) {
     el.innerHTML='<div style="color:var(--txt2);text-align:center;padding:16px">אין חברים עדיין!</div>'; return;
   }
+  const rows=await profiles;
+  if(!rows || !el.isConnected)return;
+  el.replaceChildren();
   for (const uid of window._friends) {
     try {
-      const { db:dbInst, doc:docFn, getDoc:gdoc } = window._fb;
-      const snap = await gdoc(docFn(dbInst,'publicProfiles',uid));
-      if (!snap.exists()) continue;
-      const d   = snap.data();
+      const d=rows.get(uid);
+      if(!d)continue;
       const lv  = LEVELS[Math.min(d.st?.level||0, LEVELS.length-1)];
       const card= document.createElement('div');
       card.className = 'friend-card';
@@ -663,13 +684,15 @@ window.applyGenderTheme = function(gender) {
 // ══ STARS ══
 function createStars() {
   const bg = document.getElementById('bg');
+  const stars=document.createDocumentFragment();
   for (let i=0; i<90; i++) {
     const s    = document.createElement('div');
     s.className= 'star';
     const size = rnd(1,3);
     s.style.cssText = `left:${rnd(0,100)}%;top:${rnd(0,100)}%;width:${size}px;height:${size}px;--d:${2+rnd(0,30)/10}s;animation-delay:${rnd(0,30)/10}s;`;
-    bg.appendChild(s);
+    stars.appendChild(s);
   }
+  bg.append(stars);
 }
 // ── Expose to ES module (firebase.js) ──
 window.cleanUsername = cleanUsername;

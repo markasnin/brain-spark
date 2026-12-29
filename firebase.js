@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=161";
+import "./family.js?v=162";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, updatePassword, EmailAuthProvider,
@@ -219,6 +219,8 @@ window._fb = {
 };
 
 // ── AUTH STATE ──
+load();
+createStars();
 const initialState=structuredClone(st);
 const initialConfig=structuredClone(cfg);
 let registering = false;
@@ -255,7 +257,7 @@ onAuthStateChanged(auth, async user => {
   try {
     const signIn = loggingIn;
     loggingIn = false;
-    await enterAccount(user,signIn);
+    await Promise.all([enterAccount(user,signIn),languageReady,stylesReady]);
     if (auth.currentUser?.uid === user?.uid) document.getElementById('startup')?.remove();
   } catch (error) {
     console.warn('Account startup failed', error.code);
@@ -268,11 +270,12 @@ async function enterAccount(user,signIn=false,isNew=false) {
     if(window._fbUser?.uid!==user.uid)clearAccount();
     window._fbUser = user;
     resetInbox(user);
-    await fbLoad(user.uid);
-    if(auth.currentUser?.uid!==user.uid)return;
-    window.applyGenderTheme?.(window._gender);
-    try { await window.familyAccounts.init(user); } catch(e) { console.warn('Family profile unavailable',e.code); }
+    // Fetch both documents at once. Family routing still waits for profile state.
+    const profileReady = fbLoad(user.uid);
+    await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
+      .catch(e=>console.warn('Family profile unavailable',e.code))]);
     if (auth.currentUser?.uid!==user.uid) return;
+    window.applyGenderTheme?.(window._gender);
     startActivity(user,signIn,isNew);
     if (window.familyAccounts.parentHomeOnly()) {
       syncActivityRoute();
@@ -696,24 +699,19 @@ window.fbRemoveFriend = async function(uid, name) {
   window._friends = (window._friends||[]).filter(id => id !== uid);
   window.fbSave();
   showToast(`🗑️ ${name} הוסר מהחברים`);
-  renderFriendsList();
-  loadMiniLeaderboard();
+  openFriends();
 };
 
-window.fbLoadLeaderboard = async function() {
+window.fbLoadLeaderboard = async function(profiles=playerProfiles()) {
   const board  = document.getElementById('leaderboardList');
   board.innerHTML = '<div style="color:var(--txt2);text-align:center">טוען...</div>';
   try {
     const myUid  = window._fbUser?.uid;
-    const allIds = [myUid, ...(window._friends||[])];
+    const rows = await profiles;
+    if (!rows || myUid!==window._fbUser?.uid) return;
     const results= [];
-    for (const uid of allIds) {
-      if (!uid) continue;
-      const snap = await getDoc(doc(db, 'publicProfiles', uid));
-      if (snap.exists()) {
-        const d = snap.data();
-        results.push({ profile:d, name: d.displayName, score: Number(d.st?.score)||0, level: Number(d.st?.level)||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
-      }
+    for (const [uid,d] of rows) {
+      results.push({ profile:d, name: d.displayName, score: Number(d.st?.score)||0, level: Number(d.st?.level)||0, uid, grade: d.grade||'?', username: d.username||'', glowColor: d.st?.specialGlowColor||null, badgeColor: d.st?.specialBadgeColor||null });
     }
     sortLeaderboard(results);
     board.innerHTML = '';
