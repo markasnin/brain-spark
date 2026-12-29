@@ -378,7 +378,9 @@ function mountGraph(container, {values, unit, axis, xStart = 0, label = 'שעה'
 }
 
 function mountAlgebra(container, {terms, note, choiceLabel = 'בדקו איבר', joiner = '', grouped = false}) {
-  const buttonsMarkup = terms.map(([label],i) => `<button type="button" data-term="${i}" aria-pressed="false">${label}</button>`);
+  // Older saved questions store each term as a [label, explanation] pair.
+  const items = terms.map(t=>Array.isArray(t) ? {label:t[0],explanation:t[1]} : t);
+  const buttonsMarkup = items.map(({label},i) => `<button type="button" data-term="${i}" aria-pressed="false">${label}</button>`);
   const expression = grouped
     ? `${buttonsMarkup[0]}<span class="algebra-group"><span>(</span>${buttonsMarkup.slice(1,3).join('')}<span>)</span></span>${buttonsMarkup[3]}`
     : buttonsMarkup.join(joiner);
@@ -389,7 +391,7 @@ function mountAlgebra(container, {terms, note, choiceLabel = 'בדקו איבר'
   const output = container.querySelector('output');
   buttons.forEach((button,i) => button.addEventListener('click', () => {
     buttons.forEach((other,j) => other.setAttribute('aria-pressed', String(i===j)));
-    output.textContent = terms[i][1];
+    output.textContent = items[i].explanation;
   }));
 }
 
@@ -465,26 +467,26 @@ function curriculumVisual(grade, cat, level, n) {
     ][level];
     if (cat === 'algebra') return [
       {kind:'algebra', note:'לחצו על האיברים כדי לבדוק איך מציבים.', terms:[
-        ['8','דמי הכניסה נשארים 8 ₪.'],['+ 3x',`במקום x מציבים ${n}. עכשיו חשבו 3 כפול ${n}.`],
+        {label:'8',explanation:'דמי הכניסה נשארים 8 ₪.'},{label:'+ 3x',explanation:`במקום x מציבים ${n}. עכשיו חשבו 3 כפול ${n}.`},
       ]},
       {kind:'algebra', note:'לחצו על כל איבר. אילו איברים מכילים x?', terms:[
-        [`${n+4}x`,`איבר עם x. המקדם שלו הוא ${n+4}.`],['− 2x','איבר עם x ומקדם שלילי.'],
-        ['+ 3x','איבר עם x ומקדם חיובי.'],['+ 5','זה איבר קבוע. הוא נשאר בנפרד.'],
+        {label:`${n+4}x`,explanation:`איבר עם x. המקדם שלו הוא ${n+4}.`},{label:'− 2x',explanation:'איבר עם x ומקדם שלילי.'},
+        {label:'+ 3x',explanation:'איבר עם x ומקדם חיובי.'},{label:'+ 5',explanation:'זה איבר קבוע. הוא נשאר בנפרד.'},
       ]},
       {kind:'algebra', grouped:true, note:'לחצו כדי לראות על איזה איבר חוק הפילוג פועל.', terms:[
-        [`${n}`,`הגורם ${n} כופל את שני האיברים שבתוך הסוגריים.`],['2x','כפלו את המקדם 2 בגורם שמחוץ לסוגריים.'],
-        ['+ 3','גם את 3 כופלים באותו גורם. התוצאה כאן היא קבועה.'],['− 4x','האיבר מחוץ לסוגריים. מפחיתים אותו אחרי פתיחת הסוגריים.'],
+        {label:`${n}`,explanation:`הגורם ${n} כופל את שני האיברים שבתוך הסוגריים.`},{label:'2x',explanation:'כפלו את המקדם 2 בגורם שמחוץ לסוגריים.'},
+        {label:'+ 3',explanation:'גם את 3 כופלים באותו גורם. התוצאה כאן היא קבועה.'},{label:'− 4x',explanation:'האיבר מחוץ לסוגריים. מפחיתים אותו אחרי פתיחת הסוגריים.'},
       ]},
     ][level];
     if (cat === 'equations') return [
       {kind:'algebra', note:'לחצו בצדדים כדי לחשוב על הצעד הבא.', joiner:'<strong>=</strong>', terms:[
-        ['x + 7','איך מבטלים את 7 כדי לבודד את x?'],[`${n+7}`,'בצעו את אותה פעולה גם בצד הזה.'],
+        {label:'x + 7',explanation:'איך מבטלים את 7 כדי לבודד את x?'},{label:`${n+7}`,explanation:'בצעו את אותה פעולה גם בצד הזה.'},
       ]},
       {kind:'algebra', note:'איזו פעולה תשמור על השוויון?', joiner:'<strong>=</strong>', terms:[
-        ['3(x − 2)','הגורם 3 כופל את כל הסוגריים.'],[`${3*n}`,'חלקו גם את הצד הזה ב-3 לפני שתבודדו את x.'],
+        {label:'3(x − 2)',explanation:'הגורם 3 כופל את כל הסוגריים.'},{label:`${3*n}`,explanation:'חלקו גם את הצד הזה ב-3 לפני שתבודדו את x.'},
       ]},
       {kind:'algebra', note:'כל צד מציג את המחיר של קבוצה אחת.', joiner:'<strong>=</strong>', terms:[
-        ['5 + 4x','הקבוצה הראשונה משלמת 5 ₪ ועוד 4 ₪ למשתתף.'],[`${2*n+5} + 2x`,'לקבוצה השנייה דמי כניסה שונים. x הוא אותו מספר משתתפים.'],
+        {label:'5 + 4x',explanation:'הקבוצה הראשונה משלמת 5 ₪ ועוד 4 ₪ למשתתף.'},{label:`${2*n+5} + 2x`,explanation:'לקבוצה השנייה דמי כניסה שונים. x הוא אותו מספר משתתפים.'},
       ]},
     ][level];
     if (cat === 'angles') return anglePicture(level, n);
@@ -582,12 +584,14 @@ function coordinatePicture(points, {firstQuadrant=false, hideLabels=false, markO
   const limit = firstQuadrant ? 10 : Math.ceil(max/step)*step + step;
   const origin = firstQuadrant ? [65,205] : [160,120];
   const scale = (firstQuadrant?175:96)/limit;
-  const x = value => origin[0]+value*scale;
-  const y = value => origin[1]-value*scale;
+  const x = value => Number((origin[0]+value*scale).toFixed(3));
+  const y = value => Number((origin[1]-value*scale).toFixed(3));
   const min = firstQuadrant ? 0 : -limit;
   const ticks = Array.from({length:(limit-min)/step+1},(_,i)=>min+i*step);
-  const grid = ticks.map(value =>
-    `<path class="plot-grid" d="M${x(value)} ${y(limit)}V${y(min)} M${x(min)} ${y(value)}H${x(limit)}"/>`).join('');
+  // Store one compact path in history even for a large two-axis diagram.
+  const gridLines = ticks.map(value =>
+    `M${x(value)} ${y(limit)}V${y(min)} M${x(min)} ${y(value)}H${x(limit)}`).join(' ');
+  const grid = `<path class="plot-grid" d="${gridLines}"/>`;
   const labelEvery = firstQuadrant ? 1 : Math.max(2,Math.ceil(limit/(step*4)));
   const showTick = value => value!==0 && (value/step)%labelEvery===0;
   const tickLabels = ticks.filter(showTick).map(value =>

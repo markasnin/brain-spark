@@ -65,9 +65,9 @@ function load() {
   try { localStorage.removeItem('yanMath2'); } catch {}
 }
 
-function save() {
-  st._savedAt = Date.now(); // timestamp for cross-device sync comparison
-  if (window.fbSave) window.fbSave();
+function save(reason) {
+  st._savedAt = Date.now();
+  if (window.fbSave) window.fbSave(reason);
 }
 window.save = save;
 
@@ -583,14 +583,14 @@ async function saveSettings() {
 function clearHistory() {
   if (!confirm('בטוח למחוק?')) return;
   st.history=[]; st.totalSolved=0; st.correctCount=0;
-  save(); showToast('🗑️ היסטוריה נמחקה');
+  save('clear-history'); showToast('🗑️ היסטוריה נמחקה');
 }
 
 function resetAll() {
   if (!confirm('בטוח לאפס הכל?')) return;
   st.score=0; st.level=0; st.xp=0; st.streak=0;
   st.history=[]; st.learnedTopics=[]; st.totalSolved=0; st.correctCount=0;
-  save(); showToast('🔄 הכל אופס'); show('home');
+  save('reset'); showToast('🔄 הכל אופס'); show('home');
 }
 
 // ── Admin Settings ──

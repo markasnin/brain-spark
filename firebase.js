@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=165";
+import "./family.js?v=166";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
@@ -253,7 +253,8 @@ function clearAccount(){
   clearTimeout(_saveTimer);
   _saveTimer=null;
   pendingSave=null;
-  loadingProfile=false;
+  clearTimeout(progressWriter?.notice);
+  progressWriter=null;
   document.getElementById('progressRetry')?.remove();
   window.BrainActivity?.disconnect();
   window.ActivityReport?.close();
@@ -333,14 +334,13 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
     const version=sessionVersion;
     const current=()=>version===sessionVersion && isCurrentAccount(user);
     window._fbUser = user;
-    loadingProfile=true;
     resetInbox(user);
     // Fetch both documents at once. Family routing still waits for profile state.
     const profileReady = fbLoad(user.uid,current);
     await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
       .catch(e=>console.warn('Family profile unavailable',e.code))]);
     if (!current()) return;
-    loadingProfile=false;
+    beginProgress(user);
     window.applyGenderTheme?.(window._gender);
     startActivity(user,signIn,isNew,shareActivity);
     if (window.familyAccounts.parentHomeOnly()) {
@@ -396,13 +396,13 @@ function reserveProfile(batch,uid,data) {
   batch.set(doc(db,'handles',profile.username),{uid});
   batch.set(doc(db,'publicProfiles',uid),profile);
 }
-function syncDirectory(uid,data) {
-  if (auth.currentUser?.uid!==uid || window._fbUser?.uid!==uid) return;
-  const profile=socialProfile(data,accountBest);
+function syncDirectory(uid,data,writer) {
+  if (auth.currentUser?.uid!==uid || (!writer?.ending && window._fbUser?.uid!==uid)) return;
+  const profile=socialProfile(data,writer?.ending ? writer.best : accountBest);
   if (!profile) return;
   const signature=JSON.stringify(profile);
   if (signature===lastShared) return;
-  lastShared=signature;
+  if (!writer?.ending) lastShared=signature;
   setDoc(doc(db,'publicProfiles',uid),profile).catch(error=>{
     if (auth.currentUser?.uid===uid && lastShared===signature) lastShared='';
     console.warn('Friend profile sync',error.code);
@@ -411,7 +411,7 @@ function syncDirectory(uid,data) {
 function shareRecord(uid,run,result) {
   if (auth.currentUser?.uid===uid && window._fbUser?.uid===uid && run?.best>accountBest) {
     accountBest=run.best;
-    syncDirectory(uid,accountData());
+    if (progressWriter) syncDirectory(uid,progressWriter.confirmed);
   }
   return result;
 }
@@ -436,7 +436,9 @@ async function fbLoad(uid,current) {
       // separately so an older tab cannot erase a more recent completion.
       const {dailyRun, dailyDate, dailyDone, ...progress} = d.st || {};
       Object.assign(st, progress);
-      st.history=Array.isArray(progress.history) ? unpackHistory(progress.history) : [];
+      st.history=Array.isArray(progress.history)
+        ? unpackHistory(progress.history.filter(entry=>entry && typeof entry==='object' && !Array.isArray(entry)).slice(-200))
+        : [];
       DailyStreak.restore(uid, {dailyRun, dailyDate, dailyDone}, local =>
         runTransaction(db, async tx => {
           const latest = await tx.get(snap.ref);
@@ -474,7 +476,7 @@ async function fbLoad(uid,current) {
 };
 
 // ── SAVE USER DATA ──
-let _saveTimer=null, pendingSave, loadingProfile=false;
+let _saveTimer=null, pendingSave, progressWriter;
 // Firestore cannot store undefined properties or a list directly inside a list.
 // Wrap only nested tuples, leaving old history records and the in-game shape intact.
 function packHistory(value,inList=false) {
@@ -495,6 +497,7 @@ function unpackHistory(value) {
   return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,unpackHistory(v)]));
 }
 function retryProgress(account) {
+  document.getElementById('progressWaiting')?.remove();
   let button=document.getElementById('progressRetry');
   if (!button) {
     button=document.createElement('button');
@@ -509,43 +512,177 @@ function retryProgress(account) {
   button.textContent=interfaceText('ההתקדמות לא נשמרה. נסו שוב');
   button.onclick=()=>flushAccount(account);
 }
-function accountData() {
+// Capture only this login's changes. The session baseline stays local while the
+// transaction reads the latest private progress, including work from other tabs.
+function progressSnapshot(writer) {
+  const {history,dailyRun,dailyDone,dailyDate,recentSaves,...fields}=st;
   return {
-    st,cfg,displayName:window._displayName || '',username:window._username || '',
-    grade:window._grade || '',friends:window._friends || []
+    displayName:window._displayName || '', username:window._username || '',
+    grade:window._grade || '', friends:[...(window._friends || [])],
+    st:packHistory(fields), history:history.slice(),
+    cleared:writer.cleared, reset:writer.reset
   };
 }
+function beginProgress(account) {
+  const writer={account,cleared:0,reset:0,dirty:false,ending:false};
+  writer.base=progressSnapshot(writer);
+  writer.confirmed=writer.base;
+  progressWriter=writer;
+}
+function changedFields(before,after) {
+  return Object.fromEntries(Object.entries(after).filter(([key,value])=>
+    JSON.stringify(value)!==JSON.stringify(before?.[key])));
+}
+function mergeList(base,local,cloud=[]) {
+  const kept=cloud.filter(item=>!base.includes(item) || local.includes(item));
+  return [...new Set([...kept,...local.filter(item=>!base.includes(item))])];
+}
+function totalXp(progress) {
+  const level=Math.min(progress.level||0,LEVELS.length-1);
+  return LEVELS.slice(0,level).reduce((sum,row)=>sum+row.xp,progress.xp||0);
+}
+function progressPatch(base,next,cloud) {
+  const before=base.st, after=next.st, latest=cloud.st || {};
+  const patch={};
+  const changes=changedFields(before,after);
+  for(const field of ['grade','displayName']) {
+    if (base[field]!==next[field]) patch[field]=next[field];
+  }
+  if (JSON.stringify(next.friends)!==JSON.stringify(base.friends)) {
+    patch.friends=mergeList(base.friends,next.friends,cloud.friends);
+  }
+  // Practice settings already have a separate, explicit save. An unrelated
+  // answer or profile edit should never roll those settings back.
+  if (changes.minigames) changes.minigames=changedFields(before.minigames,after.minigames);
+  if (changes.learnedTopics) changes.learnedTopics=mergeList(before.learnedTopics,after.learnedTopics,latest.learnedTopics);
+
+  if (base.reset!==next.reset) {
+    for(const key of ['score','level','xp','streak','maxStreak','learnedTopics']) changes[key]=after[key];
+  } else {
+    if ('score' in changes) changes.score=Math.max(0,(latest.score||0)+after.score-before.score);
+    if ('level' in changes || 'xp' in changes) {
+      let xp=Math.max(0,totalXp(latest)+totalXp(after)-totalXp(before)), level=0;
+      while (level<LEVELS.length-1 && xp>=LEVELS[level].xp) xp-=LEVELS[level++].xp;
+      Object.assign(changes,{level,xp});
+    }
+    if ('maxStreak' in changes) changes.maxStreak=Math.max(latest.maxStreak||0,after.maxStreak);
+  }
+  // The history UI keeps its entries by identity. Append only answers since
+  // the last acknowledged snapshot, even when the local window is full.
+  const clear=base.cleared!==next.cleared;
+  const index=clear ? 0 : next.history.lastIndexOf(base.history.at(-1))+1;
+  if (clear || index<next.history.length) {
+    const previous=clear || !Array.isArray(latest.history) ? [] : latest.history.filter(entry=>
+      entry && typeof entry==='object' && !Array.isArray(entry));
+    const additions=packHistory(next.history.slice(index));
+    changes.history=previous.concat(additions).slice(-200);
+    for (const key of ['totalSolved','correctCount']) {
+      changes[key]=clear ? after[key] : (latest[key]||0)+after[key]-before[key];
+    }
+  }
+  if (Object.keys(changes).length) patch.st=changes;
+  return patch;
+}
+
+async function writeProgress(writer,next) {
+  const {account}=writer;
+  const id=globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random();
+  const allowed=()=>auth.currentUser===account && (writer.ending || progressWriter===writer);
+  if (!allowed()) return false;
+  const ref=doc(db,'users',account.uid);
+  const saved=await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);
+    if (!allowed() || !snap.exists()) throw Error('Account unavailable');
+    const cloud=snap.data();
+    // The server may commit even if the acknowledgement never reaches us.
+    // Remember recent transaction IDs so retries do not award points twice.
+    const ids=Array.isArray(cloud.st?.recentSaves) ? cloud.st.recentSaves : [];
+    if (writer.sent && ids.includes(writer.sent.id)) writer.base=writer.sent.snapshot;
+    const patch=progressPatch(writer.base,next,cloud);
+    if (patch.st) patch.st.recentSaves=[...ids.slice(-7),id];
+    if (Object.keys(patch).length) {
+      tx.set(ref,patch,{merge:true});
+      if (patch.st) writer.sent={id,snapshot:next};
+    }
+    return {...cloud,...patch,st:{...cloud.st,...patch.st}};
+  });
+  // Only successful private commits advance the baseline or the leaderboard.
+  writer.base=next;
+  writer.sent=null;
+  writer.confirmed=saved;
+  if (allowed()) syncDirectory(account.uid,saved,writer);
+  return true;
+}
 function flushAccount(account) {
-  if (loadingProfile || !isCurrentAccount(account)) return;
+  const writer=progressWriter;
+  if (!writer || writer.account!==account || !isCurrentAccount(account)) return;
   clearTimeout(_saveTimer);
   _saveTimer=null;
   document.getElementById('progressRetry')?.remove();
-  const data=accountData();
-  // Dispatch before yielding. Even if the next player arrives immediately, the
-  // reference and snapshot always belong to the same authenticated learner.
+  const next=progressSnapshot(writer);
+  writer.latest=next;
+  const previous=pendingSave;
+  // If another answer arrives during a slow write, compute its delta only
+  // after that write finishes. Failed writes leave their changes outstanding.
   const write=async()=>{
-    const payload={...data, st:{...st,history:packHistory(st.history)}};
-    await setDoc(doc(db,'users',account.uid),payload,{merge:true});
-    return true;
+    if (previous) await previous;
+    // Later snapshots already include every answer in a waiting snapshot.
+    if (writer.latest!==next) return true;
+    return writeProgress(writer,next);
   };
   const attempt=write().catch(error=>{
     console.warn('Progress save failed',error.code);
-    if (pendingSave===attempt && isCurrentAccount(account)) retryProgress(account);
     return false;
+  }).then(saved=>{
+    if (pendingSave===attempt && progressWriter===writer && isCurrentAccount(account)) {
+      pendingSave=null;
+      clearTimeout(writer.notice);
+      if (!_saveTimer) {
+        writer.dirty=!saved;
+        if (saved) document.getElementById('progressWaiting')?.remove();
+        else retryProgress(account);
+      }
+    }
+    return saved;
   });
   pendingSave=attempt;
-  syncDirectory(account.uid,data);
+  if (previous) return;
+  clearTimeout(writer.notice);
+  writer.notice=setTimeout(()=>{
+    if (writer!==progressWriter || !writer.dirty || !pendingSave || !isCurrentAccount(account)) return;
+    let notice=document.getElementById('progressWaiting');
+    if (!notice) {
+      notice=document.createElement('div');
+      notice.id='progressWaiting';
+      notice.className='toast';
+      notice.setAttribute('role','status');
+      document.body.append(notice);
+    }
+    notice.textContent=interfaceText('עדיין שומרים את ההתקדמות. השאירו את הדף פתוח.');
+  },3000);
 }
-window.fbSave = function() {
-  const account=window._fbUser;
-  if (loadingProfile || !isCurrentAccount(account)) return;
+window.fbSave = function(reason) {
+  const account=window._fbUser, writer=progressWriter;
+  if (!writer || writer.account!==account || !isCurrentAccount(account)) return;
+  if (reason==='clear-history' || reason==='reset') writer.cleared++;
+  if (reason==='reset') writer.reset++;
+  writer.dirty=true;
   clearTimeout(_saveTimer);
-  _saveTimer=setTimeout(()=>flushAccount(account),1200);
+  _saveTimer=setTimeout(()=>flushAccount(account),reason==='answer' ? 0 : 650);
 };
 function saveBeforeLeaving() {
   if (_saveTimer) flushAccount(window._fbUser);
 }
 window.addEventListener('pagehide',saveBeforeLeaving);
+window.addEventListener('beforeunload',event=>{
+  if (!progressWriter?.dirty) return;
+  saveBeforeLeaving();
+  event.preventDefault();
+  event.returnValue=true;
+});
+window.addEventListener('online',()=>{
+  if (progressWriter?.dirty && !pendingSave) flushAccount(window._fbUser);
+});
 document.addEventListener('visibilitychange',()=>{
   if (document.visibilityState==='hidden') saveBeforeLeaving();
 });
@@ -674,6 +811,10 @@ window.fbLogout = async function() {
   coverAccount();
   if (_saveTimer || document.getElementById('progressRetry')) flushAccount(account);
   const save=pendingSave;
+  if (progressWriter) {
+    progressWriter.ending=true;
+    progressWriter.best=accountBest;
+  }
   const activity=window.BrainActivity?.flush();
   // Lock the UI and discard all in-memory player state immediately, even
   // on a slow connection. Never wait indefinitely to sign out a shared device.
