@@ -251,6 +251,19 @@ function mountQuestionVisual(container, q) {
       grid.append(cell);
     }
     container.append(grid);
+  } else if (q.visual?.kind === 'dotGrid') {
+    // Keep just the dimensions in history. Rebuild every clickable counter
+    // for both the first attempt and replays.
+    const {cols,rows}=q.visual;
+    if (![cols,rows].every(n=>Number.isInteger(n) && n>0 && n<=10)) {
+      container.hidden=true;
+      return;
+    }
+    const dots=Array.from({length:rows*cols},(_,i)=>{
+      const x=160+(i%cols-(cols-1)/2)*23, y=100+(Math.floor(i/cols)-(rows-1)/2)*23;
+      return '<circle cx="'+x+'" cy="'+y+'" r="8" data-counter=""/>';
+    }).join('');
+    mountShape(container,{body:'<g fill="#257a78">'+dots+'</g>',label:''});
   } else if (q.visual?.kind === 'survey') {
     mountSurveyChart(container,q.visual);
   } else if (q.visual?.kind === 'graph') {

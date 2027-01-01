@@ -85,7 +85,7 @@ function earlyLabs(grade,cat,edition=10) {
   if(cat==='mul')return [
     entry('array','easy','שורות וטורים|Rows and columns|Ряды и столбцы|صفوف وأعمدة|Lignes et colonnes|Рядки й стовпці',()=>{
       const c=gradeTwo?factor():rnd(2,g===2?5:10),r=rnd(2,g===2?4:7);
-      return task(count,c*r,[],{visual:worksheetDiagram(dots(160-(c-1)*11.5,100-(r-1)*11.5,r*c,c)),board:'grid'});
+      return task(count,c*r,[],{visual:{kind:'dotGrid',cols:c,rows:r},board:'grid'});
     }),
     entry('table','medium','פינה בלוח הכפל|Multiplication corner|Уголок таблицы умножения|ركن جدول الضرب|Table de multiplication|Куточок таблиці множення',()=>{
       const a=rnd(2,g===2?4:8),b=rnd(2,g===2?4:8),x=rnd(1,3),y=rnd(1,3);
@@ -101,7 +101,7 @@ function earlyLabs(grade,cat,edition=10) {
   if(cat==='div')return [
     entry('teams','easy','קבוצות שוות|Equal teams|Равные команды|فرق متساوية|Équipes égales|Рівні команди',()=>{
       const r=gradeTwo?factor():rnd(2,g===2?4:6),c=rnd(2,g===2?5:8);
-      const visual=worksheetDiagram(dots(160-(r-1)*11.5,100-(c-1)*11.5,r*c,r));
+      const visual={kind:'dotGrid',cols:r,rows:c};
       return task('כל נקודה היא שחקן. מחלקים את כולם ל־# קבוצות שוות. כמה שחקנים בכל קבוצה?|Each dot is a player. Make # equal teams. How many players per team?|Каждая точка — игрок. Раздели всех на # равных команд. Сколько игроков в команде?|كل نقطة لاعب. قسّم اللاعبين إلى # فرق متساوية. كم لاعبًا في كل فريق؟|Chaque point est un joueur. Forme # équipes égales. Combien de joueurs par équipe ?|Кожна крапка — гравець. Поділи всіх на # рівних команд. Скільки гравців у команді?',c,[r],{visual,board:'grid'});
     }),
     entry('packs','medium','אריזת מתנות|Gift boxes|Коробки подарков|علب الهدايا|Coffrets cadeaux|Коробки подарунків',()=>{

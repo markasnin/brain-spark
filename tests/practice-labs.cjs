@@ -179,7 +179,14 @@ function audit(){
         }
         if(i===0)assert.equal((questionPrompt(q).match(/class="question-language"/g)||[]).length,6,seed);
         if(q.visual){
-          assert(['shape','graph','survey','algebra','shadeCells'].includes(q.visual.kind),seed);
+          assert(['shape','graph','survey','algebra','shadeCells','dotGrid'].includes(q.visual.kind),seed);
+          if(q.visual.kind==='dotGrid'){
+            const {cols,rows}=q.visual;
+            assert([cols,rows].every(n=>Number.isInteger(n)&&n>0&&n<=10),seed);
+            assert(['mul','div'].includes(cat),seed);
+            if(cat==='div')assert.equal(Number(q.localized[0].match(/\d+/)[0]),cols,seed);
+            assert.equal(q.answer,cat==='mul'?rows*cols:rows,seed);
+          }
           assert(!/NaN|undefined|Infinity/.test(JSON.stringify(q.visual)),seed);
           visuals++;
         }

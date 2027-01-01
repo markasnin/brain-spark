@@ -142,6 +142,18 @@ async function test() {
   assert.equal(cloud.st.totalSolved,0);
   assert.equal(cloud.st.score,34);
   assert.equal(cloud.st.dailyRun.best,19);
+  // The online event may arrive while a temporary write error is still
+  // pending. The scheduled retry must save just once without another click.
+  const regular=env.runTransaction;
+  env.runTransaction=async()=>{throw Object.assign(Error('offline'),{code:'unavailable'});};
+  prefs.score++;
+  assert.equal(await dispatch(),false);
+  assert.ok(elements.has('progressRetry'));
+  env.runTransaction=regular;
+  pending.pop()();
+  assert.equal(await vm.runInContext('pendingSave',env),true);
+  assert.equal(cloud.st.score,35);
+  assert.equal(elements.size,0);
   const final=writes.length;
   env.fbSave();
   env._fbUser=auth.currentUser={uid:'second'};

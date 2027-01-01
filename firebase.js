@@ -1,7 +1,7 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=166";
+import "./family.js?v=167";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   onAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
@@ -249,11 +249,13 @@ let unfinishedRegistration;
 let sessionVersion = 0;
 const signOutKey='brainspark.pendingSignOut';
 function clearAccount(){
+  if (window._fbUser || !auth.currentUser) clearPendingPractice();
   ++sessionVersion;
   clearTimeout(_saveTimer);
   _saveTimer=null;
   pendingSave=null;
   clearTimeout(progressWriter?.notice);
+  clearTimeout(progressWriter?.backoff);
   progressWriter=null;
   document.getElementById('progressRetry')?.remove();
   window.BrainActivity?.disconnect();
@@ -337,10 +339,10 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
     resetInbox(user);
     // Fetch both documents at once. Family routing still waits for profile state.
     const profileReady = fbLoad(user.uid,current);
-    await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
+    const [recovery]=await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
       .catch(e=>console.warn('Family profile unavailable',e.code))]);
     if (!current()) return;
-    beginProgress(user);
+    beginProgress(user,recovery);
     window.applyGenderTheme?.(window._gender);
     startActivity(user,signIn,isNew,shareActivity);
     if (window.familyAccounts.parentHomeOnly()) {
@@ -422,7 +424,8 @@ async function fbLoad(uid,current) {
     const snap = await getDoc(doc(db, 'users', uid));
     if(!current())return;
     if (snap.exists()) {
-      const d = snap.data();
+      const d = await restorePractice(snap,current);
+      if(!current())return;
       accountBest=DailyStreak.bestOf(d);
       syncDirectory(uid,d);
       if (d.displayName)  window._displayName  = d.displayName;
@@ -434,8 +437,11 @@ async function fbLoad(uid,current) {
       if (d.termsAccepted)window._termsAccepted= d.termsAccepted;
       // Never include the streak in debounced practice saves. Merge it
       // separately so an older tab cannot erase a more recent completion.
-      const {dailyRun, dailyDate, dailyDone, ...progress} = d.st || {};
+      const {dailyRun,dailyDate,dailyDone,practiceKey,historyGeneration,recentSaves,...progress} = d.st || {};
       Object.assign(st, progress);
+      // Game grids share the history codec. Both legacy arrays and encoded
+      // row maps must open as arrays when the player resumes a checkpoint.
+      if (progress.minigames) st.minigames=unpackHistory(progress.minigames);
       st.history=Array.isArray(progress.history)
         ? unpackHistory(progress.history.filter(entry=>entry && typeof entry==='object' && !Array.isArray(entry)).slice(-200))
         : [];
@@ -469,6 +475,7 @@ async function fbLoad(uid,current) {
         }).then(next=>current() && shareRecord(uid,next?.run,next))
       );
       if (d.cfg) Object.assign(cfg, d.cfg);
+      return {secret:practiceKey,generation:historyGeneration||''};
     }
     if (!window._friends) window._friends = [];
     if (!st.history) st.history = [];
@@ -523,8 +530,9 @@ function progressSnapshot(writer) {
     cleared:writer.cleared, reset:writer.reset
   };
 }
-function beginProgress(account) {
-  const writer={account,cleared:0,reset:0,dirty:false,ending:false};
+function beginProgress(account,recovery={}) {
+  const writer={account,cleared:0,reset:0,dirty:false,ending:false,
+    items:[],revision:0,retries:0,secret:recovery.secret,generation:recovery.generation||''};
   writer.base=progressSnapshot(writer);
   writer.confirmed=writer.base;
   progressWriter=writer;
@@ -540,6 +548,11 @@ function mergeList(base,local,cloud=[]) {
 function totalXp(progress) {
   const level=Math.min(progress.level||0,LEVELS.length-1);
   return LEVELS.slice(0,level).reduce((sum,row)=>sum+row.xp,progress.xp||0);
+}
+function levelForXp(xp) {
+  let level=0;
+  while (level<LEVELS.length-1 && xp>=LEVELS[level].xp) xp-=LEVELS[level++].xp;
+  return {level,xp};
 }
 function progressPatch(base,next,cloud) {
   const before=base.st, after=next.st, latest=cloud.st || {};
@@ -561,15 +574,14 @@ function progressPatch(base,next,cloud) {
   } else {
     if ('score' in changes) changes.score=Math.max(0,(latest.score||0)+after.score-before.score);
     if ('level' in changes || 'xp' in changes) {
-      let xp=Math.max(0,totalXp(latest)+totalXp(after)-totalXp(before)), level=0;
-      while (level<LEVELS.length-1 && xp>=LEVELS[level].xp) xp-=LEVELS[level++].xp;
-      Object.assign(changes,{level,xp});
+      Object.assign(changes,levelForXp(Math.max(0,totalXp(latest)+totalXp(after)-totalXp(before))));
     }
     if ('maxStreak' in changes) changes.maxStreak=Math.max(latest.maxStreak||0,after.maxStreak);
   }
   // The history UI keeps its entries by identity. Append only answers since
   // the last acknowledged snapshot, even when the local window is full.
   const clear=base.cleared!==next.cleared;
+  if (clear) changes.historyGeneration=next.id;
   const index=clear ? 0 : next.history.lastIndexOf(base.history.at(-1))+1;
   if (clear || index<next.history.length) {
     const previous=clear || !Array.isArray(latest.history) ? [] : latest.history.filter(entry=>
@@ -584,9 +596,127 @@ function progressPatch(base,next,cloud) {
   return patch;
 }
 
+// A tab can reload before Firestore acknowledges an answer. Keep only the
+// outstanding attempts in that tab, encrypted with a key from the private
+// user document. No profile, credentials or completed history go into storage.
+const retrySlot='brainspark.pendingPractice.v1';
+function clearPendingPractice() {
+  try { sessionStorage.removeItem(retrySlot); } catch {}
+}
+function newPracticeKey() {
+  if (!globalThis.crypto?.subtle) return null;
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+}
+function practiceKey(secret) {
+  const bytes=Uint8Array.from(atob(secret),c=>c.charCodeAt(0));
+  return crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
+}
+function cipher(uid,iv) {
+  return {name:'AES-GCM',iv,additionalData:new TextEncoder().encode('practice-v1/'+uid)};
+}
+async function keepPendingPractice(writer) {
+  const revision=++writer.revision;
+  if (!writer.items.length) { clearPendingPractice(); return; }
+  try {
+    const plain=new TextEncoder().encode(JSON.stringify({
+      created:Date.now(),generation:writer.generation,items:writer.items
+    }));
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await practiceKey(writer.secret);
+    const bytes=new Uint8Array(await crypto.subtle.encrypt(cipher(writer.account.uid,iv),key,plain));
+    if (writer!==progressWriter || writer.revision!==revision) return;
+    let raw=String.fromCharCode(...iv);
+    for(let i=0;i<bytes.length;i+=8192) raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    sessionStorage.setItem(retrySlot,btoa(raw));
+  } catch { /* Storage is optional. The live save and its retry still work. */ }
+}
+function stagePractice(writer,next) {
+  const prior=writer.staged || writer.base;
+  writer.staged=next;
+  if (!writer.secret || !globalThis.crypto?.subtle) return;
+  if (prior.cleared!==next.cleared) {
+    writer.items=[];
+  } else {
+    const start=next.history.lastIndexOf(prior.history.at(-1))+1;
+    const entries=next.history.slice(start);
+    // Keep receipts for saves that coalesce several queued answers.
+    if (!entries.length && !writer.items.length) return;
+    writer.items.push({id:next.id,entries,solved:entries.length,correct:entries.filter(e=>e.correct).length,
+      score:next.st.score-prior.st.score,xp:totalXp(next.st)-totalXp(prior.st),
+      streak:next.st.streak,best:next.st.maxStreak});
+    // Match the server's 200-entry window even on a long outage. Retain
+    // counts and receipt IDs for older answers without keeping the questions.
+    let remaining=200;
+    for(let i=writer.items.length-1;i>=0;i--) {
+      const row=writer.items[i];
+      if(row.entries.length>remaining) row.entries.splice(0,row.entries.length-remaining);
+      remaining-=row.entries.length;
+    }
+  }
+  keepPendingPractice(writer);
+}
+function acknowledgePractice(writer,next) {
+  if (writer!==progressWriter) return;
+  const index=writer.items.findIndex(item=>item.id===next.id);
+  if (index<0) return;
+  writer.items.splice(0,index+1);
+  keepPendingPractice(writer);
+}
+async function restorePractice(snap,current) {
+  const data=snap.data();
+  let pending;
+  try {
+    const stored=sessionStorage.getItem(retrySlot);
+    if (!stored) return data;
+    const bytes=Uint8Array.from(atob(stored),c=>c.charCodeAt(0));
+    const key=await practiceKey(data.st?.practiceKey);
+    const plain=await crypto.subtle.decrypt(cipher(snap.id,bytes.slice(0,12)),key,bytes.slice(12));
+    pending=JSON.parse(new TextDecoder().decode(plain));
+  } catch {
+    // Different account, unavailable storage or a damaged checkpoint.
+    if (current()) clearPendingPractice();
+    return data;
+  }
+  if (!current()) return data;
+  if (!pending.items?.length || Date.now()-pending.created>86400000) {
+    clearPendingPractice();
+    return data;
+  }
+  const result=await runTransaction(db, async tx=>{
+    const latest=await tx.get(snap.ref);
+    if (!current() || !latest.exists()) throw Error('Account unavailable');
+    const cloud=latest.data(), state=cloud.st || {};
+    if (state.practiceKey!==data.st.practiceKey || (state.historyGeneration||'')!==pending.generation) return cloud;
+    const ids=Array.isArray(state.recentSaves) ? state.recentSaves : [];
+    // A later receipt includes the whole prefix of this tab's queue.
+    let first=pending.items.length;
+    while(first && !ids.includes(pending.items[first-1].id)) first--;
+    const fresh=pending.items.slice(first);
+    const entries=fresh.flatMap(row=>row.entries);
+    if (!entries.length) return cloud;
+    const add=(start,key)=>Math.max(0,fresh.reduce((n,row)=>n+row[key],start));
+    const recovered={
+      history:[...(Array.isArray(state.history)?state.history:[]),...packHistory(entries)].slice(-200),
+      totalSolved:add(state.totalSolved||0,'solved'),
+      correctCount:add(state.correctCount||0,'correct'),
+      score:add(state.score||0,'score'),...levelForXp(add(totalXp(state),'xp')),
+      streak:fresh.at(-1).streak || 0,
+      maxStreak:Math.max(state.maxStreak||0,...fresh.map(r=>r.best||0)),
+      recentSaves:[...ids.slice(-63),fresh.at(-1).id]
+    };
+    tx.set(snap.ref,{st:recovered},{merge:true});
+    return {...cloud,st:{...state,...recovered}};
+  });
+  if (current()) clearPendingPractice();
+  return result;
+}
+
+function saveId() {
+  return globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random();
+}
 async function writeProgress(writer,next) {
   const {account}=writer;
-  const id=globalThis.crypto?.randomUUID?.() || Date.now()+'-'+Math.random();
+  const id=next.id ??= saveId();
   const allowed=()=>auth.currentUser===account && (writer.ending || progressWriter===writer);
   if (!allowed()) return false;
   const ref=doc(db,'users',account.uid);
@@ -599,7 +729,12 @@ async function writeProgress(writer,next) {
     const ids=Array.isArray(cloud.st?.recentSaves) ? cloud.st.recentSaves : [];
     if (writer.sent && ids.includes(writer.sent.id)) writer.base=writer.sent.snapshot;
     const patch=progressPatch(writer.base,next,cloud);
-    if (patch.st) patch.st.recentSaves=[...ids.slice(-7),id];
+    if (patch.st) {
+      patch.st.recentSaves=[...ids.slice(-63),id];
+      // Existing learners receive a private recovery key on their next
+      // successful progress write, with no extra read or write at startup.
+      if (!cloud.st?.practiceKey && globalThis.crypto?.subtle) patch.st.practiceKey=newPracticeKey();
+    }
     if (Object.keys(patch).length) {
       tx.set(ref,patch,{merge:true});
       if (patch.st) writer.sent={id,snapshot:next};
@@ -610,6 +745,9 @@ async function writeProgress(writer,next) {
   writer.base=next;
   writer.sent=null;
   writer.confirmed=saved;
+  writer.secret=saved.st.practiceKey;
+  writer.generation=saved.st.historyGeneration||'';
+  acknowledgePractice(writer,next);
   if (allowed()) syncDirectory(account.uid,saved,writer);
   return true;
 }
@@ -618,8 +756,11 @@ function flushAccount(account) {
   if (!writer || writer.account!==account || !isCurrentAccount(account)) return;
   clearTimeout(_saveTimer);
   _saveTimer=null;
+  clearTimeout(writer.backoff);
   document.getElementById('progressRetry')?.remove();
   const next=progressSnapshot(writer);
+  next.id=saveId();
+  stagePractice(writer,next);
   writer.latest=next;
   const previous=pendingSave;
   // If another answer arrives during a slow write, compute its delta only
@@ -630,7 +771,9 @@ function flushAccount(account) {
     if (writer.latest!==next) return true;
     return writeProgress(writer,next);
   };
+  let transient=false;
   const attempt=write().catch(error=>{
+    transient=['unavailable','aborted','deadline-exceeded'].includes(error.code);
     console.warn('Progress save failed',error.code);
     return false;
   }).then(saved=>{
@@ -639,8 +782,20 @@ function flushAccount(account) {
       clearTimeout(writer.notice);
       if (!_saveTimer) {
         writer.dirty=!saved;
-        if (saved) document.getElementById('progressWaiting')?.remove();
-        else retryProgress(account);
+        if (saved) {
+          writer.retries=0;
+          document.getElementById('progressWaiting')?.remove();
+        } else {
+          retryProgress(account);
+          // Reconnection can happen before the failed transaction returns.
+          // Retry temporary errors twice, keeping manual retry available.
+          if (transient && writer.retries<2 && window.navigator?.onLine!==false) {
+            const delay=[1500,5000][writer.retries++];
+            writer.backoff=setTimeout(()=>{
+              if (writer===progressWriter && writer.dirty && !pendingSave) flushAccount(account);
+            },delay);
+          }
+        }
       }
     }
     return saved;
@@ -667,6 +822,7 @@ window.fbSave = function(reason) {
   if (reason==='clear-history' || reason==='reset') writer.cleared++;
   if (reason==='reset') writer.reset++;
   writer.dirty=true;
+  clearTimeout(writer.backoff);
   clearTimeout(_saveTimer);
   _saveTimer=setTimeout(()=>flushAccount(account),reason==='answer' ? 0 : 650);
 };
@@ -749,6 +905,7 @@ window.fbRegister = async function() {
       return;
     }
     const userData = { displayName, username: cleanU, grade, createdAt: Date.now(), friends: [], st:structuredClone(initialState), cfg:structuredClone(initialConfig), termsAccepted: true };
+    if (globalThis.crypto?.subtle) userData.st.practiceKey=newPracticeKey();
     if (gender)       userData.gender       = gender;
     if (contactEmail) userData.contactEmail = contactEmail.toLowerCase();
     const batch=writeBatch(db);
