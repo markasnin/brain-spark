@@ -588,7 +588,7 @@ function clearHistory() {
 
 function resetAll() {
   if (!confirm('בטוח לאפס הכל?')) return;
-  st.score=0; st.level=0; st.xp=0; st.streak=0;
+  st.score=0; st.level=0; st.xp=0; st.streak=0; st.maxStreak=0;
   st.history=[]; st.learnedTopics=[]; st.totalSolved=0; st.correctCount=0;
   save('reset'); showToast('🔄 הכל אופס'); show('home');
 }

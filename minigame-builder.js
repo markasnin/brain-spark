@@ -45,6 +45,12 @@ window.BuilderGame = (function () {
   });
   let st = newCity();
 
+  function saveCity() {
+    const { score, resources, turn, population, streak, grid } = st;
+    mgSave({ score, resources, turn, population, streak,
+      grid: grid.map(row => row.map(cell => cell && { name:cell.name, emoji:cell.emoji, color:cell.color })) });
+  }
+
   function render() {
     const el = document.getElementById('builderWrap'); if (!el) return;
     if (st.phase === 'city')          renderCity(el);
@@ -151,7 +157,6 @@ window.BuilderGame = (function () {
         <button onclick="window.BuilderGame.restart()" style="width:100%;padding:14px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border:2px solid #8ac926;color:#8ac926;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x1F504; \u05d1\u05e0\u05d4 \u05e9\u05d5\u05d1</button>
         <button onclick="window.BuilderGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x2190; \u05d7\u05d6\u05e8\u05d4 \u05dc\u05d1\u05d9\u05ea</button>
       </div>`;
-    if(window.addPts) window.addPts(st.score);
     if(window.showPtsPop) window.showPtsPop(st.score);
     if(st.score > 100 && window.spawnConf) window.spawnConf(40);
   }
@@ -169,6 +174,7 @@ window.BuilderGame = (function () {
   }
 
   function submit() {
+    if (st.phase !== 'question') return;
     const inp = document.getElementById('bldAns'); if (!inp) return;
     const ua = numericAnswer(inp.value);
     if (isNaN(ua)) { inp.style.borderColor='#ff9397'; scheduleMinigame(()=>inp.style.borderColor='',500); return; }
@@ -185,9 +191,10 @@ window.BuilderGame = (function () {
         const gained = _rnd(8, 20) + st.streak * 2; st.resources += gained; st.turn++;
         window.showToast && window.showToast('&#x1F9F1; +' + gained + ' \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
       }
-      mgSave({ score: st.score, resources: st.resources, turn: st.turn, population: st.population, grid: st.grid.map(r=>r.map(c=>c?{name:c.name,emoji:c.emoji,color:c.color}:null)) });
+      saveCity();
       if (st.turn >= st.maxTurns) {
         st.phase = 'win';
+        window.addPts?.(st.score);
         window.BrainActivity?.finishGame('builder');
         SparkShop.earn(2);
         render();
@@ -198,7 +205,9 @@ window.BuilderGame = (function () {
       st.streak = 0; inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
       scheduleMinigame(()=>{ inp.style.borderColor=''; if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true}); },500);
       window.showToast && window.showToast('&#x274C; \u05dc\u05d0 \u05e0\u05db\u05d5\u05df \u2014 \u05d0\u05d1\u05d3\u05d5 2 \u05d7\u05d5\u05de\u05e8\u05d9\u05dd!');
-      st.resources = Math.max(0, st.resources - 2); return;
+      st.resources = Math.max(0, st.resources - 2);
+      saveCity();
+      return;
     }
     render();
   }
@@ -230,11 +239,18 @@ window.BuilderGame = (function () {
     wrap.innerHTML = `<div id="builderWrap" class="arcade-stage"></div>`;
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     wrap.classList.add('on');
-    const _sv = mgLoad();
-    if (_sv && _sv.turn > 0 && _sv.turn < st.maxTurns) {
-      st.phase="city"; st.activeQ=null; st.selectedBuilding=null;
-      st.score=_sv.score||0; st.resources=_sv.resources||20; st.turn=_sv.turn||0; st.population=_sv.population||0;
-      if(_sv.grid) st.grid=_sv.grid.map(r=>r.map(c=>c||null));
+    const saved = mgLoad();
+    if (saved && saved.turn >= 0 && saved.turn < st.maxTurns) {
+      clear();
+      st.score = saved.score ?? 0;
+      st.resources = saved.resources ?? st.resources;
+      st.turn = saved.turn;
+      st.population = saved.population ?? 0;
+      st.streak = saved.streak ?? 0;
+      if (Array.isArray(saved.grid) && saved.grid.length === GRID_H &&
+          saved.grid.every(row => Array.isArray(row) && row.length === GRID_W)) {
+        st.grid = saved.grid.map(row => row.slice());
+      }
       render();
     } else { restart(); }
   }

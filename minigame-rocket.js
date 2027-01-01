@@ -187,7 +187,7 @@ window.RocketGame = (function () {
   }
 
   function renderPlanet(el){
-    const pl=PLANETS[Math.min(st.planetIdx,PLANETS.length-1)];
+    const pl=st.collected.at(-1);
     el.innerHTML=`<div style="text-align:center;padding:20px">
       <div style="font-size:5rem;margin-bottom:8px">${pl.emoji}</div>
       <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:${pl.color};margin-bottom:4px">${pl.name}</div>
@@ -256,8 +256,6 @@ window.RocketGame = (function () {
       <button onclick="window.RocketGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">← חזרה לבית</button>
     </div>`;
     if(window.spawnConf) window.spawnConf(60);
-    if(window.addPts)    window.addPts(st.pts);
-    if(window.showPtsPop) window.showPtsPop(st.pts);
   }
 
   function renamePlanet(i, cardEl) {
@@ -298,6 +296,7 @@ window.RocketGame = (function () {
 
   // ── Actions ──
   function fly(ctx){
+    if(ctx==='planet' && st.planetIdx>=PLANETS.length){startBoss();return;}
     if(ctx==='fuel'&&st.fuel>=MAX_FUEL){window.showToast&&window.showToast('⛽ הדלק מלא!');return;}
     const pl=PLANETS[Math.min(st.planetIdx,PLANETS.length-1)];
     const diff=ctx==='planet'?pl.diff:ctx==='asteroid'?'medium':'easy';
@@ -312,6 +311,7 @@ window.RocketGame = (function () {
   }
 
   function submit(){
+    if(!['question','asteroid','boss'].includes(st.phase))return;
     clearTimer();
     const inp=document.getElementById('rktAns'); if(!inp)return;
     const ua=numericAnswer(inp.value);
@@ -324,7 +324,16 @@ window.RocketGame = (function () {
       if(ctx==='fuel')    {st.fuel=Math.min(MAX_FUEL,st.fuel+_rnd(2,3));window.showToast&&window.showToast('⛽ דלק מלא!');st.phase='cockpit';}
       if(ctx==='planet')  {const pl=PLANETS[st.planetIdx];st.pts+=pl.reward;st.collected.push({...pl,nickname:pl.name});window.addPts&&window.addPts(pl.reward);st.planetIdx++;st.phase='planet';}
       if(ctx==='asteroid'){window.showToast&&window.showToast('🛡️ התחמקת!');st.phase='cockpit';}
-      if(ctx==='boss')    {st.bossHp--;if(st.bossHp<=0){const b=60;st.pts+=b;window.addPts&&window.addPts(b);st.phase='win';}else{st.activeQ=makeQ('hard');render();return;}}
+      if(ctx==='boss') {
+        st.bossHp--;
+        if (st.bossHp>0) {st.activeQ=makeQ('hard');render();return;}
+        // Planet rewards were credited as they were collected.
+        const bonus=60;
+        st.pts+=bonus;
+        st.phase='win';
+        window.addPts?.(bonus);
+        window.showPtsPop?.(bonus);
+      }
     } else {
       st.streak=0;
       if(ctx==='fuel')    {window.showToast&&window.showToast('❌ לא תדלקת!');st.phase='cockpit';}

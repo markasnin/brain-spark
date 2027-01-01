@@ -107,14 +107,22 @@ function worksheetLine(x,y,u,v,color='#51669b',width=3) {
 
 function worksheetGrid(cols,rows,cell,label,shade=()=>false) {
   const size=Math.min(46,260/cols,145/rows);
-  let body='';
+  // Use one path per fill and one for the grid. This keeps the actual
+  // diagram in each history item without repeating 40 SVG element styles.
+  const left=160-cols*size/2, top=99-rows*size/2;
+  let shaded='',lines='',labels='';
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-    const x=160+(c-cols/2)*size,y=99+(r-rows/2)*size;
-    body+=`<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${shade(r,c)?'#50c9ad':'#f0f4ff'}" stroke="#50679c"/>`;
+    if(shade(r,c)) shaded+='M'+c+' '+r+'h1v1h-1Z';
     const value=cell(r,c);
-    if(value!=='') body+=dimension(x+size/2,y+size/2+6,value);
+    if(value!=='') labels+=dimension(left+(c+.5)*size,top+(r+.5)*size+6,value);
   }
-  return diagram(label,body);
+  for(let r=0;r<=rows;r++) lines+='M0 '+r+'h'+cols;
+  for(let c=0;c<=cols;c++) lines+='M'+c+' 0v'+rows;
+  return diagram(label,
+    '<g transform="translate('+left+' '+top+') scale('+size+')">'+
+    '<rect width="'+cols+'" height="'+rows+'" fill="#f0f4ff"/>'+
+    (shaded?'<path fill="#50c9ad" d="'+shaded+'"/>':'')+
+    '<path fill="none" stroke="#50679c" stroke-width="'+1/size+'" d="'+lines+'"/></g>'+labels);
 }
 
 function worksheetPolygon(n,mark=false) {

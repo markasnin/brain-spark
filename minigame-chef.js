@@ -51,6 +51,12 @@ window.ChefGame = (function () {
   });
   let st = newBakery();
 
+  function saveBakery() {
+    const { coins, day, served, failed } = st;
+    mgSave({ coins, day, served, failed });
+  }
+  const dayBonus = () => Math.max(0, st.served - st.failed) * 5;
+
   function render() {
     const el = document.getElementById('chefWrap');
     if (!el) return;
@@ -126,7 +132,7 @@ window.ChefGame = (function () {
   }
 
   function renderDayEnd(el) {
-    const bonus = Math.max(0, st.served - st.failed) * 5;
+    const bonus = dayBonus();
     el.innerHTML = `
       <div style="text-align:center;padding:16px">
         <div style="font-size:3.5rem;margin-bottom:8px">${st.failed>st.served?'&#x1F613;':'&#x1F389;'}</div>
@@ -142,10 +148,7 @@ window.ChefGame = (function () {
         <button onclick="window.ChefGame.nextDay()" style="width:100%;padding:14px;background:linear-gradient(135deg,#7c3500,#c47b2b);border:2px solid #ffca3a;color:#fff;border-radius:14px;font-family:'Fredoka',sans-serif;font-size:1.1rem;cursor:pointer;margin-bottom:8px">&#x2600;&#xFE0F; \u05d9\u05d5\u05dd ${st.day+1} &#x2190;</button>
         <button onclick="window.ChefGame.exit()" style="width:100%;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#ddd1f3;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.85rem;cursor:pointer">&#x2190; \u05e6\u05d0 \u05de\u05d4\u05de\u05d0\u05e4\u05d9\u05d9\u05d4</button>
       </div>`;
-    if(window.addPts) window.addPts(st.coins + bonus);
-    if(window.showPtsPop && st.coins > 0) window.showPtsPop(st.coins + bonus);
     if(bonus > 0 && window.spawnConf) window.spawnConf(20);
-    mgSave({ coins: st.coins, day: st.day });
   }
 
   function spawnCustomer() {
@@ -193,6 +196,7 @@ window.ChefGame = (function () {
   }
 
   function submit() {
+    if (st.phase !== 'question') return;
     const inp = document.getElementById('chefAns'); if (!inp) return;
     const ua = numericAnswer(inp.value), c = st.activeOrder;
     if (isNaN(ua)) { inp.style.borderColor='#ff9397'; scheduleMinigame(()=>inp.style.borderColor=c.color+'88',500); return; }
@@ -206,6 +210,7 @@ window.ChefGame = (function () {
       if(window.addPts) window.addPts(earn);
       if(window.showToast) window.showToast(c.emoji + ' \u05e9\u05d5\u05dc\u05dd! +' + earn + '&#x1FA99;');
       if(st.served >= 10) { endDay(); return; }
+      saveBakery();
       st.phase = 'bakery';
     } else {
       inp.value = ''; inp.dispatchEvent(new Event('input')); inp.style.borderColor = '#ff9397';
@@ -221,12 +226,14 @@ window.ChefGame = (function () {
     clearInterval(st.activeOrder.timer);
     st.customers = st.customers.filter(x=>x.id!==st.activeOrder.id);
     st.coins = Math.max(0, st.coins - 1); st.failed++;
+    saveBakery();
     st.activeOrder = null; st.phase = 'bakery'; render();
   }
 
   function hint() {
     if (st.coins < 2) { window.showToast&&window.showToast('\u05d0\u05d9\u05df \u05de\u05e1\u05e4\u05d9\u05e7 \u05de\u05d8\u05d1\u05e2\u05d5\u05ea \u05dc\u05e8\u05de\u05d6!'); return; }
     st.coins -= 2;
+    saveBakery();
     const a = st.activeQ.answer;
     window.showToast && window.showToast('&#x1F4A1; \u05d4\u05ea\u05e9\u05d5\u05d1\u05d4 \u05d1\u05d9\u05df ' + Math.max(0,a-3) + ' \u05dc-' + (a+3));
   }
@@ -242,9 +249,18 @@ window.ChefGame = (function () {
   }
 
   function endDay() {
-    window.BrainActivity?.finishGame('chef');
+    if (st.phase !== 'bakery' && st.phase !== 'question') return;
     stopTimers();
-    st.customers = []; st.activeOrder = null; st.phase = 'dayend'; render();
+    st.customers = []; st.activeOrder = null; st.phase = 'dayend';
+    // Orders already award points. Only the day's bonus is still due.
+    const bonus = dayBonus();
+    if (bonus) {
+      window.addPts?.(bonus);
+      window.showPtsPop?.(bonus);
+    }
+    mgSave({ coins: st.coins, day: st.day + 1, served: 0, failed: 0 });
+    window.BrainActivity?.finishGame('chef');
+    render();
   }
 
   function nextDay() {
@@ -260,6 +276,7 @@ window.ChefGame = (function () {
   }
 
   function exit(toArcade=false) {
+    if (st.phase === 'bakery' || st.phase === 'question') saveBakery();
     stopTimers();
     st.customers=[];st.phase='closed';
     if(toArcade) window.openMinigames(); else window.show('home');
@@ -271,8 +288,13 @@ window.ChefGame = (function () {
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     wrap.classList.add('on');
     const saved = mgLoad();
-    if (saved && saved.day > 1) { st.phase="bakery"; st.coins = saved.coins || 0; st.day = saved.day || 1; }
-    else { restart(); return; }
+    if (!saved || !saved.day) { restart(); return; }
+    clear();
+    st.coins = saved.coins ?? 0;
+    // Older saves were only written when the displayed day had finished.
+    st.day = saved.served == null ? saved.day + 1 : saved.day;
+    st.served = saved.served ?? 0;
+    st.failed = saved.failed ?? 0;
     render(); scheduleMinigame(startSpawning, 800);
   }
 

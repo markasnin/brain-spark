@@ -457,7 +457,20 @@ function exitToHome(){if(qs.hintInterval)clearInterval(qs.hintInterval);show('ho
 function handleStreak(correct){if(correct){st.streak++;if(st.streak>st.maxStreak)st.maxStreak=st.streak;let bonus=0,msg='';if(st.streak===3){bonus=cfg.streakBonus3;msg=`🔥 רצף 3! +${bonus}`;}else if(st.streak===5){bonus=cfg.streakBonus5;msg=`⚡ רצף 5! +${bonus}`;}else if(st.streak===10||st.streak%10===0){bonus=cfg.streakBonus10;msg=`💥 רצף ${st.streak}!! +${bonus}`;}if(bonus>0){addPts(bonus);const sf=document.getElementById('strkFire');document.getElementById('sfVal').textContent=`🔥 ${st.streak}`;document.getElementById('sfLbl').textContent=msg;sf.classList.add('show');schedulePracticeEffect('streak',2000,()=>sf.classList.remove('show'));}const slEl=document.getElementById('streakLive');if(slEl)slEl.style.display='inline-flex';const spu=SPECIAL_USERS[(window._username||'').toLowerCase()];if(spu?.streakDisplay){if(slEl)slEl.innerHTML=spu.streakDisplay(st.streak);}else{const sc=document.getElementById('streakLiveCnt');if(sc)sc.textContent=st.streak;}}else{st.streak=0;document.getElementById('streakLive').style.display='none';}save();}
 
 // ── Points & levels ──
-function addPts(n){st.score=Math.max(0,st.score+n);st.xp=Math.max(0,st.xp+n);const lv=LEVELS[Math.min(st.level,LEVELS.length-1)];if(st.xp>=lv.xp&&st.level<LEVELS.length-1){st.xp-=lv.xp;st.level++;save();showLvup();}else save();const el=document.getElementById('qScore');if(el)el.textContent=st.score;}
+function addPts(n) {
+  st.score=Math.max(0,st.score+n);
+  st.xp=Math.max(0,st.xp+n);
+  const previous=st.level;
+  // A large game reward can cross more than one threshold in a single save.
+  while(st.level<LEVELS.length-1 && st.xp>=LEVELS[st.level].xp) {
+    st.xp-=LEVELS[st.level].xp;
+    st.level++;
+  }
+  save();
+  if(st.level!==previous) showLvup();
+  const el=document.getElementById('qScore');
+  if(el) el.textContent=st.score;
+}
 function showPtsPop(n){const p=document.getElementById('ptsPop'),v=document.getElementById('ptsVal');v.textContent=(n>0?'+':'')+n;v.style.color=n>0?'var(--a2)':'var(--a1)';p.classList.add('on');schedulePracticeEffect('points',1300,()=>p.classList.remove('on'));}
 function showLvup(){const lv=LEVELS[Math.min(st.level,LEVELS.length-1)];document.getElementById('lvupIcon').textContent=lv.e;document.getElementById('lvupTitle').textContent=`עלית לרמה ${st.level+1}! ${lv.e}`;document.getElementById('lvupSub').textContent=`עכשיו אתה: ${lv.n}! 🎉`;document.getElementById('lvupOv').classList.add('on');spawnConf(40);}
 function closeLvup(){document.getElementById('lvupOv').classList.remove('on');}

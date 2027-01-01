@@ -159,7 +159,8 @@ window.FishingGame = (function () {
 
   // ── Aquarium renderer ── PATCHED: added ✏️ pencil icon on each fish card
   function renderAquarium(el) {
-    const aqua = state.aquarium;
+    // Use the local catalogue for markup and keep saved names as plain text.
+    const aqua = state.aquarium.map(catchData => FISH.find(f => f.id === catchData?.id) || FISH[0]);
     el.innerHTML = `
       <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#1982c4;text-align:center;margin-bottom:4px">🐠 האקווריום שלי 🌊</div>
       <div style="color:#adb5bd;font-size:.75rem;font-family:Rubik,sans-serif;text-align:center;margin-bottom:8px">לחץ על ✏️ כדי לתת שם לדג שלך!</div>
@@ -172,7 +173,7 @@ window.FishingGame = (function () {
               onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'">
               <div style="position:absolute;top:5px;left:6px;font-size:.85rem;line-height:1;opacity:.75;pointer-events:none">✏️</div>
               <div style="font-size:2rem">${f.emoji}</div>
-              <div style="font-size:.7rem;color:${f.color};font-weight:700;font-family:Rubik,sans-serif">${f.nickname||f.name}</div>
+              <div data-fish-name dir="auto" style="font-size:.7rem;color:${f.color};font-weight:700;font-family:Rubik,sans-serif;overflow-wrap:anywhere"></div>
               <div style="font-size:.65rem;color:${RARITY_COLORS[f.rarity]};font-family:Rubik,sans-serif">${RARITY_NAMES[f.rarity]}</div>
             </div>`).join('')}
           </div>`
@@ -182,6 +183,11 @@ window.FishingGame = (function () {
         <button onclick="window.FishingGame.backToFishing()" style="flex:1;padding:11px;background:linear-gradient(135deg,#0d3b6e,#1e6091);border:2px solid #1982c4;color:#1982c4;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer">🎣 המשך לדוג</button>
         <button onclick="window.FishingGame.exit()" style="padding:11px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#adb5bd;border-radius:12px;font-family:'Rubik',sans-serif;font-size:.9rem;cursor:pointer">← חזרה</button>
       </div>`;
+    el.querySelectorAll('[data-fish-name]').forEach((label, i) => {
+      const saved = state.aquarium[i];
+      if (saved?.nickname && saved.nickname !== saved.name) label.dataset.noTranslate = '';
+      label.textContent = saved?.nickname || saved?.name || aqua[i].name;
+    });
   }
 
   function animateCast() {
@@ -251,7 +257,7 @@ window.FishingGame = (function () {
     if (!f) return;
     const nick = prompt(interfaceText(`✏️ שם הדג שלך (${f.emoji} ${f.name}):`), f.nickname !== f.name && f.nickname || interfaceText(f.name));
     if (nick !== null && nick.trim()) {
-      state.aquarium[i].nickname = nick.trim();
+      state.aquarium[i].nickname = Array.from(nick.trim()).slice(0,40).join('');
       mgSave({ aquarium: state.aquarium, casts: state.casts, totalPts: state.totalPts });
     }
     renderAquarium(document.getElementById('fishingGameWrap'));
@@ -276,7 +282,7 @@ window.FishingGame = (function () {
     clear();
     const saved = mgLoad();
     if (saved) {
-      state.aquarium   = saved.aquarium   || [];
+      state.aquarium   = Array.isArray(saved.aquarium) ? saved.aquarium : [];
       state.casts      = saved.casts      || 0;
       state.totalPts   = saved.totalPts   || 0;
     }
