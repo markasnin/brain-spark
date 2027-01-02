@@ -10,7 +10,7 @@ function element(){
   return {
     style:{},dataset:{},textContent:'',value:'',addEventListener:noop,setAttribute:noop,removeAttribute:noop,
     classList:{add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name),toggle:noop},
-    querySelectorAll:()=>[],querySelector:()=>element(),
+    querySelectorAll:()=>[],querySelector:()=>element(),closest:()=>element(),
     remove(){if(nodes.get(this.id)===this)nodes.delete(this.id);this.isConnected=false;},
     replaceChildren(){this.textContent=this.innerHTML='';}
   };
@@ -38,7 +38,12 @@ env.updateHome=()=>opens++;
 env.showToast=noop;
 const quiz=run('qs'),initial=structuredClone(quiz);
 function login(uid,grade){
+  node('loginRemember').checked=node('regRemember').checked=true;
+  node('emailConfirmPassword').value='previous-test';
   env.clearAccountUI();
+  assert.equal(node('loginRemember').checked,false);
+  assert.equal(node('regRemember').checked,false);
+  assert.equal(node('emailConfirmPassword').value,'');
   assert.equal(timers.size,0);
   for(const key of Object.keys(quiz))delete quiz[key];
   Object.assign(quiz,structuredClone(initial));

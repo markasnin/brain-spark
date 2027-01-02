@@ -253,7 +253,7 @@ function parentInvite(){
  const image=element('img');image.className='family-qr';
  const parent=uid;
  if(!inviteImage || inviteImage.url!==url.href){
-   const ready=import('./qrcode.js?v=167').then(({default:qrcode})=>{
+   const ready=import('./qrcode.js?v=168').then(({default:qrcode})=>{
      const qr=qrcode(0,'M');qr.addData(url.href);qr.make();
      return qr.createDataURL(6,24);
    });
@@ -306,7 +306,7 @@ async function scanParentCode() {
  try {
    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'}}});
    if(!dialog.open){stream.getTracks().forEach(track=>track.stop());return;}
-   await import('./jsQR.js?v=167');
+   await import('./jsQR.js?v=168');
    if(!dialog.open)return;
    video.srcObject=stream;
    video.hidden=false;

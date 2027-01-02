@@ -1,11 +1,12 @@
 // ══ FIREBASE CONFIG & AUTH ══
 // This file handles: init, auth state, login, register, save/load, friends, password reset.
 
-import "./family.js?v=167";
+import "./family.js?v=168";
+import {savedLogin,rememberLogin,hasLogins,forgetLogins} from "./device-logins.js?v=168";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  onAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
-  reauthenticateWithCredential, sendPasswordResetEmail }
+  onAuthStateChanged, beforeAuthStateChanged, signOut, deleteUser, updatePassword, EmailAuthProvider,
+  reauthenticateWithCredential, sendPasswordResetEmail, verifyBeforeUpdateEmail }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { Bytes, runTransaction, increment, orderBy, limit, startAfter, addDoc, serverTimestamp, writeBatch, getFirestore, doc, setDoc, getDoc, updateDoc,
   collection, getDocs, getDocsFromServer, query, where }
@@ -246,6 +247,7 @@ load();
 createStars();
 let registering = false;
 let unfinishedRegistration;
+let rememberAfterSetup = false;
 let sessionVersion = 0;
 const signOutKey='brainspark.pendingSignOut';
 function clearAccount(){
@@ -271,6 +273,7 @@ function clearAccount(){
   accountBest=0;
   lastShared='';
   unfinishedRegistration=null;
+  rememberAfterSetup=false;
   resetInbox(null);
   document.querySelectorAll('[data-feedback-box] form').forEach(form => {
     form.reset();
@@ -307,7 +310,8 @@ function showLoadRetry(){
 }
 async function followAuth(user) {
   if (registering || auth.currentUser!==user) return;
-  const signIn = loggingIn;
+  const signIn = !!loggingIn;
+  const remember = !!loggingIn && !!loggingIn.saveEmail && loggingIn.saveEmail===contactAddress(user);
   loggingIn = false;
   coverAccount();
   // A refresh or closed tab during the last save must not reopen a child
@@ -319,7 +323,7 @@ async function followAuth(user) {
     return finishSignOut(user,sessionVersion);
   }
   if (leaving) forgetSignOut(leaving);
-  const entering = enterAccount(user,signIn);
+  const entering = enterAccount(user,signIn,false,false,remember);
   const version = sessionVersion;
   try {
     await Promise.all([entering,languageReady,stylesReady]);
@@ -330,7 +334,7 @@ async function followAuth(user) {
   }
 }
 onAuthStateChanged(auth,followAuth);
-async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
+async function enterAccount(user,signIn=false,isNew=false,shareActivity=false,remember=false) {
   clearAccount();
   if (user) {
     const version=sessionVersion;
@@ -342,6 +346,11 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
     const [recovery]=await Promise.all([profileReady,window.familyAccounts.init(user,profileReady)
       .catch(e=>console.warn('Family profile unavailable',e.code))]);
     if (!current()) return;
+    if (remember && !window._username) rememberAfterSetup=true;
+    if (window._username && contactAddress(user)) {
+      await syncDeviceLogin(user,remember,current);
+      if (!current()) return;
+    }
     beginProgress(user,recovery);
     window.applyGenderTheme?.(window._gender);
     startActivity(user,signIn,isNew,shareActivity);
@@ -367,8 +376,46 @@ async function enterAccount(user,signIn=false,isNew=false,shareActivity=false) {
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     for(const [id,text] of [['loginBtn','🚀 כניסה'],['authBtn','הרשמה ✅']]){const button=document.getElementById(id);button.disabled=false;button.textContent=text;}
     document.getElementById('auth-scr').classList.add('on');
+    refreshForgetButton();
   }
 }
+
+async function syncDeviceLogin(user,remember,current) {
+  const email=contactAddress(user), username=window._username;
+  if (!email || !username || !current()) return;
+  try {
+    if (!remember) {
+      // A verified address change may have happened in another tab. Only
+      // refresh an existing shortcut belonging to this exact account.
+      if (!user.emailVerified) return;
+      const saved=await savedLogin(username);
+      if (saved?.uid!==user.uid || saved.email===email || !current()) return;
+    }
+    await rememberLogin(username,user.uid,email,current);
+  } catch {
+    if (current()) showToast(interfaceText('לא ניתן לזכור את שם המשתמש כאן. היכנסו עם הדוא״ל.'));
+  }
+}
+
+const forgetButton=document.getElementById('forgetLogins');
+async function refreshForgetButton() {
+  try { forgetButton.hidden=!(await hasLogins()); }
+  catch { forgetButton.hidden=true; }
+}
+forgetButton.onclick=async()=>{
+  if (loggingIn || registering || !confirm(interfaceText('למחוק את כל שמות המשתמש השמורים בדפדפן הזה?'))) return;
+  forgetButton.disabled=true;
+  try {
+    await forgetLogins();
+    forgetButton.hidden=true;
+    document.getElementById('loginUsername').value='';
+    document.getElementById('loginPass').value='';
+    resetRememberOptions();
+    showToast(interfaceText('שמות המשתמש נשכחו במכשיר הזה.'));
+  } catch {
+    showToast(interfaceText('לא ניתן למחוק כרגע. נסו שוב.'));
+  } finally { forgetButton.disabled=false; }
+};
 
 window.isBrainSparkOwner = () => auth.currentUser?.uid === inboxOwner;
 
@@ -433,7 +480,14 @@ async function fbLoad(uid,current) {
       if (d.username)     window._username     = d.username;
       if (d.friends)      window._friends      = d.friends;
       if (d.gender)       window._gender       = d.gender;
-      if (d.contactEmail) window._contactEmail = d.contactEmail;
+      // Auth owns the sign-in address. A pending change or an old profile
+      // field must never redirect a password reset to another mailbox.
+      const account=auth.currentUser;
+      window._contactEmail=contactAddress(account);
+      if (account.emailVerified && window._contactEmail && d.contactEmail!==window._contactEmail) {
+        updateDoc(snap.ref,{contactEmail:window._contactEmail}).catch(error=>
+          console.warn('Contact sync deferred',error.code));
+      }
       if (d.termsAccepted)window._termsAccepted= d.termsAccepted;
       // Never include the streak in debounced practice saves. Merge it
       // separately so an older tab cannot erase a more recent completion.
@@ -844,6 +898,19 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ── REGISTER ──
+function validMailbox(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(value) && !/@brainspark\.local$/i.test(value);
+}
+function contactAddress(account) {
+  const email=account?.email?.trim().toLowerCase() || '';
+  return validMailbox(email) ? email : '';
+}
+function authMessage(error,fallback) {
+  if (error.code==='auth/network-request-failed') return 'אין חיבור כרגע. בדקו את החיבור ונסו שוב.';
+  if (error.code==='auth/too-many-requests') return 'יותר מדי ניסיונות. נסו שוב מאוחר יותר.';
+  if (error.code==='auth/invalid-email') return 'יש להזין כתובת דוא״ל תקינה.';
+  return fallback;
+}
 window.fbRegister = async function() {
   if(registering || loggingIn || window._fbUser)return;
   const username    = document.getElementById('regUsername').value.trim();
@@ -853,7 +920,8 @@ window.fbRegister = async function() {
   const grade = role==='child'?document.getElementById('regGrade').value:'';
   const displayName = document.getElementById('regDisplayName').value.trim();
   const gender      = role==='child' && window.getSelectedGender ? window.getSelectedGender('reg') : '';
-  const contactEmail= document.getElementById('regEmail')?.value.trim() || '';
+  const contactEmail= document.getElementById('regEmail')?.value.trim().toLowerCase() || '';
+  const remember=!!contactEmail && document.getElementById('regRemember')?.checked;
   const terms = document.getElementById('regTermsChk');
   const shareActivity = document.getElementById('regActivity').checked;
   const err = document.getElementById('authErr');
@@ -874,22 +942,25 @@ window.fbRegister = async function() {
     terms.focus();
     return;
   }
-  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+  if (contactEmail && !validMailbox(contactEmail)) {
     err.textContent='כתובת מייל לא תקינה'; err.style.display='block'; return;
   }
 
   const cleanU    = cleanUsername(username);
-  if (!/^[a-z0-9א-ת]{2,120}$/.test(cleanU) || cleanU === 'asasin') {
+  if (username.toLowerCase()!==cleanU || !/^[a-z0-9א-ת]{2,120}$/.test(cleanU)) {
+    err.textContent=interfaceText('השתמשו ב־2 עד 120 אותיות בעברית או באנגלית וספרות בלבד.'); err.style.display='block'; return;
+  }
+  if (cleanU === 'asasin') {
     err.textContent='שם משתמש זה תפוס, נסה אחר'; err.style.display='block'; return;
   }
-  const fakeEmail = contactEmail ? contactEmail.toLowerCase() : cleanU + '@brainspark.local';
+  const loginAddress = contactEmail || cleanU + '@brainspark.local';
 
   try {
     document.getElementById('authBtn').disabled = true;
     document.getElementById('authBtn').textContent = 'נרשם...';
     registering = true;
-    const resume=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===fakeEmail;
-    const cred=resume ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,fakeEmail,pass);
+    const resume=unfinishedRegistration?.user===auth.currentUser && auth.currentUser?.email===loginAddress;
+    const cred=resume ? unfinishedRegistration : await createUserWithEmailAndPassword(auth,loginAddress,pass);
     if(auth.currentUser!==cred.user)return;
     unfinishedRegistration=cred;
     const claimed = await getDoc(doc(db,'handles',cleanU));
@@ -907,7 +978,7 @@ window.fbRegister = async function() {
     const userData = { displayName, username: cleanU, grade, createdAt: Date.now(), friends: [], st:structuredClone(initialState), cfg:structuredClone(initialConfig), termsAccepted: true };
     if (globalThis.crypto?.subtle) userData.st.practiceKey=newPracticeKey();
     if (gender)       userData.gender       = gender;
-    if (contactEmail) userData.contactEmail = contactEmail.toLowerCase();
+    if (contactEmail) userData.contactEmail = contactEmail;
     const batch=writeBatch(db);
     batch.set(doc(db,'users',cred.user.uid),userData,{merge:true});
     batch.set(doc(db,'familyProfiles',cred.user.uid),role==='parent'?{role}:{role,grade});
@@ -916,13 +987,14 @@ window.fbRegister = async function() {
     unfinishedRegistration=null;
     if(cred.user.uid!==auth.currentUser?.uid)return;
     resetRegForm();
-    await enterAccount(cred.user,true,true,shareActivity).catch(()=>{
+    await enterAccount(cred.user,true,true,shareActivity,remember).catch(()=>{
       if (auth.currentUser?.uid===cred.user.uid) showLoadRetry();
     });
   } catch(e) {
     document.getElementById('authBtn').disabled = false;
     document.getElementById('authBtn').textContent = 'הרשמה ✅';
-    err.textContent = e.code === 'auth/email-already-in-use' ? 'שם משתמש זה כבר תפוס, בחר אחר' : 'שגיאה: ' + e.message;
+    err.textContent = interfaceText(authMessage(e,e.code==='auth/email-already-in-use' && !contactEmail
+      ? 'שם משתמש זה כבר תפוס, בחר אחר' : 'לא הצלחנו להירשם. בדקו את הפרטים או נסו להיכנס לחשבון קיים.'));
     err.style.display = 'block';
   } finally {
     registering=false;
@@ -938,26 +1010,40 @@ window.fbRegister = async function() {
 
 // ── LOGIN ──
 window.fbLogin = async function() {
-  if (loggingIn || registering || window._fbUser) return;
+  if (loggingIn || registering || window._fbUser || forgetButton.disabled) return;
   const username = document.getElementById('loginUsername').value.trim();
   const pass     = document.getElementById('loginPass').value;
   const err      = document.getElementById('loginErr');
   err.style.display = 'none';
-  if (!username || !pass) { err.textContent='מלא שם משתמש וסיסמה'; err.style.display='block'; return; }
+  const email=username.includes('@') ? username.toLowerCase() : '';
+  const clean=cleanUsername(username);
+  if (!username || !pass || (!email && !clean)) {
+    err.textContent=interfaceText('הזינו שם משתמש או דוא״ל וסיסמה.'); err.style.display='block'; return;
+  }
+  const attempt={saveEmail:document.getElementById('loginRemember').checked ? email : ''};
+  loggingIn=attempt;
+  let stop;
   try {
     document.getElementById('loginBtn').disabled = true;
-    document.getElementById('loginBtn').textContent = 'נכנס...';
-    const clean     = username.trim().toLowerCase().replace(/[^\u05d0-\u05eaa-z0-9]/g, '');
-    const fakeEmail = username.includes('@')?username.toLowerCase():clean+'@brainspark.local';
-    loggingIn = true;
-    await signInWithEmailAndPassword(auth, fakeEmail, pass);
+    document.getElementById('loginBtn').textContent = interfaceText('מתחברים…');
+    const saved=email ? null : await savedLogin(clean);
+    if (loggingIn!==attempt || window._fbUser) return;
+    // The previous address could have been reassigned. Reject a different
+    // UID before Firebase publishes a session or we read a private profile.
+    if (saved) stop=beforeAuthStateChanged(auth,user=>{
+      if (user && user.uid!==saved.uid) throw new Error('Outdated device login');
+    });
+    await signInWithEmailAndPassword(auth,email || saved?.email || clean+'@brainspark.local',pass);
   } catch(e) {
+    if (loggingIn!==attempt) return;
     document.getElementById('loginBtn').disabled = false;
-    document.getElementById('loginBtn').textContent = '🚀 כניסה';
-    err.textContent = 'שם משתמש או סיסמה שגויים';
+    document.getElementById('loginBtn').textContent = interfaceText('🚀 כניסה');
+    err.textContent = interfaceText(authMessage(e,email
+      ? 'בדקו את כתובת הדוא״ל ואת הסיסמה.'
+      : 'בדקו את שם המשתמש והסיסמה. נרשמתם עם דוא״ל? נסו להיכנס איתו.'));
     err.style.display = 'block';
     loggingIn = false;
-  }
+  } finally { stop?.(); }
 };
 
 // ── LOGOUT ──
@@ -1018,7 +1104,10 @@ window.fbSaveUsername = async function() {
   const btn  = document.getElementById('setupBtn');
   err.style.display = 'none';
   const clean = cleanUsername(val);
-  if (!/^[a-z0-9א-ת]{2,120}$/.test(clean)) { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; return; }
+  if (val.toLowerCase()!==clean || !/^[a-z0-9א-ת]{2,120}$/.test(clean)) {
+    err.textContent=interfaceText('השתמשו ב־2 עד 120 אותיות בעברית או באנגלית וספרות בלבד.');
+    err.style.display='block'; return;
+  }
   btn.disabled = true; btn.textContent = 'שומר...';
   try {
     const snap = await getDoc(doc(db,'handles',clean));
@@ -1031,6 +1120,11 @@ window.fbSaveUsername = async function() {
     await batch.commit();
     if (!isCurrentAccount(account)) return;
     window._username = clean;
+    if (rememberAfterSetup) {
+      rememberAfterSetup=false;
+      await syncDeviceLogin(account,true,()=>isCurrentAccount(account));
+      if (!isCurrentAccount(account)) return;
+    }
     document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
     if (!window._grade) {
       document.getElementById('grade-select-scr').classList.add('on');
@@ -1048,10 +1142,50 @@ window.fbSaveUsername = async function() {
 };
 
 // ── PASSWORD RESET ──
+const resetNotice='אם יש חשבון עם הכתובת הזו, נשלח אליה קישור לאיפוס הסיסמה.';
+async function requestReset(email) {
+  auth.languageCode=document.documentElement.lang || 'he';
+  try { await sendPasswordResetEmail(auth,email); }
+  catch (error) {
+    // Give the same response for registered and unregistered mailboxes.
+    if (error.code!=='auth/user-not-found' && error.code!=='auth/user-disabled') throw error;
+  }
+}
+window.fbRequestReset = async function() {
+  const panel=document.getElementById('resetPanel');
+  const field=document.getElementById('resetEmail');
+  const button=document.getElementById('resetSubmit');
+  const output=document.getElementById('resetStatus');
+  if (panel.hidden || button.disabled || window._fbUser || loggingIn || registering) return;
+  const value=field.value, email=value.trim().toLowerCase();
+  output.textContent='';
+  delete output.dataset.error;
+  if (!validMailbox(email)) {
+    output.dataset.error='true';
+    output.textContent=interfaceText('יש להזין כתובת דוא״ל תקינה.');
+    field.setAttribute('aria-invalid','true');
+    field.focus();
+    return;
+  }
+  field.removeAttribute('aria-invalid');
+  button.disabled=true;
+  const version=sessionVersion;
+  const current=()=>version===sessionVersion && !panel.hidden && !window._fbUser && field.value===value;
+  try {
+    await requestReset(email);
+    if (current()) output.textContent=interfaceText(resetNotice);
+  } catch (error) {
+    if (!current()) return;
+    output.dataset.error='true';
+    output.textContent=interfaceText(authMessage(error,'לא הצלחנו לשלוח את הקישור. נסו שוב מאוחר יותר.'));
+  } finally {
+    if (version===sessionVersion) button.disabled=false;
+  }
+};
 window.fbSendPasswordReset = async function() {
   const account=window._fbUser;
   if (!isCurrentAccount(account)) return;
-  const contactEmail = window._contactEmail;
+  const contactEmail = contactAddress(account);
   const err = document.getElementById('passErr');
   err.style.display = 'none';
   if (!contactEmail) {
@@ -1059,14 +1193,12 @@ window.fbSendPasswordReset = async function() {
     err.style.display = 'block'; return;
   }
   try {
-    await sendPasswordResetEmail(auth, contactEmail);
+    await requestReset(contactEmail);
     if (!isCurrentAccount(account)) return;
-    showToast(`✅ קישור לאיפוס סיסמה נשלח ל-${contactEmail}`);
+    showToast(interfaceText(resetNotice));
   } catch(e) {
     if (!isCurrentAccount(account)) return;
-    err.textContent = (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email')
-      ? 'המייל לא מזוהה על ידי Firebase. עדכן את המייל בהגדרות ושמור שוב — ואז נסה מחדש.'
-      : 'שגיאה: ' + e.message;
+    err.textContent=interfaceText(authMessage(e,'לא הצלחנו לשלוח את הקישור. נסו שוב מאוחר יותר.'));
     err.style.display = 'block';
   }
 };
@@ -1091,7 +1223,8 @@ window.fbChangePassword = async function() {
     document.getElementById('newPass').value  = '';
   } catch(e) {
     if (!isCurrentAccount(account)) return;
-    err.textContent = e.code === 'auth/wrong-password' ? 'סיסמה ישנה שגויה' : 'שגיאה: ' + e.message;
+    err.textContent=interfaceText(authMessage(e,['auth/wrong-password','auth/invalid-credential'].includes(e.code)
+      ? 'סיסמה ישנה שגויה' : 'שגיאה בשמירה'));
     err.style.display = 'block';
   }
 };
@@ -1110,46 +1243,72 @@ window.fbChangeDisplayName = async function() {
   showToast('✅ שם עודכן!');
 };
 
-// ── SAVE PROFILE SETTINGS (email + gender) ──
-window.fbSaveProfileSettings = async function() {
+// ── SAVE PROFILE SETTINGS ──
+window.fbSaveProfileSettings = async function(field='email') {
   const account=window._fbUser;
   if (!isCurrentAccount(account)) return;
-  const gender   = window.getSelectedGender ? window.getSelectedGender('set') : '';
-  const emailEl  = document.getElementById('setContactEmail');
-  const email    = emailEl ? emailEl.value.trim() : '';
-  const err      = document.getElementById('profileFieldsErr');
-  if (err) err.style.display = 'none';
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    if (err) { err.textContent='כתובת מייל לא תקינה'; err.style.display='block'; }
+  const err=document.getElementById('profileFieldsErr');
+  err.style.display='none';
+  if (field==='gender') {
+    const gender=window.getSelectedGender('set');
+    if (!gender) return;
+    try {
+      await updateDoc(doc(db,'users',account.uid),{gender});
+      if (!isCurrentAccount(account)) return;
+      window._gender=gender;
+      showToast(interfaceText('✅ פרטים עודכנו!'));
+    } catch {
+      if (isCurrentAccount(account)) showToast(interfaceText('שגיאה בשמירה'));
+    }
     return;
   }
+  const button=document.getElementById('saveContactEmail');
+  if (button.disabled) return;
+  const input=document.getElementById('setContactEmail');
+  const note=document.getElementById('emailChangeNote');
+  const password=document.getElementById('emailConfirmPassword');
+  const email=input.value.trim().toLowerCase();
+  const fail=msg=>{err.textContent=interfaceText(msg); err.style.display='block';};
+  note.textContent=interfaceText('אחרי האישור, היכנסו עם הדוא״ל החדש.');
+  if (!validMailbox(email)) return fail('יש להזין כתובת דוא״ל תקינה.');
+  if (email===contactAddress(account)) {
+    note.textContent=interfaceText('זו כבר כתובת הכניסה שלכם.');
+    password.value='';
+    password.hidden=true;
+    return;
+  }
+  button.disabled=true;
+  input.readOnly=true;
   try {
-    const update = {};
-    if (gender) update.gender=gender;
-    if (email && email.toLowerCase()!==account.email?.toLowerCase()) {
-      const {updateEmail}=await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+    if (!password.hidden) {
+      const pass=password.value;
+      password.value='';
+      await reauthenticateWithCredential(account,EmailAuthProvider.credential(account.email,pass));
       if (!isCurrentAccount(account)) return;
-      try {
-        await updateEmail(account,email.toLowerCase());
-      } catch (error) {
-        if (!isCurrentAccount(account)) return;
-        if (error.code!=='auth/requires-recent-login') throw error;
-        const pass=prompt('כדי לעדכן מייל, הכנס סיסמה:');
-        if (!pass || !isCurrentAccount(account)) return;
-        await reauthenticateWithCredential(account,EmailAuthProvider.credential(account.email,pass));
-        if (!isCurrentAccount(account)) return;
-        await updateEmail(account,email.toLowerCase());
-      }
     }
+    // Firebase keeps the old login until the recipient confirms the link.
+    // Only fbLoad may mirror a verified change into the private profile.
+    auth.languageCode=document.documentElement.lang || 'he';
+    await verifyBeforeUpdateEmail(account,email);
     if (!isCurrentAccount(account)) return;
-    if (email) update.contactEmail=email.toLowerCase();
-    if (Object.keys(update).length) await updateDoc(doc(db,'users',account.uid),update);
+    password.hidden=true;
+    input.value=contactAddress(account);
+    note.textContent=interfaceText('בדקו את תיבת הדוא״ל החדשה. עד לאישור הקישור, המשיכו להיכנס כרגיל.');
+  } catch (error) {
     if (!isCurrentAccount(account)) return;
-    if (gender) window._gender=gender;
-    if (email) window._contactEmail=update.contactEmail;
-    showToast('✅ פרטים עודכנו!');
-  } catch(e) {
-    if (isCurrentAccount(account) && err) { err.textContent='שגיאה בשמירה'; err.style.display='block'; }
+    if (error.code==='auth/requires-recent-login') {
+      password.hidden=false;
+      password.focus();
+      fail('הזינו את הסיסמה הנוכחית ולחצו שוב על שמירה.');
+    } else {
+      fail(authMessage(error,['auth/wrong-password','auth/invalid-credential'].includes(error.code)
+        ? 'סיסמה ישנה שגויה' : 'לא הצלחנו לשלוח את הקישור. נסו שוב מאוחר יותר.'));
+    }
+  } finally {
+    if (isCurrentAccount(account)) {
+      button.disabled=false;
+      input.readOnly=false;
+    }
   }
 };
 

@@ -2774,6 +2774,37 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) */
   #appearanceToggle.bs-sky * {transition:none}
 }
 
+/* Keep account recovery in the same card, with one active form at a time. */
+#auth-scr .remember-login[hidden],#loginForm #forgetLogins[hidden] {display:none}
+#auth-scr .login-help,#settings-scr .login-help,.remember-login small {
+  color:var(--reading-muted);font-size:.84rem;line-height:1.5;text-align:start;
+}
+#loginHint {margin:-5px 0 16px}
+#auth-scr .remember-login {
+  display:flex;align-items:flex-start;gap:10px;cursor:pointer;text-align:start;
+  padding:12px;margin:0 0 16px;color:var(--reading-ink);font-size:.9rem;
+  line-height:1.4;font-weight:600;background:var(--example-fill);
+  border:1px solid var(--reading-line);border-radius:12px;
+}
+.remember-login small {display:block;font-weight:400;margin-top:3px}
+.remember-login input {margin:1px 0;flex:0 0 20px;width:20px;height:20px;accent-color:#276957}
+#loginForm #forgetLogins {color:var(--reading-muted);font-weight:400;font-size:.83rem;margin-top:4px}
+#loginForm.reset-open > :not(#resetPanel),#resetPanel[hidden] {display:none!important}
+#loginForm .auth-link {
+  display:block;min-height:44px;margin:10px auto -8px;padding:6px 10px;
+  font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;
+  text-decoration:underline;text-underline-offset:4px;
+  color:#bfdbff;background:none;border:0;box-shadow:none;
+}
+html[data-appearance=light] #loginForm .auth-link {color:#51417b}
+#resetTitle {font-size:1.24rem;line-height:1.3;color:var(--reading-ink);margin:0 0 18px}
+#resetEmail {direction:ltr;text-align:left}
+#resetStatus {margin:0;line-height:1.5;font-size:.94rem;color:#a5efd4;overflow-wrap:anywhere}
+#resetStatus:not(:empty) {margin-block-start:16px}
+#resetStatus[data-error=true] {color:#ffb6bb}
+html[data-appearance=light] #resetStatus {color:#226653}
+html[data-appearance=light] #resetStatus[data-error=true] {color:#932c39}
+
 /* Registration and the shared privacy notice. */
 #auth-scr .auth-card:has(#regForm.on) {max-width:460px}
 #regForm .reg-notice {

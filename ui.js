@@ -73,6 +73,12 @@ window.save = save;
 
 // Called before replacing the current account, including changes in another tab.
 function clearAccountUI() {
+  resetRememberOptions();
+  document.getElementById('emailChangeNote').textContent=interfaceText('אחרי האישור, היכנסו עם הדוא״ל החדש.');
+  document.getElementById('saveContactEmail').disabled=false;
+  document.getElementById('setContactEmail').readOnly=false;
+  document.getElementById('emailConfirmPassword').hidden=true;
+  document.getElementById('emailConfirmPassword').value='';
   window.clearPracticeAccount?.();
   window.clearArcadeSession?.();
   profileReads.delete(window._fbUser);
@@ -522,7 +528,8 @@ function openSettings() {
   document.getElementById('setStreakBonus10').value= cfg.streakBonus10;
 
   document.getElementById('newDisplayName').placeholder = window._displayName || 'שם חדש';
-  for (const id of ['newDisplayName','oldPass','newPass']) document.getElementById(id).value = '';
+  for (const id of ['newDisplayName','oldPass','newPass','emailConfirmPassword']) document.getElementById(id).value = '';
+  document.getElementById('emailConfirmPassword').hidden=true;
   window.selectGender('set', window._gender || '');
   document.getElementById('setContactEmail').value = window._contactEmail || '';
   selectSetGrade(window._grade || '');
@@ -686,6 +693,12 @@ function regGoStep(step) {
       const user = document.getElementById('regUsername').value.trim();
       if (!name||name.length<2) { err.textContent='שם תצוגה חייב להיות לפחות 2 תווים'; err.style.display='block'; document.getElementById('regDisplayName').focus(); return; }
       if (!user||user.length<2) { err.textContent='שם משתמש חייב להיות לפחות 2 תווים'; err.style.display='block'; document.getElementById('regUsername').focus(); return; }
+      if (user.toLowerCase()!==cleanUsername(user) || user.length>120) {
+        err.textContent=interfaceText('השתמשו ב־2 עד 120 אותיות בעברית או באנגלית וספרות בלבד.');
+        err.style.display='block';
+        document.getElementById('regUsername').focus();
+        return;
+      }
     }
     if (_regCurrentStep===2) {
       if (document.getElementById('regRole').value==='child' && !document.getElementById('regGrade').value) { err.textContent='בחר כיתה להמשיך'; err.style.display='block'; return; }
@@ -724,6 +737,7 @@ function selectRegGrade(grade) {
 
 function resetRegForm() {
   regGoStep(1);
+  resetRememberOptions();
   ['regDisplayName','regUsername','regEmail','regPass','regPass2'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
   document.getElementById('regRole').value='child';
   syncRegistrationRole();
@@ -732,7 +746,66 @@ function resetRegForm() {
   document.getElementById('authErr').style.display='none';
 }
 
+function updateRememberOption(field,checkbox) {
+  const visible=field.value.includes('@');
+  checkbox.closest('label').hidden=!visible;
+  if(!visible)checkbox.checked=false;
+}
+function resetRememberOptions() {
+  for(const id of ['regRemember','loginRemember']){
+    const checkbox=document.getElementById(id);
+    checkbox.checked=false;
+    checkbox.closest('label').hidden=true;
+  }
+}
+for(const [id,option] of [['loginUsername','loginRemember'],['regEmail','regRemember']]){
+  const field=document.getElementById(id);
+  const check=()=>updateRememberOption(field,document.getElementById(option));
+  field?.addEventListener('input',()=>{
+    document.getElementById(option).checked=false;
+    check();
+  });
+  field?.addEventListener('change',check);
+  field?.addEventListener('focus',check);
+  document.getElementById(option==='loginRemember'?'loginPass':'regPass')?.addEventListener('focus',check);
+}
+function openResetPanel() {
+  const login=document.getElementById('loginUsername').value.trim();
+  const email=document.getElementById('resetEmail');
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginForm').classList.add('reset-open');
+  document.getElementById('resetPanel').hidden=false;
+  email.value=login.includes('@') ? login : '';
+  email.focus();
+}
+function closeResetPanel(restoreFocus=false) {
+  const panel=document.getElementById('resetPanel');
+  const email=document.getElementById('resetEmail');
+  document.getElementById('loginForm').classList.remove('reset-open');
+  panel.hidden=true;
+  email.value='';
+  email.removeAttribute('aria-invalid');
+  document.getElementById('resetSubmit').disabled=false;
+  const status=document.getElementById('resetStatus');
+  status.textContent='';
+  delete status.dataset.error;
+  if(restoreFocus)document.getElementById('resetOpen').focus();
+}
+document.getElementById('resetPanel')?.addEventListener('keydown',event=>{
+  if(event.key==='Escape')closeResetPanel(true);
+});
+
 function switchAuthTab(tab) {
+  closeResetPanel();
+  document.getElementById('loginErr').style.display='none';
+  if(tab==='reg') {
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginUsername').value='';
+  } else {
+    document.getElementById('regPass').value='';
+    document.getElementById('regPass2').value='';
+  }
   document.getElementById('loginForm').classList.toggle('on', tab==='login');
   document.getElementById('regForm').classList.toggle('on',   tab==='reg');
   document.getElementById('tabLogin').classList.toggle('active', tab==='login');

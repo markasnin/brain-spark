@@ -53,7 +53,12 @@ export function onAuthStateChanged(a,observe) {
   a.observe=observe;
   queueMicrotask(()=>observe(a.currentUser));
 }
+export function beforeAuthStateChanged(a,check) {
+  a.check=check;
+  return ()=>{delete a.check;};
+}
 function change(a,user) {
+  a.check?.(user);
   a.currentUser=store.currentUser=user;
   a.notified=Promise.resolve().then(()=>a.observe(user));
   return {user};
@@ -135,7 +140,7 @@ export async function runTransaction(db,callback) {
 function unused() { throw Error('unexpected SDK call'); }
 export { unused as deleteDoc, unused as deleteUser, unused as updatePassword,
   unused as EmailAuthProvider, unused as reauthenticateWithCredential,
-  unused as sendPasswordResetEmail, unused as Bytes,
+  unused as sendPasswordResetEmail, unused as verifyBeforeUpdateEmail, unused as Bytes,
   unused as increment, unused as orderBy, unused as limit, unused as startAfter,
   unused as addDoc, unused as serverTimestamp, unused as getDocsFromServer };
 """

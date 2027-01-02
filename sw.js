@@ -1,4 +1,4 @@
-const RELEASE = '167';
+const RELEASE = '168';
 const CACHE_PREFIX = 'brainspark-v';
 const CACHE = CACHE_PREFIX + RELEASE;
 const OFFLINE_PAGE = './index.html';
@@ -9,7 +9,7 @@ const core = [
   'app-assets.js','special-users.js','i18n.js','config.js','question-visuals.js',
   'curriculum.js','worksheet-skills.js','daily-streak.js','game.js','tour.js','ui.js',
   'activity-tracker.js','activity-report.js','profile-fields.js','shop.js','mushroom.js',
-  'arcade.js','feedback.js','firebase.js','family.js',
+  'arcade.js','feedback.js','firebase.js','family.js','device-logins.js',
   'Flags/il.svg','Flags/us.svg','Flags/sa.svg','Flags/ru.svg','Flags/fr.svg','Flags/ua.svg'
 ];
 const optional = [
