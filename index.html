@@ -3,13 +3,13 @@
 <head>
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" href="favicon.ico?v=167" sizes="16x16 32x32 48x48">
-<link rel="icon" href="favicon.svg?v=167" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=167" sizes="180x180">
-<link rel="manifest" href="manifest.json?v=167">
+<link rel="icon" href="favicon.ico?v=168" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=168" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=168" sizes="180x180">
+<link rel="manifest" href="manifest.json?v=168">
 <meta name="theme-color" content="#1f1c2b">
 <meta charset="UTF-8">
-<meta name="brainspark-release" content="167">
+<meta name="brainspark-release" content="168">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Brain Spark ⚡</title>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -40,8 +40,9 @@ html[data-appearance=light] #startup {background:#f5efe5;color:#26394f}
     document.head.append(link);
   })));
 </script>
-<link rel="modulepreload" href="firebase.js?v=167">
-<link rel="modulepreload" href="family.js?v=167">
+<link rel="modulepreload" href="firebase.js?v=168">
+<link rel="modulepreload" href="device-logins.js?v=168">
+<link rel="modulepreload" href="family.js?v=168">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js" crossorigin>
@@ -53,25 +54,25 @@ try {
 } catch {}
 </script>
 <!-- These run in order after parsing, with the full DOM available to each. -->
-<script defer src="app-assets.js?v=167"></script>
-<script defer src="special-users.js?v=167"></script>
-<script defer src="i18n.js?v=167"></script>
-<script defer src="config.js?v=167"></script>
-<script defer src="question-visuals.js?v=167"></script>
-<script defer src="curriculum.js?v=167"></script>
-<script defer src="worksheet-skills.js?v=167"></script>
-<script defer src="daily-streak.js?v=167"></script>
-<script defer src="game.js?v=167"></script>
-<script defer src="tour.js?v=167"></script>
-<script defer src="ui.js?v=167"></script>
-<script defer src="activity-tracker.js?v=167"></script>
-<script defer src="activity-report.js?v=167"></script>
-<script defer src="profile-fields.js?v=167"></script>
-<script defer src="shop.js?v=167"></script>
-<script defer src="mushroom.js?v=167"></script>
-<script defer src="arcade.js?v=167"></script>
-<script defer src="feedback.js?v=167"></script>
-<script type="module" src="firebase.js?v=167"></script>
+<script defer src="app-assets.js?v=168"></script>
+<script defer src="special-users.js?v=168"></script>
+<script defer src="i18n.js?v=168"></script>
+<script defer src="config.js?v=168"></script>
+<script defer src="question-visuals.js?v=168"></script>
+<script defer src="curriculum.js?v=168"></script>
+<script defer src="worksheet-skills.js?v=168"></script>
+<script defer src="daily-streak.js?v=168"></script>
+<script defer src="game.js?v=168"></script>
+<script defer src="tour.js?v=168"></script>
+<script defer src="ui.js?v=168"></script>
+<script defer src="activity-tracker.js?v=168"></script>
+<script defer src="activity-report.js?v=168"></script>
+<script defer src="profile-fields.js?v=168"></script>
+<script defer src="shop.js?v=168"></script>
+<script defer src="mushroom.js?v=168"></script>
+<script defer src="arcade.js?v=168"></script>
+<script defer src="feedback.js?v=168"></script>
+<script type="module" src="firebase.js?v=168"></script>
 </head>
 <body>
   <div id="startup" data-loading>
@@ -111,17 +112,17 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
       </button>
       <details class="language-control" id="appLanguage">
         <summary class="language-trigger" aria-label="שפה">
-          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=167" alt="">
+          <img class="language-flag" id="appLanguageFlag" src="Flags/il.svg?v=168" alt="">
           <bdi class="language-code" data-no-translate>עב</bdi>
           <bdi class="language-current" id="appLanguageName" lang="he" data-no-translate>עברית</bdi>
         </summary>
         <div class="language-options">
-          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=167" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
-          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=167" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
-          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=167" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
-          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=167" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
-          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=167" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
-          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=167" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
+          <button type="button" data-language="he" aria-pressed="false"><img class="language-flag" src="Flags/il.svg?v=168" alt=""><bdi lang="he" data-no-translate>עברית</bdi></button>
+          <button type="button" data-language="en" aria-pressed="false"><img class="language-flag" src="Flags/us.svg?v=168" alt=""><bdi lang="en" data-no-translate>English</bdi></button>
+          <button type="button" data-language="ar" aria-pressed="false"><img class="language-flag" src="Flags/sa.svg?v=168" alt=""><bdi lang="ar" data-no-translate>العربية</bdi></button>
+          <button type="button" data-language="ru" aria-pressed="false"><img class="language-flag" src="Flags/ru.svg?v=168" alt=""><bdi lang="ru" data-no-translate>Русский</bdi></button>
+          <button type="button" data-language="fr" aria-pressed="false"><img class="language-flag" src="Flags/fr.svg?v=168" alt=""><bdi lang="fr" data-no-translate>Français</bdi></button>
+          <button type="button" data-language="uk" aria-pressed="false"><img class="language-flag" src="Flags/ua.svg?v=168" alt=""><bdi lang="uk" data-no-translate>Українська</bdi></button>
         </div>
       </details>
       <button class="logout-btn app-logout" onclick="fbLogout()">התנתק</button>
@@ -148,12 +149,27 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
       <button class="auth-tab" id="tabReg" onclick="switchAuthTab('reg')">הרשמה</button>
     </div>
     <div class="auth-form on" id="loginForm">
-      <div class="auth-err" id="loginErr"></div>
+      <div class="auth-err" id="loginErr" role="alert"></div>
       <label class="auth-label" for="loginUsername">שם משתמש או דוא״ל</label>
-      <input class="auth-inp" id="loginUsername" type="text" placeholder="שם משתמש או דוא״ל" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+      <input class="auth-inp" id="loginUsername" type="text" placeholder="שם משתמש או דוא״ל" autocomplete="username" autocapitalize="none" spellcheck="false" dir="auto" aria-describedby="loginHint" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()">
+      <p class="login-help" id="loginHint">נרשמתם עם דוא״ל? בכניסה הראשונה במכשיר הזה הזינו אותו כאן.</p>
       <label class="auth-label" for="loginPass">סיסמה</label>
       <input class="auth-inp" id="loginPass" type="password" placeholder="סיסמה" autocomplete="current-password" onkeydown="if(event.key==='Enter')fbLogin()">
+      <label class="remember-login" hidden>
+        <input type="checkbox" id="loginRemember" autocomplete="off">
+        <span>אפשרו כניסה בשם משתמש במכשיר הזה<small>הדוא״ל יישמר בדפדפן. למכשיר אישי בלבד.</small></span>
+      </label>
       <button class="auth-btn" id="loginBtn" onclick="fbLogin()">🚀 כניסה</button>
+      <button type="button" class="auth-link" id="resetOpen" aria-controls="resetPanel" onclick="openResetPanel()">שכחתם את הסיסמה?</button>
+      <button type="button" class="auth-link" id="forgetLogins" hidden>שכחו שמות משתמש במכשיר הזה</button>
+      <form id="resetPanel" hidden aria-labelledby="resetTitle" novalidate onsubmit="event.preventDefault(); fbRequestReset()">
+        <h2 id="resetTitle">איפוס סיסמה</h2>
+        <label class="auth-label" for="resetEmail">כתובת הדוא״ל של החשבון</label>
+        <input class="auth-inp" id="resetEmail" type="email" dir="ltr" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="example@mail.com" required aria-describedby="resetStatus">
+        <button type="submit" class="auth-btn" id="resetSubmit">שליחת קישור לאיפוס</button>
+        <p id="resetStatus" role="status" aria-atomic="true"></p>
+        <button type="button" class="auth-link" onclick="closeResetPanel(true)">חזרה לכניסה</button>
+      </form>
     </div>
     <div class="auth-form" id="regForm">
       <div class="auth-err" id="authErr" role="alert"></div>
@@ -177,7 +193,7 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
         <label class="auth-label" for="regDisplayName">כינוי שיופיע לשחקנים אחרים</label>
         <input class="auth-inp" id="regDisplayName" type="text" placeholder="Spark ⭐" autocomplete="nickname" onkeydown="if(event.key==='Enter')document.getElementById('regUsername').focus()">
         <label class="auth-label" for="regUsername">שם משתמש</label>
-        <input class="auth-inp" id="regUsername" type="text" placeholder="באנגלית/עברית, ללא רווחים" autocomplete="username"
+        <input class="auth-inp" id="regUsername" type="text" placeholder="באנגלית/עברית, ללא רווחים" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"
            onkeydown="if(event.key==='Enter')regGoStep(2)">
         <button class="reg-next-btn" onclick="regGoStep(2)">המשך ←</button>
       </div>
@@ -212,6 +228,10 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
         <label class="auth-label" for="regEmail">מייל <span style="color:var(--a3);font-size:.76rem;">(לא חובה)</span></label>
         <input class="auth-inp" id="regEmail" type="email" placeholder="example@mail.com" dir="ltr" autocomplete="email">
         <div class="email-note" style="margin-top:-6px;margin-bottom:13px;">אם תוסיפו דוא״ל, השתמשו בו לכניסה ולשחזור הסיסמה.</div>
+        <label class="remember-login" hidden>
+          <input type="checkbox" id="regRemember" autocomplete="off">
+          <span>אפשרו כניסה בשם משתמש במכשיר הזה<small>הדוא״ל יישמר בדפדפן. למכשיר אישי בלבד.</small></span>
+        </label>
         <label class="auth-label" for="regPass">סיסמה (לפחות 12 תווים)</label>
         <input class="auth-inp" id="regPass" type="password" placeholder="סיסמה" autocomplete="new-password" onkeydown="if(event.key==='Enter')document.getElementById('regPass2').focus()">
         <label class="auth-label" for="regPass2">אשר סיסמה</label>
@@ -551,16 +571,17 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
             <button type="button" class="gender-btn" data-value="girl"  onclick="selectGender('set','girl');  window.applyGenderTheme&&window.applyGenderTheme('girl')"  aria-pressed="false"><span class="gender-emoji">👧</span><span class="gender-label">ילדה</span></button>
             <button type="button" class="gender-btn" data-value="other" onclick="selectGender('set','other'); window.applyGenderTheme&&window.applyGenderTheme('other')" aria-pressed="false"><span class="gender-emoji">🌟</span><span class="gender-label">לא רוצה להגיד</span></button>
           </div>
-          <button type="button" class="settings-button" onclick="fbSaveProfileSettings()">🎨 שמור מגדר וצבעים</button>
+          <button type="button" class="settings-button" onclick="fbSaveProfileSettings('gender')">🎨 שמור מגדר וצבעים</button>
         </div>
         <div class="set-row settings-field">
-          <label class="set-label" for="setContactEmail">מייל לשחזור סיסמה <span style="font-size:.75rem;color:var(--a3)">(לא חובה)</span></label>
+          <label class="set-label" for="setContactEmail">דוא״ל לכניסה ולשחזור סיסמה</label>
           <div class="settings-input-row">
             <input class="set-inp" id="setContactEmail" style="flex:1;width:auto;direction:ltr;text-align:left" type="email" placeholder="example@mail.com" autocomplete="email">
-            <button type="button" class="settings-button" onclick="fbSaveProfileSettings()">שמור</button>
+            <button type="button" class="settings-button" id="saveContactEmail" onclick="fbSaveProfileSettings('email')">שמור</button>
           </div>
-          <div style="font-size:.75rem;color:var(--txt2);display:flex;align-items:center;gap:4px;opacity:.8;">💡 חיבור מייל מאפשר שחזור סיסמה בעתיד</div>
-          <div class="auth-err" id="profileFieldsErr" style="width:100%"></div>
+          <input class="set-inp" id="emailConfirmPassword" type="password" aria-label="סיסמה נוכחית" placeholder="סיסמה נוכחית" autocomplete="current-password" hidden>
+          <div class="login-help" id="emailChangeNote" role="status">אחרי האישור, היכנסו עם הדוא״ל החדש.</div>
+          <div class="auth-err" id="profileFieldsErr" role="alert" style="width:100%"></div>
         </div>
       </div>
       <div class="settings-stack">
@@ -743,7 +764,7 @@ MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
 <script>
   // Let the page finish using the network before installing a new offline cache.
   if('serviceWorker' in navigator) window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js?v=167').catch(error=>console.warn('Offline cache',error));
+    navigator.serviceWorker.register('./sw.js?v=168').catch(error=>console.warn('Offline cache',error));
   });
 </script>
 </body>

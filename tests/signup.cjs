@@ -38,7 +38,7 @@ const env = vm.createContext({
 });
 env.window = env;
 vm.runInContext(section('function startActivity(', '// The URL selects')+
-  section('window.fbRegister =', 'window.fbLogin ='),env);
+  section('function validMailbox(', 'window.fbLogin ='),env);
 
 (async()=>{
   for (const role of ['child','parent']) {
